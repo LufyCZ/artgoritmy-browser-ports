@@ -1,0 +1,200 @@
+# Ascii Art Maker — port notes
+
+## Tool and source mapping
+
+C# WinForms “paint with letters”: open an image, drag with the left button to stamp characters,
+restore regions with the right button, or use Random generate to convert the image.
+Read-only sources: `_work/extracted/letterismus-a-znakova-grafika/other/Ascii Art Maker/src/`.
+`Form1.cs` → `port/Form1.js`, `AboutBox.cs` → `port/AboutBox.js`, `Program.cs` → `port/Program.js`;
+`Form1.Designer.cs` / `AboutBox.Designer.cs` → `index.html` and `port/style.css`.
+
+## Feature checklist
+
+- ✔ File → Open file: local file picker (and the existing browser drag/drop adaptation).
+- ✔ File → Save file: PNG download, `image.png`; failures retain the original, misleading loading-error text.
+- ✔ File/Help dropdowns dismiss on selection, before the item handler, matching WinForms menus.
+- Partial File → Exit: calls `window.close()`; browsers restrict closing tabs they did not open.
+- ✔ Help → About: original embedded artwork, separately movable modeless instances, focused Ok/Enter,
+  caption Close, and maximize/restore. Minimize collapses the browser window to its caption.
+- ✔ Help → Help: no handler in the original, so no action.
+- ✔ Character width 1–10, default 2; stamping size is value × 5.
+- ✔ Use characters (checked), initial text `X`; character cycling and its empty-text errors.
+- ✔ Background alpha 0–100%, default 0%; Char brightness and Fill param default 50. The [paired trackbar replay](../../../../_work/test/ascii-art-maker/native-trackbars/README.md) covers keyboard paging, wheel accumulation, track clicks and hold, offset thumb dragging, and exported PNGs.
+- ✔ Use black background (checked), Random generate, Clear, left stamping, right restoration.
+- ✔ Image panning: one-pixel arrows, ten-pixel track clicks, thumb dragging, and the original offsets after reopening smaller images.
+- ✔ Source-level application error messages and reachable drawing errors (audit below).
+
+## Primitive-level behavior
+
+C# integer division truncates (`idiv`). `getIntensityArea` uses `Math.fround` for C# float arithmetic;
+it intentionally uses blue twice and ignores green. Area averaging starts its divisor at 1.
+Intensity multiplication truncates; `getProbChar` preserves the first minimum, including zero-fill
+control characters. Random generate intentionally uses source coordinates `(x,y)`, not `(x*10,y*10)`.
+The fixed intensity area size 10, position clamping, character cycle order, extra draw on MouseUp,
+and `lastPos = -1` only after successful MouseUp are preserved. C# modulo by zero throws instead of
+silently assigning JavaScript NaN. `imageCopy` has its own RGBA buffer. Alpha
+stamp backgrounds blend over black. Right-click restore composites the source
+over the current cell, including on repeated clicks with partial alpha. It does
+not replace the cell's stored alpha.
+Mouse movement with both buttons held stamps. Releasing either button
+applies that button's action once and ends drawing. The browser uses
+per-button mouse events for this state and pointer capture for routing.
+The source sets `imageLoaded = true` before decoding and does not roll it back on a failed load.
+
+## Error audit and corrections
+
+The previous pass had no orchestrator log. This follow-up read its final message at
+`_work/codex/logs/fix-Ascii_Art_Maker.out` and the new orchestrator log at
+`_work/test/sweep2/ascii-art-maker_browser.mjs.log`.
+
+The log reports one failure: `browser.mjs:86` timed out awaiting the no-image error after clicking
+`#tabHeader`. This is a **port bug**: the CSS hover File dropdown remained open after Save, covering
+the tab header and preventing Playwright's normal click. The original Designer wires
+`tabControl.Click` to `tabControl_Click`, which calls `checkScrollBars` and dereferences
+`pictureBox.Image.Size`; the existing error expectation is correct and remains unchanged.
+Both dropdowns now dismiss in a capture-phase click handler before the selected item's handler;
+leaving the menu clears the override so subsequent hover opens it again. No image math changed.
+
+The test also awaited its dialog promise only after the action completed, allowing a dialog timeout
+to become an unhandled rejection while a blocked click was still pending. It now awaits both
+promises together. This diagnostic **test bug** did not cause the missing dialog. Menu tests now
+assert opening and dismissal as well as retaining all original behavior/error assertions.
+
+| Trigger / original operation | Original exception or handler message | Port correction |
+| --- | --- | --- |
+| Empty custom text, left drawing: `charValues.Text[drawCycle]` | `Index was outside the bounds of the array.` (IndexOutOfRangeException) | Replaced an unobserved custom event and silent return; throw after background painting, before glyph/cycle changes. |
+| Empty text with Use characters unchecked, entering a different cell: `% charValues.Text.Length` | `Attempted to divide by zero.` (DivideByZeroException) | Throw after drawing and incrementing the cycle; do not assign NaN or update last position. Same-cell drawing does not perform the modulo. |
+| Left/right drawing or Random generate without an image: `Graphics.FromImage(null)` | `Value cannot be null.` followed by `Parameter name: image` (ArgumentNullException) | Replaced silent returns. The earlier notes incorrectly called this NullReferenceException. |
+| Clear without an image: `new Bitmap(imageCopy)` dereferences the original image dimensions | `Object reference not set to an instance of an object.` (NullReferenceException) | Replaced silent return. |
+| TabControl click or form resize without an image: `pictureBox.Image.Size` | `Object reference not set to an instance of an object.` (NullReferenceException) | Report instead of sizing the empty browser canvas. Child canvas clicks no longer bubble into TabControl.Click, matching WinForms events. |
+| Save without an image; failed PNG encoding/download preparation | `Error loading image file` (the application's catch handler) | Do not export the empty placeholder canvas; handle null encoder results and asynchronous callback failures too. |
+| Invalid/unsupported image input | `Error loading image file` (the application's catch handler) | Retained existing visible message; retain the source's `imageLoaded` assignment on failure. |
+| Drawing or generating on an indexed displayed image: `Graphics.FromImage` | `A Graphics object cannot be created from an image that has an indexed pixel format.` | Use the decoded Windows format. Palette PNG with `tRNS` is promoted to editable RGBA. Clear creates a non-indexed bitmap copy. |
+
+Translated exceptions are caught at UI-event boundaries and displayed with `alert`, aborting the event
+at the original failure point. Unexpected JavaScript exceptions still propagate so browser tests fail.
+In particular, a failed MouseUp leaves `mouse_down` and last-position state unchanged; error handling
+does not silently repair the original bug. Right restoration bypasses the empty-text indexing/modulo,
+and Random generate does not use the custom text at all. Canceling a file chooser is a no-op, as in
+the source. No custom exception handler exists in `Program.cs`; native WinForms exception-dialog
+chrome, stack details, and debugger choices are represented by the exception message only.
+
+Message wording was checked against Microsoft's [.NET Framework exception resources](https://github.com/microsoft/referencesource/blob/main/mscorlib/mscorlib.txt)
+and [argument-message formatting](https://github.com/microsoft/referencesource/blob/main/mscorlib/system/argumentexception.cs).
+The null and indexed-image cases follow Microsoft's [Graphics.FromImage documentation](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.graphics.fromimage?view=netframework-4.8).
+The `Bitmap(Image)` dimension dereference is also present in the [Mono implementation](https://github.com/mono/mono/blob/main/mcs/class/System.Drawing/System.Drawing/Bitmap.cs).
+
+## Remaining platform differences
+
+- Automatic character selection uses the 255 fill counts measured in the archived Windows
+  constructor. Single-cell grayscale coverage uses stock GDI+ samples at all ten widths for
+  U+0000–U+052F, U+0590–U+06FF, U+1E00–U+206F, U+2190–U+22FF,
+  U+2500–U+25FF, U+2700–U+27BF, and U+2800–U+28FF.
+  Uncovered code units still use browser font fallback.
+  The [Unicode stamp replay](../../../../_work/test/ascii-art-maker/native-unicode/README.md)
+  matches the Latin, Greek, and Cyrillic PNGs byte for byte. The
+  [art symbol replay](../../../../_work/test/ascii-art-maker/native-unicode/art-symbols/README.md)
+  matches eleven more Windows PNGs across punctuation, boxes, blocks
+  and geometric shapes, including eight repeat-position holdouts. Six colored
+  controls also match pixel for pixel. An earlier native GUI stamp differs
+  from a fresh native GUI capture at five pixels. See the
+  [original coverage replay](../../../../_work/test/ascii-art-maker/COVERAGE-PARITY.md).
+  The [additional symbol replay](../../../../_work/test/ascii-art-maker/native-unicode/additional-symbols/README.md)
+  matches seven further Windows exports for arrows, mathematical operators,
+  dingbats, Braille, mixed stamps, and clipped image edges.
+  The [extended script replay](../../../../_work/test/ascii-art-maker/native-unicode/extended-scripts/README.md)
+  matches eight more Windows PNGs across Latin Extended-B, phonetic and combining
+  marks, Cyrillic Supplement, Hebrew, Arabic, polytonic Greek, Vietnamese,
+  and stamps clipped at the bottom of the bitmap.
+- The [TIFF replay](../../../../_work/test/ascii-art-maker/native-tiff/README.md)
+  matches thirteen Windows PNGs across RGB, indexed, 16-bit RGB, translucent
+  and multi-page TIFFs. It also matches the legacy RGB TIFF Save error before
+  an edit or Clear, without producing the original's empty file. The
+  [packed and high-bit-depth replay](../../../../_work/test/ascii-art-maker/native-wide-tiff/README.md)
+  adds sixteen exact PNGs for packed grayscale, indexed color, 16-bit
+  grayscale, 16-bit RGBA and 8-bit CMYK. It covers three legacy Save alerts
+  and the CMYK stamp error, including preserving the original pixels and
+  saving a stamp after Clear. Other TIFF variants are not certified in this app.
+- The [image format matrix](../../../../_work/test/ascii-art-maker/native-image-formats/README.md)
+  matches 35 Windows PNGs and seven original-runtime Save alerts across
+  BMP, JPEG, PNG and single-frame GIF. The port keeps straight pixel
+  samples for the shared native-style decoders. Formats outside their
+  coverage still use the browser raster and may differ.
+- Seven shortened JPEGs recover after a complete scan header. The
+  21-input replay matches 51 PNGs and 25 alerts across stamps, Clear,
+  Random generate, source Save rejection, and cold and warm failed
+  imports. [Native JPEG recovery replay](../../../../_work/test/ascii-art-maker/native-jpeg-recovery/README.md)
+- The [animated GIF replay](../../../../_work/test/ascii-art-maker/native-animation/README.md)
+  matches seven previews and five PNGs against the unchanged original
+  under CLR 4. Save and stamp leave playback running, whereas Clear
+  restores a static first-frame copy. The port plays the GIF rather
+  than reproducing the CLR 2.0 PictureBox crash on frame selection.
+  Exact wall-clock and background-tab scheduling can differ.
+- [Failed Open recovery](../../../../_work/test/ascii-art-maker/native-open-recovery/README.md)
+  matches three Windows alerts and six PNGs. The original retains the
+  visible image and restore source in the tested synchronous failures.
+  Other malformed input and platform-dependent placeholder behavior remain unverified.
+- The [large-image panning replay](../../../../_work/test/ascii-art-maker/native-pan/README.md)
+  matches eleven Windows scrollbar and image offset states and two exact PNG exports.
+  The port includes keyboard access when the bar has explicit focus.
+  The [wheel and held-scroll replay](../../../../_work/test/ascii-art-maker/native-pan-wheel/README.md)
+  matches thirteen Windows states, two held gestures, and a byte-identical PNG.
+  Physical wheel granularity and exact repeat timing depend on the host.
+- Browser downloads replace SaveFileDialog, overwrite prompts, and filesystem write errors. Actual
+  download/disk failures after handoff are controlled by the browser and cannot be reported by the page.
+- Native dialog/window chrome, system scrollbar appearance, font selection, and Exit restrictions remain as above.
+  About windows use browser chrome and position within the page rather than joining the Windows
+  desktop window stack or taskbar.
+
+## Live Windows pairing
+
+The [About replay](../../../../_work/test/ascii-art-maker/native-about/README.md) matches all
+9,900 displayed artwork pixels, the unscaled PictureBox crop, and the two-instance
+modeless flow including inert Escape and Enter closing the focused instance. The bitmap
+comes from the original executable's embedded `pictureBox1.Image` resource.
+
+The untouched archived executable ran on Windows with an app-local CLR 4
+startup config. Six actual browser PNG downloads match the decoded Windows
+pixels exactly, including default generation. The custom stamp differs at
+five pixels by at most seven levels. See the executable
+hash, Windows configuration, repeated workflows, and comparison results in
+[`_work/test/ascii-art-maker/PARITY.md`](../../../../_work/test/ascii-art-maker/PARITY.md).
+
+## Verification
+
+From repository root:
+
+```sh
+node _work/test/ascii-art-maker/unit.mjs
+node _work/test/ascii-art-maker/browser.mjs
+```
+
+Node: **15 tests pass**, including direct verification of the full measured character-fill table. The menu event regression failed before the port fix
+(`dropdown.style.display` remained unset after selection) and passes afterward for File and Help,
+including resetting the display override on mouse leave. In the previous pass, four regression
+groups failed on the actual silent-return,
+unobserved-event, and modulo-NaN paths. Tests cover failure ordering/state, application catch messages,
+async encoder failure, UI exception handling, indexed bitmap metadata and Clear recovery, biased area
+averages, ignored green, and first-match glyph selection. Node emits a module-type warning because
+this repository's `.js` modules have no enclosing `type: module`; no configuration outside this tool
+was changed.
+
+The browser regression and paired browser replay pass against the local
+preview server. Chromium needed to run outside the restricted shell sandbox.
+
+The browser test uses `process.env.BASE_URL || 'http://localhost:8765/'`, resolves fixtures/artifacts
+from `new URL('.', import.meta.url)`, and starts no server. It asserts every expected error dialog,
+rejects unexpected dialogs and every console error/pageerror, loads bundled `sea.jpg` through the
+Open menu, checks defaults, stamping/restoration, automatic generation, exact background pixels,
+alpha's original source-coordinate quirk, Clear, PNG download signature/dimensions/reopen, indexed
+image errors/recovery, About and the inert Help item. Its generated BMP fixture avoids font-dependent
+pixel expectations. A successful run writes `_work/test/ascii-art-maker/browser.png`.
+
+The old `t.mjs` had absolute fixture/base URLs, cwd-relative screenshot paths, fixed sleeps, and merely
+printed browser errors without failing. It now imports the strict `browser.mjs` entry point. Existing
+`a.png`, `b.png`, and `c.png` screenshots were left in place; they are not evidence of this revision.
+
+PNG Save uses the GDI+ filter-zero profile for the shared Windows
+decoder paths and bitmaps created by Clear. Edits preserve the
+source color type when the original does. The profile reproduces
+the measured sRGB, gamma, density, and zlib window conventions.

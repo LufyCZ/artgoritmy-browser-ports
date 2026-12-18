@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Obrazová koláž - roláž</title><link rel="icon" href="data:,"><link rel="stylesheet" href="port/style.css"></head>
+<body><main id="application" aria-label="Obrazová koláž - roláž">
+<nav aria-label="Menu">
+<details class="menu"><summary>Soubor</summary><div class="items"><button id="save" data-pointer-action disabled>Uložit obrázek...</button><button id="exit" data-pointer-action>Konec</button></div></details>
+<details class="menu"><summary>Úpravy</summary><div class="items">
+<details id="miniMenu" class="submenu" aria-disabled="true"><summary>Miniatury seznamu</summary><div class="items"><button id="miniVertical">Otočit svisle</button><button id="miniHorizontal">Otočit vodorovně</button><button id="previous">Zaměnit s předchozím</button><button id="next">Zaměnit s následujícím</button><button id="delete">Odstranit obrázek ze seznamu</button></div></details>
+<details id="pictureMenu" class="submenu" aria-disabled="true"><summary>Výsledný obrázek</summary><div class="items"><button id="pictureVertical">Otočit svisle</button><button id="pictureHorizontal">Otočit vodorovně</button></div></details>
+</div></details>
+<details class="menu"><summary>Nápověda</summary><div class="items"><button id="help" data-pointer-action>Nápověda...</button><button id="about" data-pointer-action>About...</button></div></details>
+</nav>
+<section id="miniatures" aria-label="Miniatury seznamu"></section>
+<div id="lower"><canvas id="picture" width="655" height="462" aria-label="Výsledný obrázek"></canvas>
+<div id="options">
+<label for="prolnuti" title="Určuje, jakým způsobem se budou obrzky prolínat mezi sebou">Typ prolnutí obrázků:</label><select id="prolnuti" disabled></select>
+<label for="casti" title="Určuje, na kolik částí bude výsledný obrázek rozčleněn">Počet částí obrázku:</label><span class="spinner"><input id="casti" type="text" role="spinbutton" inputmode="decimal" value="12" min="2" max="300" disabled><span class="spinner-arrows"><button type="button" class="up" tabindex="-1" aria-label="Zvýšit: Počet částí obrázku" disabled></button><button type="button" class="down" tabindex="-1" aria-label="Snížit: Počet částí obrázku" disabled></button></span></span>
+<label for="scale" title="Určuje, zda-li se mají části obrázku nějak zvětšovat či zmenšovat.&#10;V = velké, S = střední, M = malé.">Škálování velikosti částí:</label><select id="scale" disabled></select>
+<label for="smer" title="Určuje směr prolínání obrázků - buď vertikálně nebo horizontálně (pouze pro vybrané způsobz prolínání)">Směr prolnutí:</label><select id="smer" disabled></select>
+<label for="vyber">Výběr elementu:</label><select id="vyber" disabled></select>
+<label for="zacatek">Začít od:</label><span class="spinner"><input id="zacatek" type="text" role="spinbutton" inputmode="decimal" value="1" min="1" max="10" disabled><span class="spinner-arrows"><button type="button" class="up" tabindex="-1" aria-label="Zvýšit: Začít od" disabled></button><button type="button" class="down" tabindex="-1" aria-label="Snížit: Začít od" disabled></button></span></span>
+<label for="stred">Střed:</label><select id="stred" disabled></select>
+<label for="roh">Roh:</label><select id="roh" disabled></select>
+<button id="generate" type="button" title="klikněte pro zobrazení výsledku" disabled>Zobrazit</button>
+</div></div></main>
+<dialog id="message"><form method="dialog"><h2 id="messageTitle"></h2><p id="messageText"></p><div id="messageButtons"></div></form></dialog>
+<dialog id="openDialog" aria-labelledby="openTitle">
+  <form>
+    <h2 id="openTitle">Vyberte obrázek</h2>
+    <div class="chooser-folder">
+      <label for="openDirectory">Složka:</label>
+      <select id="openDirectory" data-directory></select>
+      <button type="button" data-parent aria-label="O úroveň výš">↑</button>
+      <button type="button" data-home>Domů</button>
+      <button type="button" data-new-folder>Nová složka</button>
+      <button type="button" data-view="list" aria-pressed="true" tabindex="-1">Seznam</button>
+      <button type="button" data-view="details" aria-pressed="false" tabindex="-1">Podrobnosti</button>
+    </div>
+    <div class="chooser-columns" hidden>
+      <button type="button" data-sort="name" tabindex="-1">Název</button>
+      <button type="button" data-sort="size" tabindex="-1">Velikost</button>
+      <button type="button" data-sort="modified" tabindex="-1">Změněno</button>
+    </div>
+    <div id="openFiles" data-files aria-label="Soubory"></div>
+    <label for="openFilename">Název souboru:</label><input id="openFilename" data-filename autocomplete="off">
+    <p><label for="openFormat">Typ souboru:</label> <select id="openFormat" data-format><option value="images">Images (*.jpg, *.png, *.gif, *.bmp)</option></select></p>
+    <div class="dialogButtons">
+      <button type="submit" value="open" data-approve>Otevřít</button>
+      <button type="button" value="browse">Procházet...</button>
+      <button type="button" value="browse-folder">Přidat složku...</button>
+      <button type="submit" value="cancel">Zrušit</button>
+      <button type="button" data-open-local hidden>Otevřít místní soubor...</button>
+    </div>
+    <input type="file" id="openFolderUpload" aria-label="Přidat složku" webkitdirectory hidden>
+  </form>
+</dialog>
+<dialog id="saveDialog" aria-labelledby="saveTitle">
+  <form method="dialog">
+    <h2 id="saveTitle">Vyberte soubor pro uložení</h2>
+    <div class="chooser-folder">
+      <label for="saveDirectory">Složka:</label>
+      <select id="saveDirectory" data-directory></select>
+      <button type="button" data-parent aria-label="O úroveň výš">↑</button>
+      <button type="button" data-home>Domů</button>
+      <button type="button" data-new-folder>Nová složka</button>
+      <button type="button" data-view="list" aria-pressed="true" tabindex="-1">Seznam</button>
+      <button type="button" data-view="details" aria-pressed="false" tabindex="-1">Podrobnosti</button>
+    </div>
+    <div class="chooser-columns" hidden>
+      <button type="button" data-sort="name" tabindex="-1">Název</button>
+      <button type="button" data-sort="size" tabindex="-1">Velikost</button>
+      <button type="button" data-sort="modified" tabindex="-1">Změněno</button>
+    </div>
+    <div id="saveFiles" data-files aria-label="Soubory"></div>
+    <label for="filename">Název souboru:</label><input id="filename" data-filename value="obrazek.png">
+    <p><label for="saveFormat">Typ souboru:</label> <select id="saveFormat" data-format><option value="images">Images (*.jpg, *.png, *.gif, *.bmp)</option></select></p>
+    <div class="dialogButtons"><button value="save" data-approve>Uložit</button><button value="cancel" formnovalidate>Zrušit</button><button type="button" data-save-local hidden>Uložit do místního souboru...</button></div>
+  </form>
+</dialog>
+<script type="module" src="port/Collage_Rollage.js"></script></body></html>

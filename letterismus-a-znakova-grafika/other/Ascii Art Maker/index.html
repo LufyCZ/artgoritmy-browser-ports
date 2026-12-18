@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ascii Art Maker</title>
+<link rel="stylesheet" href="../../../_runtime/site.css">
+<link rel="stylesheet" href="port/style.css"></head>
+<body class="win"><header class="bar"><a href="../../../index.html">&larr; Catalog</a>
+<strong>Ascii Art Maker</strong><span class="tag">C# WinForms port</span><span class="hint"></span>
+</header>
+<main>
+<div id="Form1" class="form" tabindex="-1">
+ <div class="titlebar">Ascii art maker</div>
+ <div id="client">
+  <div id="menuStrip1">
+   <div class="mi" id="fileMenu"><span class="mt">File</span>
+     <div class="dd"><div id="openToolStripMenuItem">Open file</div><div id="saveFileToolStripMenuItem">Save file</div><div id="exitToolStripMenuItem">Exit</div></div></div>
+   <div class="mi" id="helpMenu"><span class="mt">Help</span>
+     <div class="dd"><div id="aboutToolStripMenuItem">About</div><div id="helpToolStripMenuItem1">Help</div></div></div>
+  </div>
+  <div id="tabControl"><div id="tabHeader">ASCII ART MAKER</div>
+   <div id="tabPage1"><div id="imagePanel1"><canvas id="pictureBox" width="291" height="203"></canvas></div></div></div>
+  <div id="vScrollBar1" class="sb" role="scrollbar" aria-label="Scroll image vertically" aria-controls="pictureBox" aria-orientation="vertical" aria-disabled="true" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+   <span class="sb-arrow" data-step="-1"></span><span class="sb-track"><span class="sb-thumb"></span></span><span class="sb-arrow" data-step="1"></span>
+  </div>
+  <div id="hScrollBar1" class="sb" role="scrollbar" aria-label="Scroll image horizontally" aria-controls="pictureBox" aria-orientation="horizontal" aria-disabled="true" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+   <span class="sb-arrow" data-step="-1"></span><span class="sb-track"><span class="sb-thumb"></span></span><span class="sb-arrow" data-step="1"></span>
+  </div>
+  <div id="panel2">
+   <label id="label3" style="left:9px;top:16px">Character width</label>
+   <input id="lettersSize" type="number" min="1" max="10" value="2" style="left:96px;top:14px;width:42px;height:20px">
+   <label id="label2" style="left:9px;top:49px">Use characters</label>
+   <input id="checkBox1" type="checkbox" checked style="left:96px;top:49px">
+   <input id="charValues" type="text" value="X" style="left:19px;top:75px;width:233px;height:20px">
+   <label id="label4" style="left:9px;top:113px">Background alpha</label>
+   <label id="alphaValue" style="left:110px;top:113px">label5</label>
+   <label id="alphaFrom" style="left:9px;top:131px">label5</label>
+   <input id="sliderAlpha" type="range" aria-labelledby="label4" min="0" max="100" value="0" style="left:35px;top:131px;width:205px;height:27px">
+   <label id="alphaTo" style="left:234px;top:131px">label6</label>
+   <label id="label5" style="left:10px;top:179px">Char brightness</label>
+   <input id="sliderBrigh" type="range" aria-labelledby="label5" min="0" max="100" value="50" style="left:26px;top:195px;width:205px;height:27px">
+   <label id="label1" style="left:13px;top:239px">Fill param</label>
+   <input id="sliderPrah" type="range" aria-labelledby="label1" min="0" max="100" value="50" style="left:13px;top:255px;width:205px;height:27px">
+   <label id="cb2l" style="left:26px;top:306px"><input id="checkBox2" type="checkbox" checked> Use black background</label>
+   <button id="button2" style="left:113px;top:331px;width:134px;height:23px">Random generate</button>
+   <button id="button1" style="left:16px;top:365px;width:75px;height:23px">Clear</button>
+  </div>
+ </div>
+</div>
+<template id="aboutTemplate">
+ <section class="form about-window" role="dialog" aria-label="ASCII ART MAKER">
+  <div class="titlebar about-title">ASCII ART MAKER
+   <div class="about-caption-buttons">
+    <button type="button" class="about-minimize" aria-label="Minimize">−</button>
+    <button type="button" class="about-maximize" aria-label="Maximize">□</button>
+    <button type="button" class="about-close" aria-label="Close">×</button>
+   </div>
+  </div>
+  <div class="about-client"><div class="about-heading">ASCII ART MAKER</div>
+   <div class="about-author">Radek Luner, xluner00</div>
+   
+   <button type="button" class="about-ok">Ok</button>
+  </div>
+ </section>
+</template>
+<input type="file" id="fileInput" accept="image/*" style="display:none">
+</main>
+<script type="module" src="port/Program.js"></script>
+</body></html>

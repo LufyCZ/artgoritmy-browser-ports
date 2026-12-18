@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function Collage Creator</title>
+<link rel="stylesheet" href="port/style.css">
+</head>
+<body>
+<main>
+<section id="left_panel" aria-label="Controls">
+<label for="mode_combo">Operation Mode:</label>
+<select id="mode_combo"><option>Mask blend (2 images)</option><option>Sinus collage</option></select>
+<div class="row"><button id="load_btn">Load Images</button><button id="clear_btn">Clear Images</button></div>
+<div>Collage Settings:</div>
+<div class="row"><label for="width_spin">Output Width:</label><input id="width_spin" type="number" min="100" max="4000" step="1" value="1920"><label for="height_spin">Height:</label><input id="height_spin" type="number" min="100" max="4000" step="1" value="1280"></div>
+<label class="sinus-widget" for="amplitude_spin">Function amplitude:</label>
+<input class="sinus-widget" id="amplitude_spin" type="number" min="0" max="4000" step="0.1" value="80.00" data-decimals="2">
+<label class="sinus-widget" for="frequency_spin">frequency:</label>
+<input class="sinus-widget" id="frequency_spin" type="number" min="0" max="100" step="1" value="1.00" data-decimals="2">
+<label for="angle_spin">angle (degrees):</label>
+<input class="sinus-widget" id="angle_spin" type="number" min="-100" max="100" step="45" value="0.00" data-decimals="2">
+<div class="row mask-widget"><label for="alpha_scale_spin">Mask alpha:</label><input id="alpha_scale_spin" type="number" min="0" max="100" step="10" value="100.00" data-decimals="2"><label for="mask_scale_spin">Mask scale:</label><input id="mask_scale_spin" type="number" min="0" max="1000000" step="500" value="10000.00" data-decimals="2"></div>
+<label class="mask-widget" for="mask_function_edit">Mask Function f(x, y):</label>
+<textarea class="mask-widget" id="mask_function_edit" placeholder="Example:&#10;22.22*cos(mod(mod(cos(mod(x,24.75)),14.80),24.86)*26.21*&#10;mod(cos(cos(mod(sin(y),19.48)+sin(sin(x)+mod(x,20.47)))),28.37))*13.77"></textarea>
+<div class="row mask-widget"><button id="mask_fun_generate">Generate function</button><button id="mask_btn">Preview Mask</button><button id="undo_btn">Undo</button></div>
+<div class="configuration mask-widget">
+<fieldset><legend>Iterations</legend><div class="row"><label for="min_iter_spin">Min:</label><input id="min_iter_spin" type="number" min="1" max="100" step="1" value="7"><label for="max_iter_spin">Max:</label><input id="max_iter_spin" type="number" min="1" max="100" step="1" value="12"></div></fieldset>
+<fieldset><legend>Unary Functions</legend><div class="row checks"><label><input type="checkbox" id="sin" checked>sin</label><label><input type="checkbox" id="cos" checked>cos</label><label><input type="checkbox" id="tan">tan</label><label><input type="checkbox" id="inv">inv</label></div></fieldset>
+<fieldset><legend>Binary Functions</legend><div class="row checks"><label><input type="checkbox" id="min">min</label><label><input type="checkbox" id="max">max</label><label><input type="checkbox" id="mod" checked>mod</label><label><input type="checkbox" id="pow">pow</label></div></fieldset>
+<label><input type="checkbox" id="constants_check" checked>Enable constants</label>
+<fieldset><legend>Oscillations</legend><div class="row"><label for="osc_spin">Amount:</label><input id="osc_spin" type="number" min="0" max="1000" step="1" value="30.00" data-decimals="2"></div></fieldset>
+</div>
+<button id="create_btn">Create Collage</button><button id="save_btn">Save Collage</button>
+</section>
+<section id="right_panel" aria-label="Previews and result">
+<div class="mask-widget">Mask Preview:</div>
+<div class="mask-widget" id="mask_preview_container">
+<div class="cell"><div id="preview_0" class="preview" role="button" tabindex="0" aria-label="Preview 1"><span id="preview_text_0">Preview 1</span><canvas id="mask_0" hidden></canvas></div><div class="row preview-params"><label for="alpha_0">alpha</label><input id="alpha_0" type="number" min="0" max="100" step="10" value="100.00" data-decimals="2"><label for="scale_0">scale</label><input id="scale_0" type="number" min="0" max="1000000" step="1" value="100.00" data-decimals="2"></div></div>
+<div class="cell"><div id="preview_1" class="preview" role="button" tabindex="0" aria-label="Preview 2"><span id="preview_text_1">Preview 2</span><canvas id="mask_1" hidden></canvas></div><div class="row preview-params"><label for="alpha_1">alpha</label><input id="alpha_1" type="number" min="0" max="100" step="10" value="100.00" data-decimals="2"><label for="scale_1">scale</label><input id="scale_1" type="number" min="0" max="1000000" step="1" value="50.00" data-decimals="2"></div></div>
+<div class="cell"><div id="preview_2" class="preview" role="button" tabindex="0" aria-label="Preview 3"><span id="preview_text_2">Preview 3</span><canvas id="mask_2" hidden></canvas></div><div class="row preview-params"><label for="alpha_2">alpha</label><input id="alpha_2" type="number" min="0" max="100" step="10" value="100.00" data-decimals="2"><label for="scale_2">scale</label><input id="scale_2" type="number" min="0" max="1000000" step="1" value="10.00" data-decimals="2"></div></div>
+<div class="cell"><div id="preview_3" class="preview" role="button" tabindex="0" aria-label="Preview 4"><span id="preview_text_3">Preview 4</span><canvas id="mask_3" hidden></canvas></div><div class="row preview-params"><label for="alpha_3">alpha</label><input id="alpha_3" type="number" min="0" max="100" step="10" value="100.00" data-decimals="2"><label for="scale_3">scale</label><input id="scale_3" type="number" min="0" max="1000000" step="1" value="1.00" data-decimals="2"></div></div>
+</div>
+<div>Loaded Images:</div>
+<div id="images_scroll"><div id="images_layout"><div id="load_right_widget"><button id="load_image_btn">Load Image</button><button id="clear_btn_r">Clear Images</button></div></div></div>
+<div>Collage Result:</div>
+<div id="collage_label"><span id="collage_placeholder">Collage will appear here</span><canvas id="collage_canvas" hidden></canvas></div>
+</section>
+</main>
+<input id="image_files" type="file" accept=".png,.apng,.jpg,.jpeg,.mpo,.bmp,.dib,.gif,.jp2,.j2k,.jpc,.jpf,.jpx,.j2c,.sgi,.rgb,.rgba,.bw,.icns,.ico,.cur,.qoi,.pcx,.dcx,.tga,.icb,.vda,.vst,.webp,.avif,.avifs,.dds,.ppm,.pgm,.pnm,.pbm,.pfm,.tif,.tiff,.psd,.xpm,.xbm,.ras,.im,.fit,.fits,.fli,.flc,.blp,.msp,.gbr,.pcd,.ftc,.ftu,.pxr,.xv,.area,.spi,.imt,.iim,.eps,.ps" multiple hidden aria-label="Select Images">
+<dialog id="message_dialog"><form method="dialog"><strong id="message_title">Error</strong><p id="message_text"></p><button autofocus>OK</button></form></dialog>
+<dialog id="save_dialog"><strong>Save Collage</strong><label for="save_filename">File name:</label><input id="save_filename" type="text"><label for="save_filter">Files of type:</label><select id="save_filter"><option value=".png">PNG Files (*.png)</option><option value=".jpg">JPEG Files (*.jpg)</option><option value="">All Files (*)</option></select><div class="row"><button id="save_confirm">Save</button><button id="save_cancel">Cancel</button></div></dialog>
+<script type="module" src="port/main.js"></script>
+</body>
+</html>

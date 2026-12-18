@@ -1,0 +1,104 @@
+# ASCIIprinter port
+
+1. Qt5/C++ tool: converts an image into a coloured HTML table of ASCII characters (Bourke/Barger/custom sets), saves HTML/PDF.
+   Mapping: `mainwindow.cpp/.h` -> `port/mainwindow.js` (same method names/order); `mainwindow.ui` -> `index.html` + `port/ui.js` + `port/style.css`;
+   `main.cpp` -> `port/main.js`; Qt helpers (qGray, QFontMetrics, QString::arg(double)) -> `port/qt.js`; QImage loading -> `port/image.js`, `port/png.js`, `port/bmp.js` and `port/text-images.js`; QTextDocument->PDF -> `port/pdf.js`.
+2. Features: File>Open (Ctrl+O, print button disabled on every open attempt, "Cannot load" box), Save as HTML (Ctrl+S, disabled until printed),
+   Save as PDF (Ctrl+P), Exit (Ctrl+Q), Print (Ctrl+R), font combo, inverse, grayscale/auto-save (disabled in the .ui, stay disabled), 4 charset radios,
+   custom line edit (editingFinished quirk preserved: does not check the custom radio), log, status bar, preview. All ported; PDF/preview approximate (see 4).
+3. Primitives: qGray integer formula; uint integer division of block sums; getMappedChar double->uint truncation; density sort (strict `>`, ties/zero picks index 0, uint sums);
+   constructor quirk (initial charMap sorted with default font, steps from maxWidth/lineSpacing of Courier). The startup glyph order and 10×14 cell are recorded from the Windows run. For 8-point bold Courier, printable ASCII uses the fixed 7-pixel advance when the original switches to per-glyph measurement; chars inserted unescaped into HTML; `&nbsp;` for space;
+   `%g`-style 6-digit elapsed time; HTML saved as UTF-8 cut at first NUL. The dedicated PNG decoder keeps straight samples without painting them to a canvas. It also reproduces Qt's transparent-black indexed grayscale entry. PDF uses the last rendered settings instead of the current font/inverse controls, matching the original's use of the retained HTML. The current image still determines paper size.
+4. Differences: 8-point bold Courier, Arial, Calibri, Consolas, Segoe UI, Tahoma, and Times New Roman use captured Windows Qt advances, line spacing and density order, including ties, for printable ASCII, Latin Extended-A, and the additional glyphs listed in the capture manifest. Other fonts and custom text containing unmeasured characters still use browser font metrics and rasterization. The editable font combo lists a static set because the page cannot enumerate every system font. PNG, BMP and the built-in Netpbm, XBM and XPM formats use dedicated readers. JPEG is rejected because the archive does not ship a JPEG plugin, even though its chooser lists the extension. BMP variants outside the dedicated BMP layouts still use Chromium decoding. For those BMPs only, if WebGL2 is unavailable or the image exceeds its texture limit, the canvas fallback can lose straight RGB at alpha < 255. Large or malformed PNGs outside the paired cases are not certified. Preview is a sandboxed iframe (browser HTML) rather than Qt rich text. PDF uses a portable Courier-Bold/Helvetica-Bold writer with Helvetica footers with paper matching the current image size in points. Its inset, pagination, clipping and text placement match nine live Courier fixtures and three Arial fixtures. Unlike QTextDocument, it doesn't embed the chosen Windows font or support the full custom Unicode character repertoire.
+   image smaller than one cell / empty custom charmap (uint underflow, div by zero, hang/crash in original) shows a message box instead; save dialog is an in-page filename prompt
+   (extension appended if missing); file name in status text is basename only.
+5. Verification: `node _work/test/ASCIIprinter/browser.mjs` with the preview server running. The original shipped x86 executable ran on Windows 11 build 26100 in a temporary directory, using the x86 `D3DCompiler_43.dll` extracted from the [Microsoft June 2010 DirectX redistributable](https://www.microsoft.com/en-us/Download/details.aspx?id=8109). No system-wide install was needed. The native HTML captures in `_work/test/ASCIIprinter/` are compared byte for byte with actual Chromium downloads:
+
+   - `native-alpha.html` from the generated 64×80 transparent PNG in the browser test. The original and port both opened the image and printed with the custom charset `#` and inverse enabled. This exercises the 7×14 per-glyph cell, preserves RGB at zero/partial alpha, and compares edge block division to the C++ equations.
+   - `native-startup-density.html` from a fresh start with the unchanged 10-level charset and Courier, inverse unchecked, using `startup-density.png`. All 10 grayscale glyph bins and the 10×14 default grid are exercised.
+
+   The browser test also checks malformed-image handling, preview, export cancellation, PDF page size and unchanged retained content after modifying controls. No page or console errors.
+
+## Paired image import
+
+The [Windows codec replay](../../../../_work/test/ASCIIprinter/native-image-codecs/README.md) matches thirteen actual HTML downloads byte for byte, using RGB555/565/444, masked or transparent 32-bit BMP, complete RLE4/RLE8, and high-bit-depth and indexed PNG. A sparse RLE input produced different colors inside unwritten pixels in two Windows runs. The browser keeps those pixels zero and matches the defined cells of both exports.
+
+The [Qt format-selection replay](../../../../_work/test/ASCIIprinter/native-image-formats/README.md) matches sixteen more HTML downloads and fourteen format rejections. It covers plain and raw Netpbm, low-maxval and nominally 16-bit inputs, odd-width XBM, XPM fallback colors and transparency, and content detection under non-Qt extensions. The browser keeps the original Open filter.
+
+The [Windows PNG replay](../../../../_work/test/ASCIIprinter/native-png-compat/README.md)
+matches seventeen more HTML downloads and four format rejections, with or
+without WebGL. It checks Adam7, all five row filters, split IDAT, the static
+PNG inside APNG, and the original's treatment of gamma and EXIF metadata.
+It also distinguishes the transparent-black entries of keyed 2-, 4- and
+8-bit grayscale from the straight RGB preserved in the other tested layouts.
+
+## Paired font activation
+
+The [Windows font replay](../../../../_work/test/ASCIIprinter/native-font-activation/README.md)
+matches fourteen HTML workflows. Opening and canceling the font list retains
+the startup grid. Selecting Courier again or typing its name activates the
+original 7-pixel cell advance and Courier density sort. Both larger built-in
+sets and custom Courier and Arial character sets match, with widths measured
+using the archived Qt DLLs and equal-density groups recovered from opposite
+input orders. Twenty more paired HTML downloads cover Calibri, Consolas,
+Segoe UI, Tahoma, and Times New Roman with printable ASCII. The PDF still
+uses the contour substitutes described below.
+
+The [Windows Latin glyph replay](../../../../_work/test/ASCIIprinter/native-latin-fonts/README.md)
+matches another 21 HTML downloads. It checks all 238 measured glyphs in
+both input orders and one mixed holdout per font. The [Latin Extended-A PDF replay](../../../../_work/test/ASCIIprinter/native-pdf/latin/README.md)
+matches another 14 HTML downloads and the geometry, text, and colors of
+14 PDFs. Substitute outlines still differ from the Windows typefaces.
+
+## Paired PDF layout
+
+See [PDF capture and comparison](../../../../_work/test/ASCIIprinter/PDF-LAYOUT.md) for reproduction. Both 256×320 and 192×240 point PDFs were saved through the shipped Qt application's File → Save as PDF action and Chromium's corresponding download. Page sizes, split row counts, footer labels, and all 1,200 visible glyph RGB values and text origins match within one printer unit. The native PDF uses Courier New Bold and Tahoma and embeds fonts. The port uses standard Courier Bold and Helvetica substitutes, so glyph contours and rasterized pixels differ. These tests do not certify alternative fonts, Unicode, or arbitrary Qt rich-text parsing. The 64×80 native fixture clips away all artwork and generates 14 pages due to Qt's very small layout area. The port also clips all the art and emits fourteen pages. Seven further paired short-page captures cover the table and cell page moves, including a split artwork row and two-digit page numbers. They match all 396 short-page glyph commands as well as pagination and footer positions.
+
+The Arial replay matches 1,244 glyph origins and colors across three native PDFs. It also checks the actual HTML download for the wide-character case. The selected Arial face uses Helvetica Bold in the PDF, an acknowledged contour substitute. See the [Arial replay notes](../../../../_work/test/ASCIIprinter/PDF-LAYOUT.md#arial-and-wide-characters).
+
+Twenty further paired PDFs cover Calibri, Consolas, Segoe UI, Tahoma, and
+Times New Roman. Their page counts and RGB values match Windows. All 8,608
+glyph origins and the footer positions agree within 0.065 pt, including
+mixed-character columns. The profiles include measured offsets and minimum
+widths for the tested glyphs. Other glyph overhangs and the native embedded
+font outlines remain open.
+See the [five-font PDF comparison](../../../../_work/test/ASCIIprinter/PDF-LAYOUT.md#five-additional-font-layouts).
+
+The [paired Unicode replay](../../../../_work/test/ASCIIprinter/native-pdf/unicode/README.md)
+matches twelve original HTML downloads and the extracted characters, colors,
+pagination, and 6,774 glyph positions in ten PDFs. The port maps WinAnsi
+characters directly and embeds DejaVu substitutes for other characters.
+Courier's measured widths, density ranks, and mixed Arial Bold fallback
+layout cover the eight tested glyphs. Other scripts and font outlines
+remain subject to differences.
+
+The [paired punctuation and space replay](../../../../_work/test/ASCIIprinter/native-pdf/rich-text/README.md)
+matches six original HTML downloads and six PDF layouts, including 3,357
+artwork glyph commands. A raw `<` stays in the HTML download and leaves the
+cell blank in the preview and PDF. Ampersands and greater-than signs still
+render. Courier gives ordinary and nonbreaking spaces the same advance and
+density, and both produce blank glyphs at the original PDF positions.
+
+If an Open attempt fails to decode after printing, the existing preview and HTML export remain available, but Print is disabled. Save as PDF now writes a blank Letter page in that state, matching the native Qt PDF's 612×792 point page and visible output rather than writing a 0×0 MediaBox. The paired [failed-open replay](../../../../_work/test/ASCIIprinter/PDF-LAYOUT.md#failed-image-open-after-print) checks state, HTML bytes, PDF page geometry and rendered pixels.
+
+### Modal file and error dialogs
+
+On unchanged Windows ASCIIprinter, type a filename into Save as HTML and press Ctrl+P, Ctrl+S or Ctrl+R. The HTML dialog stays open with its original filename. Enter saves the HTML; after closing, the application's shortcuts work again. The failed Open message also blocks the save and print shortcuts until dismissed. See the [native Save as HTML capture](../../../../_work/test/ASCIIprinter/native-modal/save-html.png) and the [native failed Open capture](../../../../_work/test/ASCIIprinter/native-modal/failed-open.png). The Chromium replay in `browser.mjs` performs both sequences and compares the resulting HTML bytes with the native startup-density export. Before this correction, another shortcut could reset the current filename or open a save prompt behind the error.
+
+The [Windows export filename replay](../../../../_work/test/ASCIIprinter/native-save-names/README.md) matches fifteen HTML and PDF export cases, six exact HTML downloads and five PDF page sizes and page counts. It verifies explicit and automatic suffixes, trailing periods, empty names, and repeated saves. An explicit existing name opens the confirmation with No focused. Declining preserves the draft. The browser checks names offered in the current page, while the host browser manages disk collisions.
+
+The [filename validation replay](../../../../_work/test/ASCIIprinter/native-save-names/README.md#invalid-names-and-recovery) adds nine paired cases. Invalid names retain the draft and restore filename focus when the alert is dismissed. Wildcards keep the chooser open, and quoted filenames save under their unquoted names. Five HTML downloads match exactly, and four PDF exports match the measured paper size and page count. Wildcard filtering of the native file list remains a Windows chooser behavior.
+
+### Preview keyboard shortcuts
+
+The preview shares the main window's Ctrl+R, Ctrl+S, Ctrl+P and Ctrl+O handling when it has focus. Preview scripts remain disabled. The [paired Windows and Chromium replay](../../../../_work/test/ASCIIprinter/native-preview-keys/README.md) regenerates the preview, saves HTML and PDF, and checks that canceling Open disables Print and preserves the last result. Both HTML exports match byte for byte. Both PDFs have two 256 × 320 point pages.
+
+### Custom charset clipboard
+
+The Custom field preserves pasted CR, LF and tab for charset sorting and
+HTML output. It treats CRLF as a single LF and copies LF back as CRLF.
+The [paired Windows and Chromium replay](../../../../_work/test/ASCIIprinter/native-custom-clipboard/README.md)
+matches five clipboard states, twenty-two HTML downloads and two PDF
+layouts. The measured controls participate in the density order and
+advance for all seven sampled fonts. Tab and line-ending cells stay
+blank in PDF while the HTML export retains their control characters.

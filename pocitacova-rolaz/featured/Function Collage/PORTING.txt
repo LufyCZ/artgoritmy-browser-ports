@@ -1,0 +1,357 @@
+# Function Collage Creator
+
+## Scope and source mapping
+
+Static ES-module translation of the supplied Python/PyQt5 desktop application. It blends two images with a mathematical mask or selects image strips separated by rotated sine curves. The placeholder HTML was replaced; no prior algorithm draft existed.
+
+Read-only sources: `_work/extracted/pocitacova-rolaz/featured/Function Collage/src/`, `README.md`, requirements, and `doc/Manuál.pdf`. The PyInstaller archive was inspected **as data**, without executing it: its cookie identifies Python **3.12**, and its embedded distribution metadata identifies **NumPy 2.4.1**. Requirements name Pillow, PyQt5 and OpenCV without versions. OpenCV, camera, ImageDraw, QTimer and several imports are unused by the application. No camera control was added.
+
+| Original | Translation |
+| --- | --- |
+| `main.py` | `port/main.js`: identical startup configuration and construction |
+| `function_collager.py` | `port/function_collager.js`: CollageCreator methods and the three image algorithms; `index.html` and `port/style.css`: initUI layout |
+| `function_generator.py` | `port/function_generator.js`: rule order, expansion loop, final replacements and formatting |
+| `MaskParams.py` | `port/MaskParams.js`: same dataclass defaults, including the otherwise unused instances |
+| CPython primitives | `port/python.js`: MT19937, integer seed initialization, random/choice, floor modulo, binary-float decimal formatting and uint8 conversion |
+| NumPy eval environment | `port/expression.js`: parsed numeric expressions, coordinate-array views, basic broadcasting and dtype propagation |
+| Pillow calls | `port/pillow.js`: RGB conversion, resizing, PNG/BMP/GIF/JPEG decoding and PNG/BMP/JPEG/TIFF encoding; other RGB writers in `port/pillow-raster-export.js`, `port/pillow-webp.js` `port/pillow-gif.js` and `port/pillow-page-export.js` |
+
+**Status:** Both modes and all visible application controls are implemented. Exact compatibility is incomplete for the runtime/format cases explicitly listed below. The supplied Windows executable and Chromium agree byte for byte in 48 paired downloads across fifteen file formats, including PDF and EPS with matching save metadata. See the [parity replay notes](../../../../_work/test/Function%20Collage/PARITY.md) for the Windows capture matrix.
+
+## Feature checklist
+
+There are no menus, shortcuts, help/about dialogs, bundled-example buttons, project formats or persistent presets in the source application.
+
+| Control / behavior | Status and details |
+| --- | --- |
+| Operation Mode | ✔ `Mask blend (2 images)` / `Sinus collage`, in source order; same visibility lists and button text. The angle label intentionally stays visible in mask mode. |
+| Load Images / right-side Load Image | ✔ Multiple files, additive loading; PNG/JPG/JPEG/BMP/GIF filter; failures shown with original `Could not load …: …` prefix. Mask-mode loading retains the **last** two images. Native chooser differences below. |
+| Clear Images, both buttons | ✔ Removes images and visible result; preserves masks, history and `current_collage`, so saving the previous result remains possible. |
+| Output Width / Height | ✔ Integers 100–4000; defaults 1920 / 1280. Algorithms run at the first input image's dimensions; output resizing happens afterward. |
+| Function amplitude | ✔ 0–4000, two decimals, step 0.1, default 80.00; sinus only. |
+| frequency | ✔ 0–100, two decimals, step 1, default 1.00; sinus only. |
+| angle (degrees) | ✔ −100–100, two decimals, step 45, default 0.00; spinner sinus only. |
+| Mask alpha | ✔ 0–100, two decimals, step 10, default 100.00; active-preview synchronization. |
+| Mask scale | ✔ 0–1000000, two decimals, step 500. Source sets 10000 during construction, then `select_preview(0)` immediately changes it to **100.00**; preserved. |
+| Mask Function f(x, y) | ✔ Empty initial content and exact source placeholder. Numeric Python expression support; broader Python-runtime gaps below. |
+| Generate function | ✔ Same grammar, choice draw order, retry count (200), min/max clamping, replacement and constant formatting. Automatically previews. |
+| Preview Mask | ✔ Four independently parameterized masks; output dimensions /4 use NumPy arange's ceiling-length behavior, scales /4, source history logic. Empty expression does nothing. |
+| Undo | ✔ Deque limit 30; original membership/repeated-preview quirks retained; undo renders at **full** dimensions and does not update `previous_function`. |
+| Iterations Min / Max | ✔ Each 1–100; defaults 7 / 12. Grammar rebuilds on edit. |
+| Unary Functions | ✔ sin/cos/tan/inv; sin and cos initially checked. `inv` intentionally remains undefined in evaluation. |
+| Binary Functions | ✔ min/max/mod/pow; only mod initially checked. min/max/pow intentionally remain undefined, as in the supplied eval environment. |
+| Enable constants | ✔ Initially checked. |
+| Oscillations Amount | ✔ 0–1000, two decimals, default 30.00, Qt default step 1. |
+| Four mask previews | ✔ 300×200 labels, two-by-two grid, selected green 10px border; click or keyboard activation selects. Alpha defaults 100; scale defaults 100/50/10/1. Preview alpha step 10 and scale step 1. Editing inactive parameters does not change globals; edits do not automatically render. |
+| Loaded Images | ✔ 1000 px wide horizontal scrolling area, 150 px high in Mask blend and 300 px in Sinus. Thumbnails retain their size until the next image-list refresh. Image order and the original pair of 120×50 buttons are retained. |
+| Collage Result | ✔ 1000×600 aspect-fit display and exact initial text. |
+| Create Collage / Create Sinus Collage | ✔ Same image-count check and text in **both** modes. Empty mask with sufficient images shows Python 3.12's unbound-local message rather than silently returning. |
+| Save Collage | ✔ `No collage to save!`, save/cancel, PNG Files / JPEG Files / All Files filters, empty filename initially, original error prefix, download. PNG/JPEG supported; All Files is partial as detailed below. |
+| Source icon | ✔ Loaded by relative URL from `app/src/assets/icon.png`. No other bundled file is opened automatically by the source. Bundled `app/img/` PNGs can be selected as ordinary images. |
+
+The [file ordering replay](../../../../_work/test/Function%20Collage/file-order-browser.mjs)
+pauses the second image read and the first PNG encode in Chromium. It
+verifies that Create, Clear and another Save cannot run during file
+processing, then compares the downloaded mask PNG byte for byte with the
+recorded Windows export. The archived Qt source reads the selected files
+and saves the output synchronously before returning to the main window.
+
+## Primitive fidelity
+
+- **RNG:** CPython 3.12 MT19937 integer seeding (`init_by_array`), 53-bit `random()` using two words, and `choice` using bit-length/getrandbits rejection, including rejection for power-of-two bounds. Startup uses cryptographic entropy, corresponding to CPython's ordinary OS-entropy initialization; no seed control was added. Independent launches naturally produce different random expressions. No randint/uniform/shuffle calls exist in this source.
+- **Generation:** Python's loop variable remains at the last visited iteration on exhaustion. In particular max_iters=1 retries 200 times; the JS loop preserves that quirk. Rule ordering, retry draw consumption and final constant draw order are retained. Decimal formatting rounds the exact IEEE-754 value to nearest/even, including 2.675→2.67 and 1.125→1.12; JS toFixed is not used for generated constants.
+- **Coordinates and dtypes:** Mask coordinates are float32, including conversion of the scale before division. Every float32 arithmetic intermediate is explicitly rounded. Python literals are weak scalars; NumPy scalar function results are strong, so `x+sin(1)` promotes to float64 under bundled NumPy 2.4.1, whereas `x+0.1` remains float32. A scalar final value is broadcast through float32 `full_like`, as in the source. Masks originating from comparisons promote their normalization to float64.
+- **Numeric behavior:** Negative `%`/mod is floor-based with divisor-signed zero; `//` floors; sine-boundary conversion truncates toward zero. NaN/Inf propagate through mask normalization and convert to zero in uint8. Uint8 conversion truncates and wraps rather than using Uint8ClampedArray rounding. Default generate_mask_preview alpha is **255.0**, including its wrapping result, even though UI calls pass 0–100. The scalar helper uses math-style domain exceptions while image evaluation uses NumPy-style NaNs.
+- **Expression errors:** Parse/name/evaluation failures in either mask algorithm become zeros, matching the source's explicit except block. Thus invalid generated inv/min/max/pow produce a black preview and select image A, rather than a new validation error. NaN produced by valid NumPy operations can instead make the blend pixel black. Supported syntax includes numeric literals, pi, x/y, parentheses, arithmetic, exponentiation with Python precedence, unary signs, comparisons, floor division/modulo, scalar boolean/conditional expressions and the source's six named NumPy functions. The grid retains NumPy dimensions for integer indexing, signed slices, ellipsis, singleton-axis insertion, transpose, C-order reshape, and shape/dimension/size queries. Advanced indexing accepts integer lists and boolean selectors, broadcasts multiple index arrays and retains the resulting dimension order. Compatible views broadcast before blending, while a one-dimensional preview remains a one-column image as in Pillow. Quoted dtype names in astype, C/F ravel and flatten, squeeze and swapaxes are also supported.
+- **Pixels:** Algorithms use owned unpremultiplied byte arrays, not canvas readback. PNG decoding reconstructs filters, packed samples, palettes, 16-bit grayscale and Adam7 passes directly. It ignores tRNS on conversion to RGB, like Pillow's convert. IDAT checksums are not newly validated, matching Pillow's ordinary load path. GIF decodes only frame zero, preserving palette indices; it does not animate. BMP supports ordinary uncompressed 1/4/8/16/24/32-bit images, OS/2 headers, the Pillow bitfield layouts and RLE4/RLE8. Palette/grayscale images retain their modes, including the source sinus quirk that assigning an integer pixel to RGB packs it into the red channel instead of converting through the palette. LA assignment raises the original Pillow error.
+- **Resize:** Default resize uses bicubic except P/1 modes, which use nearest. Bicubic/Lanczos use Pillow's support, edge truncation, coefficient normalization, 22-bit signed coefficient quantization, separate horizontal/vertical clipping and intermediate rounding. RGBA/LA use Pillow's integer premultiply/unpremultiply sequence. Integer images use double coefficients and signed integer rounding. Final output always uses Lanczos, as requested by the source. No canvas resampling is used in image creation.
+- **Sinus mode:** All inputs resize to the first image; base division by cos(angle), per-boundary phase, center rotation, integer truncation, and the count of all passed boundaries follow the original, including crossed/out-of-bounds curves.
+
+## Remaining differences and incomplete compatibility
+
+These are disclosed limitations, not claims of exact parity:
+
+The [paired BMP RLE replay](../../../../_work/test/Function%20Collage/native/bmp-rle/README.md)
+matches five Pillow outcomes and four Linux Qt PNG rasters. The paired RLE4
+BMP and top-down RLE8 DIB exercise odd absolute counts, scanline padding,
+delta offsets, and both Mask and Sinus compositions. The three malformed
+inputs retain the last collage in Chromium.
+
+The [mask rounding replay](../../../../_work/test/Function%20Collage/native/array-round/README.md)
+matches 15 original Windows PNGs across array and scalar `.round()`, numeric
+dtypes, signed decimal counts, and invalid-argument fallback. The port uses
+the shipped Windows build's unsigned narrowing when Linux NumPy's SIMD
+result differs. The [rounding output replay](../../../../_work/test/Function%20Collage/native/array-output/README.md)
+matches 28 native PNGs for writable destinations, copied and overlapping
+views, Python evaluation order, output-dtype precision and invalid-output
+fallback. The [array-method output replay](../../../../_work/test/Function%20Collage/native/array-method-output/README.md)
+matches 27 native PNGs for writable gather, accumulation, trace, index
+and dot destinations. It covers distinct casting and layout rules,
+overlap, precision promotion, and eight rejected outputs or indices.
+
+The [starred comprehension replay](../../../../_work/test/Function%20Collage/native/comprehension-unpacking/README.md)
+matches 24 NumPy grids, 96 Qt preview rasters and 24 saved RGB collages.
+It covers starred lists and tuples in comprehension targets, nested
+unpacking from strided arrays and generators, and six zero-mask fallbacks.
+
+The [array flags replay](../../../../_work/test/Function%20Collage/native/array-flags/README.md)
+matches 47 NumPy grids, 188 Qt preview rasters, and 47 saved collages.
+Mask formulas can query layout, ownership and alignment, and set write
+protection per array. The paired cases include detached copies,
+transposed advanced indices, byte-offset views, and existing aliases.
+
+The [array assignment replay](../../../../_work/test/Function%20Collage/native/array-assignment/README.md)
+matches 66 NumPy grids, 264 Qt previews, and 66 saved collage rasters.
+It covers scalar, slice, boolean, and advanced index writes, including
+broadcasting, overlapping inputs, repeated indices, endian conversion,
+and fifteen zero-mask fallbacks.
+
+The [array-component replay](../../../../_work/test/Function%20Collage/native/array-components/README.md)
+covers real and imaginary values, write-through component views, memory
+order, and positional conjugation outputs. It includes overlapping views,
+byte-swapped dtypes, Python and NumPy scalar behavior, and zero-mask fallbacks.
+
+The [flat iterator replay](../../../../_work/test/Function%20Collage/native/flat-iterator/README.md)
+matches 41 NumPy mask grids, 164 Qt preview rasters, and 41 collage
+exports pixel for pixel. It covers C-order iteration of strided arrays,
+detached copies, cursor changes, typed indices, byte order, and assignment
+with overlapping values and aliased index or Boolean arrays. Five invalid
+expressions match the original zero-mask fallback.
+
+The [array-layout replay](../../../../_work/test/Function%20Collage/native/array-layout/README.md)
+matches 20 native PNGs for row- and column-order reshape, no-copy
+validation, keep-order flattening, ordered copies and casts, and four
+fallbacks. Layout is tracked in elements through the supported basic
+views and arithmetic. This does not certify writable aliasing or
+memory order for every advanced-index and reduction result.
+
+The [dtype and stride replay](../../../../_work/test/Function%20Collage/native/dtype-layout/README.md)
+matches 47 NumPy grids, 188 Qt preview rasters, and 47 exported RGB
+collages. Formulas can query numeric dtype descriptors and byte strides,
+reinterpret samples, and pass descriptors into the tested numeric
+functions. The original zero-mask fallback also covers the
+empty-builtins failure for `dtype.name`.
+
+The [ufunc output replay](../../../../_work/test/Function%20Collage/native/ufunc-output/README.md)
+matches 17 native PNG saves for the directly exposed NumPy functions.
+It covers writable destinations, masked and overlapping writes, explicit
+precision and casting, and four rejected calls. False mask positions
+without an explicit output use zero instead of uninitialized storage.
+
+The [ufunc method replay](../../../../_work/test/Function%20Collage/native/ufunc-methods/README.md)
+matches 21 native PNGs for `mod.reduce`, `mod.accumulate`,
+`mod.reduceat`, and indexed `at` writes. Eight original zero-mask
+fallbacks include four supplied-output `reduceat` cases. The original
+executable faulted under Wine on `mod.outer`, which the port treats as
+a zero mask without crashing.
+
+The [array-editing replay](../../../../_work/test/Function%20Collage/native/array-editing/README.md)
+matches 23 native PNGs for in-place fill, indexed writes, sorting, and
+sorted indices. It verifies view and copy behavior, aliased writes, the
+original's scalar quicksort tie order, and five rejected edits. SIMD tie
+ordering, uncommon coercions, and structured dtypes are outside this replay.
+
+The [array partition replay](../../../../_work/test/Function%20Collage/native/array-partition/README.md)
+matches all 23 Windows PNGs. It covers in-place partitioning of strided
+views, index output, negative and multiple partition positions, NaNs,
+complex numbers, and six rejected formulas. The
+[wider SIMD replay](../../../../_work/test/Function%20Collage/native/array-partition-simd/README.md)
+matches 44 more Windows exports, including tied 32- and 64-bit inputs
+across the 256-element threshold for index output and large direct
+partitions of reversed or strided views with NaNs. Single-position
+floating-point argpartition with NaNs follows the Windows C++ index
+ordering, verified above and below its short-range cutoff. Reciprocal
+masks also verify the signs of zeros after AVX2 partitioning in the
+tested short, full-width and reversed lanes. The original captured
+under Wine follows AVX2 order on numeric lanes. The measured
+depth-limit fallback matches Windows C++ sort for tied indices and
+signed-zero placement, including when it sorts only part of a lane.
+An AVX-512 build or a different C++ library can return a different
+order outside the requested positions.
+
+1. **Python/NumPy runtime:** The browser has no bundled Python/NumPy interpreter. The translated evaluator covers numeric masks, including exact large integer literals and ordinary scalar integer arithmetic, with signed/unsigned 8-, 16-, 32- and 64-bit casts and fixed-width integer operations. Boolean transcendental inputs use float16, and the evaluator retains that precision through mask normalization. Large scalar shifts and powers have a one-million-bit safety threshold. Floating operations can round after conversion from an integer. The [paired floor-division replay](../../../../_work/test/Function%20Collage/native/floor-division/README.md) matches nine exact NumPy mask grids and nine pixel-identical Linux Qt exports, including previously shifted Python scalar and ndarray stripes, Single-precision large quotients, and opposite-signed infinite divisors. Inline numeric lambdas and list comprehensions use the original Python 3.12 lookup scopes. The [paired expression-scope replay](../../../../_work/test/Function%20Collage/native/expression-scopes/README.md) matches 13 NumPy grids, all 52 preview rasters and 13 Qt PNG exports pixel for pixel. The [paired numeric lambda replay](../../../../_work/test/Function%20Collage/native/lambda-calls/README.md) matches 30 NumPy grids, 120 Qt preview rasters and 30 collage PNGs, including positional-only and keyword-only parameters, variadic tuples, string-key keyword dictionaries, argument expansion and alias-sensitive evaluation order. The [paired comprehensions replay](../../../../_work/test/Function%20Collage/native/comprehensions/README.md) matches 37 NumPy grids, 148 Qt preview rasters and 37 collage PNGs for dictionary comprehensions, lazy generators, and iterable unpacking. It covers numeric and tuple dictionary keys, closure capture, single-pass iteration, eager and deferred array access, and ten zero-mask fallbacks. The [paired set replay](../../../../_work/test/Function%20Collage/native/set-masks/README.md) matches 42 NumPy grids, 168 Qt preview rasters and 42 collage PNGs for set comprehensions, membership, set operators and methods, and numeric iteration order. A separate 3,000-case sweep verifies CPython numeric set order. Formulas that use process-dependent string or identity hashes to choose an iteration order can differ. Remaining gaps include general Python objects and introspection, structured and object indexing, object dtypes, and the full ndarray API. Ordinary `ndarray.min/max/clip` calls verified in the unchanged app fail with its empty builtins, even though unrestricted Python exposes them. The port preserves that blank-mask fallback. The ndarray methods `repeat`, `diagonal`, and `take` now support broadcast repeat counts, axis and offset selection, and all three index policies. The [paired array-method replay](../../../../_work/test/Function%20Collage/native/array-methods/README.md) matches seven original PNGs, including a rejected gather and the explicit zero-mask control. The [cumulative and index-driven mask replay](../../../../_work/test/Function%20Collage/native/array-accumulation/README.md) matches ten Windows PNGs byte for byte, covering running sums and products, first-tie and first-NaN index selection, condition compression, and fallback controls. The [paired choice replay](../../../../_work/test/Function%20Collage/native/array-choose/README.md) matches eight Windows PNGs for broadcast alternatives, stacked choices, boolean indices, clipping and wrapping, aliased output, and invalid index and dtype fallbacks. Reductions such as ordinary sum and mean still follow the original empty-builtins fallback. The [matrix-product and trace replay](../../../../_work/test/Function%20Collage/native/array-products/README.md) matches fourteen Windows PNGs byte for byte across `.dot()`, `@`, and `.trace()`, including batched and reversed input. Long floating-point contractions can differ near rounding boundaries, as measured by separate NumPy vectors. The [array lookup replay](../../../../_work/test/Function%20Collage/native/array-lookups/README.md) matches thirteen Windows PNGs across read-only `searchsorted`, `nonzero`, and `item` workflows, including the native blank-mask fallback for three invalid arguments. The [complex-mask replay](../../../../_work/test/Function%20Collage/native/complex-masks/README.md) matches nineteen Windows PNGs, including complex64 and complex128 arithmetic, components, conjugation, roots and powers, and complex operands in the tested array methods. Complex array masks blend by magnitude, while a complex scalar fills a real mask from its real component. Independent NumPy controls allow floating-point differences in analytic functions and long contractions. Mutable destinations are supported by the implemented methods that accept `out`. The [paired array-byte-view replay](../../../../_work/test/Function%20Collage/native/array-byte-views/README.md) matches 16 NumPy grids, 64 Qt preview rasters and 16 pixel-identical collage exports for numeric dtype reinterpretation, byte swapping, alias writes, copied NaN payloads, and native rejections. The [paired array-field replay](../../../../_work/test/Function%20Collage/native/array-fields/README.md) matches 22 NumPy grids, 88 Qt preview rasters and 22 pixel-identical collage exports for numeric getfield and setfield operations and conversion to Python lists. It covers byte offsets, broadcast and overlapping writes, byte order, preserved NaN payloads and native invalid-mask fallbacks. Full Python compatibility would require a substantially broader interpreter or an existing Python runtime.
+2. **All Files save:** PNG, JPEG, TIFF, BMP, DIB, GIF, PCX, QOI, TGA, WebP, AVIF, ICO, ICNS, SGI, DDS, JPEG 2000, PDF, EPS/PS and the Pillow PPM-family aliases (PPM/PNM/PBM/PGM/PFM) are implemented. Pillow writes RGB collages as P6 even under the alternate PPM-family extensions. The [IM replay](../../../../_work/test/Function%20Collage/native/im/README.md) matches one RGB IM save byte for byte, nine Windows PNGs across Mask and Sinus, and a fresh reopen of the browser download. It covers the standard Pillow-written modes and first-raster decoding. Legacy packed and scanner-specific layouts remain unsupported. SGI uses the native uncompressed RGB planes under `.sgi/.rgb/.rgba/.bw`, and the input path also reads raw and RLE luminance, RGB and RGBA. ICNS save embeds eight bicubic-resized PNG entries. ICNS input follows Pillow's automatic size choice and reads embedded PNG or JPEG 2000, plus legacy 32-bit RGB resources with optional alpha masks. Lower-bit-depth legacy resources and malformed containers are not covered. QOI, PCX, TGA, and WebP can also be reopened, with WebP using the first decoded canvas including for animations. Netpbm input includes P1–P6 and single-channel float Pf, preserving nonstandard sample scaling and integer/float grayscale. Classic TIFF and BigTIFF import preserve the first frame and its orientation, with raw, PackBits, LZW and deflate data in strips or tiles, plus chunky or planar channels. The [paired indexed-alpha TIFF replay](../../../../_work/test/Function%20Collage/native/tiff-palette-alpha/README.md) matches five PNGs, a retained PNG after the original Sinus assignment error, and five stored Pillow rasters. It distinguishes PA from an unused palette extra sample and preserves the original planar and filtered-resize quirks. The [paired CIELAB TIFF replay](../../../../_work/test/Function%20Collage/native/tiff-lab/README.md) matches four Mask and two Sinus PNGs, five stored Lab rasters, and an independent 70,441-pixel color transform. Mask conversion uses Pillow's built-in Little CMS profiles while Sinus copies the Lab channels as RGB. The [paired non-JPEG YCbCr TIFF replay](../../../../_work/test/Function%20Collage/native/tiff-ycbcr/README.md) matches seven Mask and three Sinus PNGs and covers PackBits, Deflate and LZW, clipped tiles, separate planes, orientation and custom color ranges. It preserves Pillow’s raw RGBX, grayscale and planar behavior, including the clipped-tile stride, and checks five rejected layouts against Pillow. TIFF also accepts multipiece CCITT and new-style chunky JPEG, including shared JPEG tables. The [paired packed TIFF replay](../../../../_work/test/Function%20Collage/native/tiff-12-bit/README.md) adds unsigned 12-bit grayscale inputs in strips or tiles, six Pillow-compatible layout rejections, and nine pixel-identical Qt collage exports. The [grayscale TIFF replay](../../../../_work/test/Function%20Collage/native/tiff-gray/README.md) matches 21 Pillow outcomes and 18 pixel-identical Qt exports. This covers floating-point prediction in LZW and Deflate, byte-order behavior for compressed signed samples and float, filtered big-endian 16-bit resizes, x86 integer overflow in filtering, and six unsupported layouts. ICO opens the largest PNG or DIB frame, with Pillow's depth rule for ties. DIB opens as a standalone format including the port's own exports. DDS saves default uncompressed 24-bit BGR. DDS import reads the first surface for BC1 through BC5, supported DX10 equivalents, and raw masked RGB/RGBA, luminance, and indexed textures. The [paired BC6H/BC7 replay](../../../../_work/test/Function%20Collage/native/dds-bptc/README.md) matches six exact stored rasters and six Windows collage exports, including unsigned and signed BC6H, typeless, UNORM and sRGB BC7, clipped blocks and a mip tail. The Pillow plugin does not accept BC6H TYPELESS. Further DDS surfaces and mip levels, other TIFF photometric types and unusual layouts remain outside the port. The [legacy and planar JPEG TIFF replay](../../../../_work/test/Function%20Collage/native/tiff-jpeg-layouts/README.md) matches eight exact Pillow rasters and eight Windows collage PNGs using old-style JPEG and separate JPEG planes in the first image, including shared-table RGBA tiles, CMYK, YCbCr, orientation and white-is-zero grayscale. The [paired AVIF replay](../../../../_work/test/Function%20Collage/native/avif/README.md) matches six stored Pillow rasters and six Windows collage PNGs, including alpha, animation frame zero, 10-bit conversion and reopening a Windows AVIF save. The browser saves AVIF through All Files with Pillow’s quality and chroma defaults, x86 chroma averaging, and the original color tags. Both paired AVIF saves and the PNG recomposed from the browser’s own download match Windows byte for byte. Six more independent Pillow encode controls match, including a separate 4K test. The two explicitly named save filters, PNG and JPEG, work. The [paired PSD import replay](../../../../_work/test/Function%20Collage/native/psd/README.md) matches fourteen Pillow outcomes and twelve pixel-identical exports from the original Qt source on Linux. The browser decodes the merged image for raw and PackBits version-one PSDs, with Pillow’s mode and extra-channel behavior. Layer selection, PSB, and PSD export are not provided. The [paired XPM import replay](../../../../_work/test/Function%20Collage/native/xpm/README.md) matches fifteen Pillow 12.1.0 outcomes and nine pixel-identical Linux Qt exports, including four captured Pollock2 inputs. The port retains the original palette/RGB switch, numeric color interpretation, and failures for named colors and used transparency. The [paired XBM replay](../../../../_work/test/Function%20Collage/native/xbm/README.md) matches twenty Pillow decoder outcomes and nine pixel-identical Linux Qt exports, including four original Pollock2 files and XBM inputs from the ASCIIprinter and Rollage suites. Its second-input resize cases verify Pillow’s incrementally stepped nearest-neighbor coordinates at horizontal and vertical source-pixel boundaries.
+3. **JPEG and unusual images:** JPEG input uses the same libjpeg-turbo version as Pillow, compiled to WebAssembly without CPU-specific SIMD. EXIF orientation and ICC profiles are not applied, matching Pillow's ordinary load. Grayscale and CMYK retain their original modes and differ between mask conversion and sinus pixel assignment as on Windows. The paired tests cover baseline RGB with EXIF orientation, progressive RGB, grayscale and CMYK. The [extended Windows replay](../../../../_work/test/Function%20Collage/native/jpeg-recovery/README.md) verifies 17 exact PNGs, three header rejections, and preserved exports. Nine truncated scans report the measured Pillow unread-byte counts. The original process exits in the two paired deferred thumbnail failures. The port displays their Pillow errors and retains the last valid collage. The quality-75 JPEG writer matches both paired native JPEG exports. JPEG 2000 imports support L, LA, RGB, RGBA and 16-bit grayscale with matching component extents. The [precision replay](../../../../_work/test/Function%20Collage/native/jpeg2000-precision/README.md) verifies signed 10- and 12-bit, tiled 16-bit grayscale, mixed RGBA precision and the boxed/raw 9-bit mode difference. All six Windows PNGs match byte for byte, including the trigonometric gray mask. The [component-sampling replay](../../../../_work/test/Function%20Collage/native/jpeg2000-chroma/README.md) adds seven exact rasters and four exact Windows PNGs, covering 4:2:0, 4:2:2, 4:4:4, RGB with subsampled planes, tile boundaries and independently subsampled alpha. The [indexed and CMYK replay](../../../../_work/test/Function%20Collage/native/jpeg2000-color-modes/README.md) matches seven decoded rasters, six Windows PNGs and the original palette-alpha Sinus error. This covers 8-bit RGB/RGBA palette tables, duplicate entries, an independent alpha plane and explicitly marked CMYK. eYCC, wider palette tables and external color profiles remain outside this decoder path.
+4. **Transcendentals:** Float32 sine and cosine default to the scalar rounding measured on the Windows runner. The [paired trigonometry replay](../../../../_work/test/Function%20Collage/native/trig-dispatch/README.md) matches four Windows PNGs byte for byte, including the JPEG 2000 mask, animated WebP and two signed-phase holdouts. Add `?numpy-trig=fma` to select the measured NumPy 2.4.1 x86 FMA path used in the earlier Wine captures. The selection applies to mask previews and collage generation. Float64, tangent, large arguments outside the FMA range-reduction window and the Sinus-mode Python libm path use JavaScript Math. Other hardware and arguments may vary near quantization thresholds.
+5. **Native GUI:** HTML controls, platform fonts and CSS aspect-fit interpolation replace PyQt5 widgets/QPixmap SmoothTransformation. Grouping, labels and ranges follow the source; native layout stretch, text metrics, selected-border image clipping and displayed preview interpolation can differ. The [spin-control replay](../../../../_work/test/Function%20Collage/native/spin-controls/README.md) matches 28 Windows Qt states and two exact PNGs for numeric drafts, correction to the last usable value, keyboard and wheel steps, and live preview-card updates. Other locales, held-button timing and device-specific focus or scroll behavior are not paired. Algorithm/export pixels are independent of this preview interpolation. The desktop minimum layout extends beyond its nominal 1200×800 geometry; the page exposes the full layout with browser scrolling.
+6. **File dialogs and timing:** Browser file pickers cannot embed the source's custom 128×128 Qt preview, control the OS-reported multiple-selection ordering, or write arbitrary filesystem paths. FileList order is retained, and saves become downloads. The [Save dialog replay](../../../../_work/test/Function%20Collage/native/save-dialog/README.md) matches 33 Windows workflows and 29 exact downloads, including recognized suffixes, filter changes, bare names, and quoted overrides. Under All Files, quote an unrecognized suffix such as `foo.qoi` to prevent the original-style PNG fallback. Available shell associations can vary, and overwrite prompts and destination paths remain browser-managed. Rendering is synchronous as in the desktop callbacks, but JS runtime speed differs from NumPy's vectorized implementation. Browser allocation/codec failure messages replace native memory/codec failures while preserving the app's own prefixes.
+
+The [paired alternate-suffix replay](../../../../_work/test/Function%20Collage/native/save-aliases/README.md)
+matches two original downloads byte for byte, six PNG rasters pixel for
+pixel, and eleven save errors. Pillow saves single-image MPO, APNG and
+AVIFS as JPEG, PNG and AVIF respectively. The browser reopens its three
+downloads and uses the first image from a multi-picture MPO.
+
+The [paired GIF import replay](../../../../_work/test/Function%20Collage/native/gif-recovery/README.md)
+matches five original Windows PNGs and 19 Pillow first-frame outcomes.
+A complete raster opens despite missing terminators or malformed later
+data. For GIFs whose raster fails during the native thumbnail step, the
+browser reports the native exception text and keeps the previous collage
+instead of terminating the application.
+
+The [paired Windows cursor replay](../../../../_work/test/Function%20Collage/native/cur/README.md)
+matches 28 Pillow outcomes and 21 pixel-identical Qt PNG exports. CUR
+imports the selected DIB using Pillow 12.1’s directory dimensions and
+alpha rules. Six header errors match the Qt chooser. The browser
+preserves the previous collage on the tested raster failure.
+
+The [paired DCX and PCX replay](../../../../_work/test/Function%20Collage/native/dcx/README.md)
+matches 28 Pillow outcomes and 14 pixel-identical Qt PNG exports. DCX
+imports the first page with Pillow’s end-of-file palette rules. Seven
+header errors match the Qt chooser. Five thumbnail failures display the
+Pillow diagnostic and preserve the previous collage in the browser.
+
+The [paired Netpbm replay](../../../../_work/test/Function%20Collage/native/netpbm/README.md)
+matches 29 Pillow outcomes and 17 pixel-identical Linux Qt PNG exports.
+It covers P0CMYK and Pillow's CMYK, RGBA and indexed modes, float byte order,
+inline comments and eight original chooser errors. Six deferred raster
+failures display their Pillow diagnostic while the browser preserves the
+last valid collage.
+
+The [paired FITS replay](../../../../_work/test/Function%20Collage/native/fits/README.md)
+matches 33 Pillow outcomes and 15 pixel-identical Linux Qt exports.
+Imports cover primary and extension images, integer and floating samples,
+and Pillow's `GZIP_1` mode. The browser preserves the preceding collage
+after a rejected header or a deferred raster failure.
+
+The [paired FLI/FLC replay](../../../../_work/test/Function%20Collage/native/flic/README.md)
+matches 26 Pillow outcomes, 13 pixel-identical Linux Qt exports, and eight
+original chooser errors. Mask and Sinus use the first indexed frame, including
+the palette and the original byte-run, byte-delta, and word-delta results.
+
+The [paired BLP replay](../../../../_work/test/Function%20Collage/native/blp/README.md)
+matches 36 Pillow outcomes and 16 pixel-identical Linux Qt PNG exports.
+BLP1 and BLP2 imports cover indexed palettes, split JPEG streams, and
+DXT1, DXT3 and DXT5 blocks, including the original interpretation of
+partially filled block rows. The browser retains the preceding collage
+after a rejected header or a deferred decoder failure.
+
+The [paired MSP and GBR replay](../../../../_work/test/Function%20Collage/native/msp-gbr/README.md)
+matches 37 Pillow outcomes and 17 pixel-identical Linux Qt PNG exports.
+Imports cover raw and RLE monochrome Paint files, including scanline
+carry, and grayscale or RGBA GIMP brushes in versions 1 and 2. The
+browser retains the prior collage after a rejected import.
+
+The [paired Photo CD replay](../../../../_work/test/Function%20Collage/native/pcd/README.md)
+matches 13 Pillow outcomes and ten pixel-identical Linux Qt PNG exports.
+Imports use the 768 × 512 base image, with Pillow's PhotoYCC rounding
+and portrait orientation. The replay covers truncated base planes and
+retention of the previous collage after errors.
+
+The [paired FTEX and Pixar replay](../../../../_work/test/Function%20Collage/native/ftex-pixar/README.md)
+matches 35 Pillow outcomes and 13 pixel-identical Linux Qt PNG exports.
+Imports cover FTEX RGB and DXT1 base levels and Pixar dumped RGB.
+Twelve original chooser warnings match, and deferred raster errors
+preserve the previous collage in Chromium.
+
+The [paired XV and McIDAS replay](../../../../_work/test/Function%20Collage/native/xv-mcidas/README.md)
+matches 23 Pillow outcomes and 11 pixel-identical Linux Qt PNG exports.
+Imports cover RGB332 thumbnails and byte, unsigned 16-bit, and signed
+32-bit AREA samples. The browser retains the last valid collage after
+the tested raster errors. The AREA path reads the same first band as
+Pillow's decoder.
+
+The [paired SPIDER and IM Tools replay](../../../../_work/test/Function%20Collage/native/spider-imt/README.md)
+matches 25 Pillow outcomes and ten pixel-identical Linux Qt PNG exports.
+SPIDER retains 32-bit floating-point samples in either byte order and
+loads frame zero of a stack. Mask mode accepts those samples. Sinus mode
+reports the original RGB assignment error when it samples a SPIDER
+pixel, and it preserves the previous collage. IM Tools imports
+8-bit grayscale rasters into both modes.
+
+The [paired IPTC/NAA replay](../../../../_work/test/Function%20Collage/native/iptc/README.md)
+matches 32 Pillow outcomes and 13 pixel-identical Linux Qt PNG exports.
+Imports cover split records, grayscale samples, sparse RGB and CMYK
+bands, and embedded JPEG and PNG. The replay verifies both the successful
+resize of a raster with mismatched dimensions and the original Mask
+shape error when that image drives the collage geometry.
+
+The [paired EPS/PostScript replay](../../../../_work/test/Function%20Collage/native/eps/README.md)
+matches 25 Pillow outcomes and 16 pixel-identical Linux Qt PNG exports,
+including an EPS saved by the original Windows application. The browser
+renders each import with Ghostscript WebAssembly. The replay covers
+vector paths, standard fonts, raster images, translated bounds, trailer
+bounding boxes, and binary preview containers. The PNM device preserves
+Pillow's raster mode for covered or off-page paint. On a deferred
+thumbnail error the browser keeps the prior collage available.
+
+The [paired array casting replay](../../../../_work/test/Function%20Collage/native/array-casting/README.md)
+matches 34 NumPy grids, 136 Qt preview rasters and 34 saved collage PNGs
+pixel for pixel. It covers numeric dtype conversion, byte order, casting
+policies, memory order and writes through same-type results requested
+with `copy=False`. Ten invalid calls follow the original zero-mask
+fallback.
+
+The [Zstandard and LZMA2 TIFF replay](../../../../_work/test/Function%20Collage/native/tiff-modern/README.md)
+matches 19 Pillow rasters and 24 original Qt PNGs pixel for pixel. It
+covers stripped, tiled and planar inputs, integer and floating-point
+predictors, big-endian data, alpha and orientation, and subsampled YCbCr.
+The browser retains the open images and last export after both tested
+short-strip failures. Three LZMA2 exports also match the archived Windows
+executable byte for byte. Its decoder lacks the Zstandard support available
+in the Linux Qt source environment.
+
+The [TIFF-WebP replay](../../../../_work/test/Function%20Collage/native/tiff-webp/README.md)
+matches five Windows PNGs byte for byte, including lossy and lossless
+layout cases, clipped tiles and alpha. Three invalid layouts reproduce
+the bundled decoder's error. Chromium retains the last valid collage
+after dismissing the import error.
+
+## Verification
+
+All test files and generated fixtures are under `_work/test/Function Collage/`.
+
+Run the required Node suite:
+
+```sh
+node --test --test-isolation=none '_work/test/Function Collage/core.test.mjs'
+```
+
+**44 groups pass:** known CPython random vectors/seeds and choices, floor modulo and decimal ties, exact grammar/retry edge cases, expression precedence/errors/dtypes, scalar/NaN/float32 masks, pixel blends, sinus boundaries, bicubic/Lanczos edges and alpha handling, lossless PNG/BMP round trips, GIF first frame, four Pillow JPEG inputs including raw-mode and malformed-input checks, three independently encoded GIFs including multi-buffer interlaced LZW, PDF Unicode title and EPS content, six ICO directory and frame-pixel cases, array indexing, reshapes, singleton and rank-one broadcasts, all three bundled PNG decodes, **48 independent Pillow resize fixtures**, **13 NumPy expression/blend fixtures**, **6 BMP variant fixtures**, and **3 GIF interlacing/dictionary/first-frame fixtures**. All 13 example expressions in the source also parse and evaluate. The numerical/kernel fixture expectations include hand-derived cases. Independent reference fixtures were additionally evaluated using installed Pillow **10.2.0** and NumPy **1.26.4**, without importing or running any original application script. They validate those shared primitives; they do not claim validation against all of bundled NumPy 2.4.1. NumPy 2 scalar promotion is checked explicitly with type/result assertions. Node's default test subprocess isolation fails in this sandbox, so the suite uses `--test-isolation=none`.
+
+Browser test prepared:
+
+```sh
+node ported/serve.mjs 23781
+node '_work/test/Function Collage/browser.test.mjs'
+```
+
+It imports Playwright from the requested absolute path, fails on console/page errors, exercises defaults and error dialogs, file input, mask previews, selection and spinner sync, history/Undo, generation, bundled images, both collage modes, PNG/JPEG downloads and the save-after-clear quirk. It requests full-page `mask-controls.png`, `bundled-collage.png`, and `sinus-collage.png` screenshots. Set `PORT_URL` to test another already-running server.
+
+**Browser test passed:** Chromium exercised all the assertions listed above against the local preview, with no console or page errors. The [deterministic export replay](../../../../_work/test/Function%20Collage/compare-native.mjs) also compared 48 files downloaded through the port's Save Collage UI against the unchanged original Windows executable. All matched byte for byte (PDF uses the native filename and UTC timestamp), including 27 additional All Files exports, the copy saved after Clear Images, three JPEG-input workflows, one JPEG 2000 reopen workflow and six array-expression cases. See [the comparison report](../../../../_work/test/Function%20Collage/browser-parity/comparison.json) for the per-file measurements.
+
+The [raster reopen replay](../../../../_work/test/Function%20Collage/native/raster-reopen/README.md)
+adds six exact PNG downloads for TGA, PCX, QOI, and WebP inputs, including
+indexed PCX, flipped RLE TGA, hidden alpha colors, and animated WebP frame zero.
+
+The [Sun Raster import replay](../../../../_work/test/Function%20Collage/native/sun/README.md)
+matches 34 Pillow outcomes and 13 pixel-identical PNGs from the original Qt
+app on Linux. It covers 1-, 4-, 8-, 24-, and 32-bit rasters, aligned raw
+rows, planar palettes, RGB/BGR ordering, and packed byte-RLE. The port
+lists `.ras` in its picker. The desktop accepts typed `.ras` filenames
+without listing the suffix. Sun Raster export is not provided by either app.
+
+The [Netpbm/TIFF reopen replay](../../../../_work/test/Function%20Collage/native/netpbm-tiff/README.md)
+adds six byte-identical PNG downloads, including mixed Netpbm layouts,
+TIFF orientation and alpha, BigTIFF, and a tiled/planar pair.
+
+The [compressed TIFF, ICO and DIB replay](../../../../_work/test/Function%20Collage/native/compressed-tiff-ico/README.md)
+checks seven exact downloads, including both icon frame styles and an actual
+DIB download passed back through the browser chooser.
+
+The [advanced mask replay](../../../../_work/test/Function%20Collage/native/advanced-mask/README.md)
+checks five exact GUI PNGs plus Preview Mask and Undo.
+
+The [typed mask replay](../../../../_work/test/Function%20Collage/native/typed-mask/README.md)
+checks seven exact GUI PNGs and two mask previews against the original.
+
+The [large integer mask replay](../../../../_work/test/Function%20Collage/native/integer-mask/README.md)
+checks seven exact PNGs and two previews against the unchanged application.
+
+
+The [DDS round trip](../../../../_work/test/Function%20Collage/native/dds/README.md)
+checks five compressed or raw texture collages, the direct DDS save, and its
+reopen against the unchanged GUI. Pillow's
+[DDS header and format dispatch](https://raw.githubusercontent.com/python-pillow/Pillow/12.1.0/src/PIL/DdsImagePlugin.py)
+and [block interpolation](https://raw.githubusercontent.com/python-pillow/Pillow/12.1.0/src/libImaging/BcnDecode.c)
+are covered independently by twelve decoded-pixel controls.

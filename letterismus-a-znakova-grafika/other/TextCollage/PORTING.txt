@@ -1,0 +1,284 @@
+# TextCollage
+
+Static ES-module translation of the four Java/Swing sources in
+`_work/extracted/letterismus-a-znakova-grafika/other/TextCollage/vin/`.
+The program draws randomly positioned, rotated, distance-scaled copies of one
+text string, with chosen fonts, styles and colours, and exports PNG/JPEG.
+Original Java files were read as Windows-1250. The original JAR was run only
+through the existing CheerpJ reference page, never directly on the host. The existing port was treated as
+a draft and checked against all four source files and `doc/dokumentace.pdf`.
+
+## Source mapping
+
+| Original | Translation |
+| --- | --- |
+| `vin/vinApp.java` | `port/vinApp.js`: startup, centring, application lifetime; HTML window switching |
+| `vin/MainFrame.java` | `port/MainFrame.js`: controls, listeners, colour chooser, save chooser and exports |
+| `vin/DrawFrame.java` | `port/DrawFrame.js`: the six-component object arrays, painting, transforms and mouse adapters |
+| `vin/ExampleFileFilter.java` | `port/ExampleFileFilter.js`: methods used by the application, retaining the original Sun licence |
+| Used Java library primitives | `port/java.js`: `Random`, narrowing casts, float HSB conversion, font constants and binary pixel compositing |
+| Swing layout/window decoration | `index.html`, `port/style.css` |
+| `JFileChooser` directory enumeration | `port/manifest.json`, generated from the read-only original directory |
+| Swing swatch data | `port/swing-swatches.json`: the classic 31 × 9 Swing palette |
+
+The swatch table was read as data from the installed OpenJDK 21 module image,
+without loading or executing Java classes. The inspection script is
+`_work/test/TextCollage/extract-swatches.py`; it decodes literal array bytecodes
+only. Nothing needs Java, this script, a build step, an external service, or an
+installed package at runtime.
+
+## Feature checklist
+
+| Original item | Status and details |
+| --- | --- |
+| Main frame | ✔ `Generator textu pro koláž`, 460 × 300, centred; toolbar at the top |
+| Drawing frame | ✔ `Vykreslovaci okno`, initially 1000 × 800 at (0, 0), shown at startup |
+| Layout | ✔ Left column of three buttons; right panel has `GridLayout(8,3)` semantics: eight rows, **two** computed columns for twelve added components, including empty final rows |
+| `Soubor` → `Ukaž vykreslovací okno` | ✔ Reopens and raises the drawing window |
+| `Soubor` → `Uložit` | ✔ Save chooser, PNG/JPG and All Files filters, filters accumulate in insertion order, blank initial filename, directory navigation and chosen filename retained; no application-added extension |
+| File menu keyboard and pointer | ✔ F10 opens File from the active controls window. Arrows wrap, Tab leaves the menu open, and Escape restores focus. Enter and Space run the selected action. A mouse press activates the controls window and opens File. Dragging to a command runs it on release, and releasing outside dismisses the menu. The [paired File menu replay](../../../../_work/test/TextCollage/native-menu-keys/README.md) matches 35 states and two exact PNGs. |
+| `Soubor` → `Exit`, main close | ✔ Ends both emulated windows and removes window switching controls |
+| Drawing close | ✔ Hides only that frame; its objects and dimensions remain available for saving |
+| Drag, resize, minimize, maximize | ✔ Emulated window decorations; resizing changes drawing dimensions without regenerating objects |
+| Workspace keyboard | ✔ Generate has initial focus. Tab and Shift+Tab wrap between Generate and the count slider. Enter leaves the workspace buttons idle, and Space activates the focused button. The [paired workspace replay](../../../../_work/test/TextCollage/native-workspace-keys/README.md) matches 39 states, the seeded objects, and a byte-identical Zulu 8u504 PNG. |
+| `Generuj` | ✔ Reinitializes exactly `numobjs` objects and requests a repaint |
+| `Barva pozadí` / `Barva textu` | ✔ `choose color` modal, Swatches/HSV/HSL/RGB/CMYK, recent swatches, model planes and ramps, opacity and RGB hex, preview, OK/Cancel/Reset, Escape and close |
+| `Text pro koláž` | ✔ Initially `komunikace`; editing does not directly repaint the drawing window. Pasted LF, CRLF and CR each become a space. The paired replay matches the edited text, caret and a seeded PNG. [Clipboard replay](../../../../_work/test/TextCollage/native-text-paste/README.md) |
+| `font` | Partially: installed-font candidate detection plus Java logical-family mappings; family enumeration and exact metrics are browser-limited, as described below |
+| `styl` | ✔ `plain`, `italic`, `bold`, `italic+bold` in source order; initially bold; Java style bits 0, 2, 1, 3 |
+| `output format` | ✔ `png`, `jpg`, initially png. Preserves the handler's reference to **qualityCombo**, so any selection action (including reselecting png) sets the actual output to JPEG |
+| `počet řetězců` | ✔ 1–1000 inclusive, step 1, initially 200; label uses Java float-string form (`200.0`). Model changes regenerate objects without directly repainting. Page/track steps use integer division 999/10 = 99; track repetition uses 300 ms initial delay and 100 ms ticks |
+| Quality selector | ✔ Created state `high quality`, choices `high quality`, `high speed`, but **not added to the visible layout**, exactly as in Java. Drawing quality independently starts at 1 (high speed) |
+| Mouse movement | ✔ Adapter callback remains disabled; there is no animation or attraction on movement |
+| Drawing clicks | ✔ Repaint only; do not regenerate or move objects |
+| PNG export | ✔ Initially available, RGB background, full drawing-frame dimensions, always high rendering quality |
+| JPEG export | ✔ Explicit quality 1.0, including the original selector bug and mismatched filename extensions |
+| Save cancellation | ✔ Return status is ignored as in the source: an earlier compatible file selection is retained and saved again on Cancel |
+| Null colour cancellation | ✔ Cancel stores null. Text null causes `java.lang.NullPointerException` after filling the background; a visible exception dialog reports it. Null background is ignored by graphics setters, rather than replaced with a valid colour |
+| Help/About/open/import/project formats | Not present in the original. The unused `jMenuHelp` is not displayed. Bundled `img/*.png` are documentation illustrations, not loadable presets; no image-opening feature was added |
+
+## Primitive semantics
+
+* **RNG:** Java `Math.random()` is translated to a single lazily created,
+  time-seeded `java.util.Random` equivalent: exact 48-bit LCG using BigInt and
+  `nextDouble()`'s 26/27-bit combination. Every object consumes six doubles in
+  source order (x, y, radians, vx, vy, size); the unused velocities still consume
+  their two calls. Slider initialization models minimum/maximum change and
+  property notifications, setValue, and the initial ancestor notification.
+  Ordinary value changes do not spuriously invoke the property listener too.
+* **Numbers:** positions and font sizes use Java double-to-int truncation,
+  saturation, and NaN → 0. No invented font-size ceiling remains. Distance is
+  calculated from integer positions and the old mouse position before any
+  recalculation. The inactive movement method still retains velocity clamping,
+  half-speed integration and the 0.1-radian increment. Export never advances it.
+* **Colour:** `RGBtoHSB` and `HSBtoRGB` reproduce Java float operations with
+  `Math.fround`, including each intermediate rounding, float channel rounding
+  and signed ARGB packing. Painting retains the apparently redundant RGB → HSB
+  → RGB round trip. This makes the visible ink opaque even when the chooser
+  sets its alpha to zero. A translucent background in the drawing window is
+  blended over the Swing panel (#EEEEEE for the paired runtime). Native Save
+  instead clears an opaque image with the selected background's raw RGB, so
+  its output does not contain that blend. Initial background is **(255,254,0)**,
+  text black. See [the paired colour evidence](../../../../_work/test/TextCollage/COLOR-MODELS-PARITY.md).
+  The [paired diagram replay](../../../../_work/test/TextCollage/native-chooser-diagram/README.md)
+  verifies 40 exact plane and ramp interiors, 20 numeric and preview color
+  states, two exact drawing previews, and two byte-identical PNGs.
+* **Rasterization:** screen quality 1 produces an opaque RGB byte buffer and
+  binary glyph coverage. Export and high quality use antialiasing. Simple
+  DejaVu Sans runs use Java-compatible glyph coverage. On the browser fallback,
+  fast preview thresholds coverage at alpha 128 and uses measured left/right
+  glyph bounds instead of a guessed clipping box. Pixel arithmetic does not
+  round-trip partially transparent RGB through canvas.
+* **Text:** rotation is in radians, around the font's baseline origin, after
+  translating to the integer text position. Browser kerning is disabled. Java
+  logical names map to the matching generic family; an unavailable physical
+  family falls back to Dialog/sans-serif. If Arial Black is absent from the
+  detected families, the combo displays its first item while the drawing retains
+  the original Arial Black request, as a noneditable Swing combo does.
+* **Events:** font/style/text/count changes do not add a repaint absent from the
+  source. Clicks, exposure, generation and colour changes request repaint;
+  requests coalesce. Choosing the current combo item still dispatches the
+  Swing-equivalent action. Custom combo popovers open on click, after pointer
+  release, so the opening gesture cannot immediately light-dismiss them.
+  Keyboard navigation commits as in Java 8 Metal. Escape dismisses the list
+  without reverting a choice already committed by an arrow key. Enter on
+  the current item still fires the original format action.
+  [Paired combo keyboard replay](../../../../_work/test/TextCollage/native-combo-keyboard/README.md)
+  The [paired color chooser keyboard replay](../../../../_work/test/TextCollage/native-chooser-keys/README.md)
+  matches 49 states across the foreground and background choosers, a
+  pixel-identical Zulu Java 8 preview, and an exact PNG download. It covers
+  the palette and Recent, model navigation, draft restoration, default
+  Enter, and the native null foreground on Cancel.
+  Window activation changes CSS stacking order without detaching controls;
+  mousedown therefore preserves the following click and keyboard focus.
+  The disconnected mouse-motion adapter is retained.
+* **Graphics nulls:** `setColor(null)` and `setBackground(null)` retain graphics
+  state. A null background therefore gives a black screen background, while
+  export can fill with its previously set text colour. Cancelling text colour
+  is not silently ignored or repaired. Expected Java failures are shown in an
+  in-page exception dialog instead of being swallowed or logged invisibly.
+* **Files:** the original never reads artwork or project files. Save chooser
+  entries are the original directory manifest merged with saved images.
+  Swing adds each new PNG/JPG filter object to the existing chooser's filter
+  list, even if its description duplicates an older entry. The port retains
+  this history for the life of the chooser without coupling it to the encoder.
+  Selecting a file in the list commits the destination immediately. Cancelling
+  after selecting a file still saves to it, and unsubmitted filename edits are
+  ignored. [Native Save selection comparison](../../../../_work/test/TextCollage/SAVE-SELECTION-PARITY.md)
+  An excluding Save filter clears the destination while retaining the filename
+  text, so Cancel does not resave it. [Paired Save filter evidence](../../../../_work/test/TextCollage/SAVE-FILTER-PARITY.md)
+  The [paired Save keyboard replay](../../../../_work/test/TextCollage/native-save-keys/README.md)
+  matches 26 chooser states and three byte-identical PNGs across type-ahead,
+  folder navigation, approval, and cancellation with a retained file.
+  The filename draft is retained independently of the committed file.
+  The [paired Save filename replay](../../../../_work/test/TextCollage/native-save-filenames/README.md)
+  matches eight chooser states and six byte-identical PNGs. Approval trims
+  trailing ASCII spaces and tabs and preserves leading spaces and the tested
+  trailing Unicode spaces. Chromium sanitizes some suggested download names.
+  The [paired Save wildcard replay](../../../../_work/test/TextCollage/native-save-globs/README.md)
+  matches parent-folder navigation, blank approval restoring the regular filter,
+  temporary-filter retention after Cancel, and two byte-identical PNG exports.
+  **Choose save folder** lists and saves to a local folder the user approves.
+  The selected-file and Cancel behavior applies there too. Replacing a PNG
+  truncates the previous file. A shorter JPEG retains the old trailing bytes,
+  as in the original. **Use downloads** returns to the virtual chooser, where
+  saved images persist in localStorage. [Paired Save selection and overwrite replay](../../../../_work/test/TextCollage/SAVE-SELECTION-PARITY.md)
+
+## Remaining platform differences
+
+1. **Fonts and glyph pixels:** browsers cannot freely enumerate installed
+   fonts. The font combo uses detected candidates and Java logical families.
+   The tested Linux Java 8 DejaVu Sans path now uses FreeType 2.14.3, the
+   original v35 TrueType interpreter, Java2D's placement and channel
+   rounding, and monochrome strikes for the fast preview. On this reference
+   Dialog and SansSerif use Noto Sans, including the initial Arial Black
+   request when that font is absent. Monospaced and DialogInput use DejaVu
+   Sans Mono, and Serif uses Noto Serif. The measured logical slots now
+   select bundled fallback faces without resetting the pen. Four desktop
+   replays match Chromium Save bytes and fast-preview pixels, including
+   the default and three mixed-font runs.
+   [Logical font evidence](../../../../_work/test/TextCollage/LOGICAL-SLOTS-PARITY.md)
+   Direct Liberation Sans, Serif and Mono selections match all 12 paired fast
+   previews and PNG saves across regular, bold, italic and bold italic styles.
+   [Liberation font evidence](../../../../_work/test/TextCollage/FONT-FAMILY-PARITY.md#liberation-sans-serif-and-mono)
+   The [paired font replay](../../../../_work/test/TextCollage/FONT-FAMILY-PARITY.md) also matches all four direct Noto Sans selections on Linux Java 8, including physical-face missing glyphs. A
+   [seeded native/Chromium comparison](../../../../_work/test/TextCollage/SEEDED-PARITY.md)
+   documents five byte-identical PNGs, including four actual Swing Save
+   holdouts. Large rotated outlines follow the original TextLayout and
+   DMarlin mask or the native fast-preview FillPath loop. The largest
+   held-out desktop preview matches pixel for pixel, as do the new Cyrillic
+   and Greek/symbol previews. The [supplementary and missing-glyph replay](../../../../_work/test/TextCollage/GLYPH-MAPPING-PARITY.md) matches three more native previews and saves, including one glyph per simple surrogate pair and physical-font missing-glyph boxes. Unbundled fallback faces, other synthetic bold strikes and complex scripts, and
+   other Java font backends can differ. The [large-outline replay](../../../../_work/test/TextCollage/native-large-outlines/README.md)
+   matches 17 fast previews and 17 PNG saves, including upright curved
+   outlines, clipped rotations, and a visible 9,999-pixel glyph. Injected
+   zero-distance cases match the Linux Java 8 one-point scaler result,
+   including rotated and bidirectional outlines.
+   The [combining-mark replay](../../../../_work/test/TextCollage/COMBINING-MARKS-PARITY.md)
+   matches four native previews and PNGs, including explicit mark
+   placement, FreeType contour anchors, and stacked-accent rounding.
+   The [directional text replay](../../../../_work/test/TextCollage/BIDI-PARITY.md)
+   matches 36 more native previews and PNGs, covering Hebrew, Arabic,
+   mixed directions, accents under direction overrides, and logical-font
+   fallback including synthetic italic.
+   The [Devanagari replay](../../../../_work/test/TextCollage/DEVANAGARI-PARITY.md)
+   adds nine exact fast previews and PNGs for the Noto and FreeMono fallback
+   slots, including mixed Latin text, both conjunct join controls, and all
+   four Monospaced styles.
+   Twelve [Bengali previews and PNG saves](../../../../_work/test/TextCollage/native-large-outlines/README.md#bengali-layout)
+   match across the tested Noto and FreeSerif slots, including legacy conjunct
+   reordering, explicit join controls, and rotated 116-pixel outlines.
+   Thirteen [Tamil previews and PNG saves](../../../../_work/test/TextCollage/native-large-outlines/README.md#tamil-layout)
+   match across the tested Noto Tamil, Noto Grantha, and FreeSerif slots,
+   including fractional vowel-sign spacing and Tamil numerals.
+   Eleven [Thai previews and PNG saves](../../../../_work/test/TextCollage/native-large-outlines/README.md#thai-layout)
+   match across the tested Noto Thai and FreeSerif slots, including stacked
+   marks, Thai numerals, and rotated 116-pixel outlines.
+   Twelve [Telugu previews and PNG saves](../../../../_work/test/TextCollage/native-large-outlines/README.md#telugu-layout)
+   match across the tested Noto Telugu slots, including join controls,
+   rotated 116-pixel outlines, and a 91-object seeded artwork.
+2. **Native UI:** Swing and operating-system windows are represented with HTML
+   controls and dialogs. Window decorations, native colour-picker layout and
+   preview, theme-specific recent-swatch defaults, font-menu inventory and
+   focus/keyboard details are not pixel-identical to a particular historical
+   look and feel. The original uses the runtime's default Swing color chooser.
+   The port follows the Swatches/HSV/HSL/RGB/CMYK controls exposed by the
+   tested Java 8 runtimes. Older Swing runtimes can have a different chooser.
+   Minimize reduces a window to its title strip; the in-page
+   window bar replaces OS task switching. Exit cannot terminate an independently
+   opened browser tab, so it ends this application inside the tab. The browser
+   does not expose the original OS window manager/Swing widgets.
+3. **Filesystem:** writable local browsing is scoped to the folder the browser
+   grants. The chooser starts at that folder on each Save until the page
+   reloads or the user switches to downloads. **New Folder** supports an
+   inline name edit in the destination. Escape and duplicate names keep the
+   default name. Chromium creates the folder when editing ends. Rename
+   existing local folders and files in the operating system. The virtual chooser uses
+   origin-scoped localStorage and browser downloads. Browser filename rules,
+   storage quota and download permissions apply. The
+   [paired folder replay](../../../../_work/test/TextCollage/native-save-folders/README.md)
+   covers local and virtual folder creation, inline naming, duplicate names, and the
+   Up One Level button. Created directories and the exact saved PNG remain
+   available after reload. F2 renames saved files and virtual folders in
+   List and Details, including nested files and their timestamps. The
+   [paired rename replay](../../../../_work/test/TextCollage/native-save-rename/README.md)
+   covers file and folder renames, the duplicate-name warning, Escape,
+   and two byte-identical artworks. Bundled examples are read-only.
+   Up One Level stops at the app root or virtual
+   Home boundary. The [paired Save-view replay](../../../../_work/test/TextCollage/native-save-views/README.md)
+   covers the separate virtual Home, List and Details, shared sorting,
+   archived file metadata, and the retained-file write after Escape. The
+   [paired paging replay](../../../../_work/test/TextCollage/native-save-paging/README.md)
+   matches 20 keyboard and reopen states across the wrapped List and Details,
+   including a byte-identical download after Escape saves the selected file.
+   Older virtual files can have a blank Modified value. The original
+   uses the OS home directory and shell metadata. Browser column layout
+   and localized date formatting follow browser controls. Storage or
+   resource failures during an image save produce a visible error.
+4. **Encoders:** PNG and JPEG match the captured ImageIO file bytes given the
+   same RGB raster. PNG writes unfiltered RGB rows, level-9 zlib and 32 KiB IDAT
+   chunks. JPEG uses the shared IJG baseline integer encoder with 4:2:0
+   sampling, quality 100, and ImageIO's JFIF 1.02 header. The JPEG software
+   is based in part on the work of the Independent JPEG Group. See the
+   [IJG license](../../../_runtime/ijg/README.ijg). Nonempty artwork can
+   still differ due to random placement and Java2D glyph rasterization.
+5. **Clock and event queue:** the RNG algorithm and per-object call order match,
+   but its initial seed uses browser wall/monotonic time rather than Java's
+   private seed uniquifier/System.nanoTime. Fresh launches are time-seeded in
+   both tools; no public seed control is added. requestAnimationFrame replaces
+   AWT repaint coalescing, so timing and platform-originated exposure/property
+   notifications cannot be identical across toolkits.
+6. **Error presentation:** Java failures that originally printed an AWT stack
+   trace are displayed as an exception message, per the porting requirement.
+   There is no original app-owned error wording to translate.
+
+## Verification
+
+Run the following from the repository root with the preview server already
+running. The original comparator requires the existing CheerpJ reference
+page to load its Java runtime.
+
+```sh
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON _work/test/TextCollage/core.mjs
+BASE_URL=http://127.0.0.1:8765/ node _work/test/TextCollage/browser.mjs
+BASE_URL=http://127.0.0.1:8765/ node _work/test/TextCollage/original-browser.mjs
+```
+
+- The Node suite covers Java RNG and narrowing casts, float color conversion,
+  binary glyph compositing, source-order transforms, null colors, window
+  activation, same-item combo dispatch, all 279 swatches and the file manifest.
+- The port browser suite covers startup and Generate, text/font/style/count,
+  RGB and HSV controls, binary screen pixels, Save and persistence, Cancel,
+  window hide/reopen/resize, null-color failure and Exit. It captures screenshots
+  and real PNG and JPEG downloads.
+- The paired browser suite drives both the original Swing controls and the port.
+  It verifies the 460 × 300 control frame and 1000 × 800 drawing frame, glyphs
+  at startup, Generate with empty text, the PNG/JPEG same-selection quirk,
+  chooser filter history, the shared white swatch and drawing close/reopen.
+  The empty drawing has the same screen pixels in the sampled area. Both
+  1000 × 800 empty downloads match every native file byte (PNG and the
+  JPEG misnamed with a `.png` suffix). Nonempty PNG and JPEG exports are
+  compared byte-for-byte given the same RGB pixels from each implementation's
+  own preceding PNG. See [the retained codec evidence](../../../../_work/test/TextCollage/CODEC-PARITY.md).
+
+Artifacts are under `_work/test/TextCollage/`. Nothing is imported in these
+workflows because the original has no import action.

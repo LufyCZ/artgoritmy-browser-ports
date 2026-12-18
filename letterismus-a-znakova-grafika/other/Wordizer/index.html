@@ -1,0 +1,42 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wordizer</title><link rel="stylesheet" href="port/style.css"></head>
+<body>
+<div id="panel1">
+  <button id="btnOpenFile" style="left:12px;top:12px;width:93px">Načíst obrázek</button>
+  <div class="updown" style="left:468px;top:7px">
+    <input id="nudFontSize" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="1" aria-valuemax="100" aria-valuenow="14" value="14">
+    <button type="button" class="spin-up" data-step="1" tabindex="-1" aria-label="Zvětšit velikost písma">▴</button>
+    <button type="button" class="spin-down" data-step="-1" tabindex="-1" aria-label="Zmenšit velikost písma">▾</button>
+  </div>
+  <button id="btnResample" style="left:867px;top:5px;width:75px">Start</button>
+  <textarea id="edWords" style="left:532px;top:5px">Tímto textem bude obrázek vykreslen...</textarea>
+  <input id="cbFonts" type="text" role="combobox" aria-labelledby="fontLabel" aria-controls="fontList" aria-expanded="false" aria-autocomplete="none" autocomplete="off">
+  <button type="button" class="font-arrow" id="fontArrow" aria-label="Nabídka písem" tabindex="-1">▾</button>
+  <div id="fontList" role="listbox" aria-labelledby="fontLabel" hidden></div>
+  <div class="updown" style="left:468px;top:33px">
+    <input id="nudBgAlpha" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="255" aria-valuenow="60" value="60">
+    <button type="button" class="spin-up" data-step="1" tabindex="-1" aria-label="Zvýšit krytí pozadí">▴</button>
+    <button type="button" class="spin-down" data-step="-1" tabindex="-1" aria-label="Snížit krytí pozadí">▾</button>
+  </div>
+  <button id="btnSave" style="left:12px;top:37px;width:93px">Uložit obrázek</button>
+  <label id="fontLabel" for="cbFonts" style="left:177px;top:8px">Font</label>
+  <label for="nudFontSize" style="left:386px;top:9px">Velikost písma</label>
+  <label for="nudBgAlpha" style="left:392px;top:37px">Alpha pozadí</label>
+  <label id="boldButton" style="left:355px;top:27px;width:25px;height:23px;border:1px solid #adadad;background:#e1e1e1;text-align:center;line-height:21px;font-weight:bold"><input id="chbBold" type="checkbox" aria-label="Tučné písmo"><span style="position:static;font-weight:bold">B</span></label>
+</div>
+<div id="panImg"></div>
+<div id="statusStrip1" hidden><progress id="tsProgress" max="100" value="0"></progress><span id="tsPracuji">Pracuji</span><button id="tsStop">Zastavit</button></div>
+<input id="file" type="file" hidden>
+<dialog id="saveDialog" aria-labelledby="saveTitle"><form method="dialog">
+  <h2 id="saveTitle">Uložit jako</h2>
+  <label for="saveName">Název souboru</label><input id="saveName" type="text" autocomplete="off" required autofocus>
+  <label for="saveType">Typ souboru</label><select id="saveType"><option>PNG obrázek (*.png)</option></select>
+  <footer><button id="saveAccept" value="save">Uložit</button><button id="saveCancel" value="cancel" formnovalidate>Storno</button></footer>
+</form></dialog>
+<dialog id="msgbox" aria-labelledby="mbTitle" aria-describedby="mbText" hidden>
+  <div id="mbWin"><div id="mbTitle"></div><div id="mbBody"><div id="mbIcon" class="icon"></div><div id="mbText"></div></div>
+  <form method="dialog" id="mbBtns"><button id="mbOk" autofocus>OK</button></form></div>
+</dialog>
+<script type="module" src="port/Program.js"></script>
+</body></html>

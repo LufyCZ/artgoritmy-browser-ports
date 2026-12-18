@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pattern Generator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="port/style.css">
+</head>
+<body>
+<div id="window">
+<nav aria-label="Menu">
+<details class="menu"><summary tabindex="-1">Súbor</summary><div class="items" role="menu">
+<button id="saveImageButton" role="menuitem" tabindex="-1">Uložiť obraz</button>
+<button id="saveParametresButton" role="menuitem" tabindex="-1">Uložiť parametre</button>
+<button id="loadParametresButton" role="menuitem" tabindex="-1">Načítať parametre</button>
+</div></details>
+<details class="menu"><summary tabindex="-1">Nápoveda</summary><div class="items" role="menu">
+<button id="contentsMenuItem" role="menuitem" tabindex="-1">O programe</button>
+<button id="aboutMenuItem" role="menuitem" tabindex="-1">Ovládanie</button>
+</div></details>
+</nav>
+<main id="MainPanel">
+<div id="processingPanel"><canvas id="drawing" width="600" height="600" aria-label="Generovaný vzor"></canvas></div>
+<fieldset id="polygonPanel"><legend>Polygón</legend><div class="rows">
+<label for="lineHeightField">Veľkosť:</label><input id="lineHeightField" value="15" type="text" autofocus>
+<label for="polysField">Stupne:</label><input id="polysField" value="4,5,6,8" type="text">
+<label for="angleField">Otočenie:</label><input id="angleField" value="45" type="text">
+<label for="randPosField">Rozptyl pozície:</label><input id="randPosField" value="5" type="text">
+<label for="randSizeField">Rozptyl veľkosti:</label><input id="randSizeField" value="5" type="text">
+</div></fieldset>
+<fieldset id="strokePanel"><legend>Ťah</legend><div class="rows">
+<label><input id="withStrokeCheckBox" type="checkbox" checked>Farba:</label><button id="strokeColorButton" class="color" data-color="255 102 102" aria-label="Farba ťahu"></button>
+<label for="randStrokeColorField">Rozptyl:</label><input id="randStrokeColorField" value="20" type="text">
+<label for="sWeightField">Hrúbka:</label><input id="sWeightField" value="1" type="text">
+</div></fieldset>
+<fieldset id="fillPanel"><legend>Výplň</legend><div class="rows">
+<label><input id="withFillCheckBox" type="checkbox" checked>Farba</label><button id="fillColorButton" class="color" data-color="204 0 51" aria-label="Farba výplne"></button>
+<label for="randFillColorField">Rozptyl:</label><input id="randFillColorField" value="20" type="text">
+<label for="backgroundColorButton">Pozadie:</label><button id="backgroundColorButton" class="color" data-color="255 102 102" aria-label="Farba pozadia"></button>
+</div></fieldset>
+<button id="randomButton">Náhodne</button><button id="drawButton">Vykreslenie</button>
+</main>
+</div>
+<input id="openFile" type="file" accept=".txt" hidden>
+<input id="openFolder" type="file" webkitdirectory hidden>
+<dialog id="messageDialog" aria-labelledby="messageTitle"><header id="messageTitle"></header><div id="messageText"></div><footer><button id="messageOK" autofocus>OK</button></footer></dialog>
+<dialog id="saveDialog" aria-labelledby="saveTitle"><header id="saveTitle">Save</header><form method="dialog">
+<div id="fileLocation" class="file-row" hidden><span>Look in: <output id="currentFolder">/</output></span><button id="fileUp" type="button">Up</button></div>
+<div id="saveFiles" aria-label="Files"></div>
+<label class="file-row">File name: <input id="fileName" type="text"></label>
+<label class="file-row">Files of type: <select id="fileFilter"><option></option></select></label>
+<div id="fileDestination" class="file-row" hidden><button id="fileChooseDestination" type="button">Choose save folder...</button><output id="fileDestinationName">Downloads</output><button id="fileUseDownloads" type="button" hidden>Use downloads</button></div>
+<footer><button id="fileBrowse" type="button" hidden>Browse...</button><button id="fileBrowseFolder" type="button" hidden>Import folder...</button><button id="fileSave" type="submit">Save</button><button id="fileCancel" type="button">Cancel</button></footer>
+</form></dialog>
+<dialog id="colorDialog" aria-labelledby="colorTitle"><header id="colorTitle">Choose color</header>
+<div id="colorTabs" role="tablist"><button role="tab" data-tab="Swatches">Swatches</button><button role="tab" data-tab="HSV">HSV</button><button role="tab" data-tab="HSL">HSL</button><button role="tab" data-tab="RGB">RGB</button><button role="tab" data-tab="CMYK">CMYK</button></div>
+<div id="swatchPanel" role="tabpanel"><div id="swatches" role="group" aria-label="Swatches"></div><div class="recent"><span>Recent:</span><div id="recentSwatches" role="group" aria-label="Recent"></div></div></div><div id="colorChannels" role="tabpanel"></div>
+<fieldset class="preview"><legend>Preview</legend><div id="colorPreview">Sample Text　Sample Text</div></fieldset>
+<footer><button id="colorOK">OK</button><button id="colorCancel">Cancel</button><button id="colorReset">Reset</button></footer>
+</dialog>
+<script type="module" src="port/PatternGeneratorMainWindow.js"></script>
+</body>
+</html>

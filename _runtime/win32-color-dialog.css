@@ -1,0 +1,26 @@
+.colorChooser{display:flex;align-items:start;gap:14px;padding:4px 8px 0}
+.colorSwatches{width:207px}
+.colorSwatches p{margin:0 0 4px}
+.colorSwatches p:not(:first-child){margin-top:16px}
+.colorGrid{display:grid;grid-template-columns:repeat(8,1fr);row-gap:5px;column-gap:5px;padding:2px 3px}
+.colorChooser .colorGrid button{min-width:0;min-height:0;width:19px;height:17px;padding:0;border:2px inset #fff}
+.colorGrid button[aria-pressed=true]{outline:1px solid #000}
+.colorGrid button:focus-visible{outline:2px dotted #222;outline-offset:1px}
+.colorSwatches>button{width:100%;margin-top:14px}
+.colorAdvanced{width:213px}
+.colorGradients{display:grid;grid-template-columns:177px 12px;gap:15px}
+.colorChooser .colorGradients button{position:relative;min-width:0;padding:0;border:1px solid;border-color:#a0a0a0 #fff #fff #a0a0a0;height:189px;touch-action:none}
+.colorGradients canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.colorLightness::before{content:'';position:absolute;top:0;bottom:0;left:100%;width:16px}
+.colorLightness::after{content:'';position:absolute;right:-6px;top:var(--light-position);transform:translateY(-50%);border-right:6px solid black;border-top:5px solid transparent;border-bottom:5px solid transparent;pointer-events:none}
+.colorValues{display:flex;align-items:start;justify-content:space-between;margin-top:6px;gap:4px}
+.colorChip{width:60px;flex-shrink:0;text-align:center;white-space:nowrap}
+.colorChip span{font-size:11px}
+.chosenColor{height:42px;border:1px solid #aaa}
+.colorFields{display:grid;gap:2px}
+.colorFields label{display:flex;justify-content:space-between;align-items:center;gap:2px;white-space:nowrap}
+.colorFields input{width:30px;height:20px;appearance:textfield}
+.colorFields input::-webkit-inner-spin-button,.colorFields input::-webkit-outer-spin-button{appearance:none}
+.colorAdvanced .customAdd{width:100%;margin-top:4px}
+.colorDialog footer{justify-content:flex-start;padding:8px}
+.colorDialog footer button{min-width:66px}

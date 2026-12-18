@@ -1,0 +1,45 @@
+html,body{margin:0;height:100%;font:11px "Microsoft Sans Serif",Tahoma,Arial,sans-serif;background:#f0f0f0;color:#000}
+body{display:flex;flex-direction:column;overflow:hidden}
+#title{display:none}
+#panel1{position:relative;height:66px;flex:none;width:100%}
+#panel1 *{position:absolute;box-sizing:border-box;font:inherit}
+#panel1 button{height:23px;border:1px solid #adadad;background:#e1e1e1;padding:0}
+#panel1 button:disabled,#panel1 input:disabled{color:#888}
+#panel1 input[type=text]{height:20px;border:1px solid #7a7a7a;padding:0 2px;background:#fff}
+#panel1 .updown{width:58px;height:20px}
+#panel1 .updown input{inset:0;width:58px;padding-right:19px}
+#panel1 .updown button{right:1px;width:16px;height:9px;border-width:0 0 0 1px;font-size:9px;line-height:8px}
+#panel1 .spin-up{top:1px}
+#panel1 .spin-down{top:10px}
+#panel1 #cbFonts{left:211px;top:5px;width:169px;height:21px;padding-right:19px}
+#panel1 .font-arrow{left:362px;top:6px;width:17px;height:19px;border:0;border-left:1px solid #ccc}
+#fontList{left:211px;top:26px;width:169px;max-height:144px;overflow:auto;z-index:2;border:1px solid #7a7a7a;background:#fff}
+#fontList .font-option{position:static;padding:2px;white-space:nowrap;cursor:default}
+.font-option[aria-selected=true],.font-option:hover{background:#0078d7;color:#fff}
+#chbBold{opacity:0;inset:0;width:100%;height:100%;margin:0}
+#boldButton:has(:focus-visible){outline:1px dotted #222;outline-offset:-4px}
+#edWords{width:329px;height:55px;border:1px solid #7a7a7a;resize:none;padding:1px 2px;background:#fff}
+#chbBold{font-weight:bold}
+#panImg{flex:1;position:relative;background:#000;border:1px solid #646464;box-sizing:border-box;overflow:hidden}
+#panImg canvas{position:absolute}
+#statusStrip1{flex:none;height:22px;background:#f0f0f0;display:flex;align-items:center;gap:6px;padding-left:2px}
+#statusStrip1[hidden]{display:none}
+#tsProgress{width:100px;height:16px}
+#tsStop{color:#00f;text-decoration:underline;cursor:pointer;background:none;border:0;font:inherit}
+#msgbox{border:0;padding:0;background:transparent;overflow:visible}
+#msgbox::backdrop{background:rgba(0,0,0,.2)}
+#msgbox[hidden]{display:none}
+#mbWin{background:#f0f0f0;border:1px solid #555;min-width:260px;box-shadow:2px 2px 8px #0008}
+#mbTitle{background:#fff;padding:6px 8px;border-bottom:1px solid #ccc}
+#mbBody{display:flex;gap:12px;padding:18px 16px;background:#fff;align-items:center}
+.icon{width:32px;height:32px;border-radius:50%;color:#fff;font:bold 20px/32px sans-serif;text-align:center}
+.icon.error{background:#d22}.icon.error:before{content:"×"}.icon.info{background:#27c}.icon.info:before{content:"i"}
+#mbBtns{padding:10px;text-align:right}
+#mbOk{width:75px;height:23px}
+#saveDialog{border:1px solid #555;box-shadow:2px 3px 8px #0005;padding:16px;width:min(410px,80vw);color:#000}
+#saveDialog::backdrop{background:#0003}
+#saveDialog form{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+#saveDialog h2{grid-column:span 2;font-size:13px;margin:0 0 8px}
+#saveDialog input,#saveDialog select{width:100%;font:inherit;box-sizing:border-box;min-height:22px}
+#saveDialog footer{grid-column:span 2;display:flex;justify-content:end;gap:8px;margin-top:8px}
+#saveDialog button{min-width:75px;min-height:23px;font:inherit}

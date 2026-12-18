@@ -1,0 +1,554 @@
+# JCollage port
+
+## Scope and source mapping
+
+JCollage is Daniela Johanová's 2014 Java/Swing VIN project. It combines pixels from up to six images using seven collage/rollage patterns. The output dimensions come from the original `MiniGroup.setPictureSize` routine; its flawed comparison algorithm is intentionally retained. All loaded sources are resized to those dimensions before mixing. There is no random generator, animation, preset database, or bundled example image in this tool.
+
+Original sources are under `_work/extracted/pocitacova-rolaz/featured/JCollage/src/src/collage_rollage/`. The original JAR was run inside the browser’s CheerpJ Java 8 reference and, for the later paired captures, under desktop Java 8 on a private X display. The original JAR and sources are unchanged.
+
+| Original | Translation |
+| --- | --- |
+| `Collage_Rollage.java` | `port/Collage_Rollage.js`: one application window and its original title |
+| `GUI.java`, `GUI.form` | `index.html`, `port/GUI.js`, `port/style.css`: controls, handlers, fixed layout, Czech dialogs |
+| `Miniature.java` | `port/Miniature.js`: image state, preview sizing, loading and mirroring |
+| `MiniGroup.java` | `port/MiniGroup.js`: six slots, swapping, deleting, size selection |
+| `Picture.java` | `port/Picture.js`: source resizing, mixing dispatch, preview and saving |
+| `ImageTransform.java` | `port/ImageTransform.js`: same methods, method order, variables, conditions and pixel loops |
+| `PictureRotateOperations.java` | `port/PictureRotateOperations.js`: exact pixel mirrors |
+| Java imaging/numeric primitives used by those sources | `port/BufferedImage.js`, `port/JavaMath.js`, `port/ImageIO.js`, `port/GIFReader.js` |
+
+The previous draft contained only `BufferedImage.js` and `PictureRotateOperations.js`. Both were checked against the source and completed. The read-only original `app/`, `cheerpj.html`, and launch files are untouched. There are no directory enumerations or runtime data files requiring a manifest, and the original does not write settings or projects requiring persistence.
+
+## Feature checklist
+
+✔ means implemented. See Verification for what was compared against the live Swing reference and what was checked on the port alone.
+
+| Menu/control | Status and source behavior |
+| --- | --- |
+| Window | ✔ `Obrazová koláž - roláž`; fixed 1100px application width; 170×125 thumbnail surfaces and 655×462 result surface; source grouping and geometry |
+| Six `Obrázek 1` … `Obrázek 6` radio buttons | ✔ Initially first selected; slots 1 and 2 enabled, others disabled; loading does not change selection |
+| Slot keyboard focus | ✔ Tab treats the radio group as one stop and reenters it at the first enabled slot without changing selection. Arrows move from the focused slot. The checked slot can stay disabled after triangle trimming. [Paired slot replay](../../../../_work/test/JCollage/native-slots/README.md) matches 47 states and three byte-identical PNGs. |
+| Six image frames and placeholder text/tooltips | ✔ `kliněte pro výběr obrázku` and `klikněte pro nahrání nového obrázku`; click to load or replace. Rapid file selections commit in selection order |
+| Open chooser | Fresh filename, Images filter, keyboard file-list selection and temporary wildcard filtering. Typed filenames can open staged images outside the filter. The [paired Open replay](../../../../_work/test/JCollage/native-open-images/README.md) matches ten native states and five exact PNG downloads, including recovery from a missing file and reopening a saved image. |
+| Chooser rename | F2 edits a selected file or folder in List or Details. Escape cancels. Enter renames the staged entry and preserves descendants. A naming conflict displays the original warning. [Paired rename replay](../../../../_work/test/JCollage/native-file-renames/README.md) |
+| Slot enablement | ✔ First two may load in either order. Further slots unlock sequentially. Original empty-slot and deletion quirks remain |
+| `Typ prolnutí obrázků:` | ✔ Ordered `dlaždice`, `paprsky`, `proužky`, `kružnice`, `rohové`, `schodovité`, `trojúhelníky`; default `dlaždice` |
+| Combo-box keyboard and pointer selection | ✔ Arrows commit immediately while open, hover only highlights, and Escape closes the list without undoing keyboard changes. Choosing the current style again rebuilds and resets its dependent choices as in Swing. The [paired combo-box replay](../../../../_work/test/JCollage/native-combo/README.md) matches 54 states and three byte-identical PNGs. |
+| `Počet částí obrázku:` | ✔ Initially 12, min 2, max 300, step 1; Enter commits the edit without generating. A decimal draft commits its integer part before bounds are checked. After loading, original dynamic min=count, max=wrapped width×height / 25; invalid source model still throws |
+| `Škálování velikosti částí:` | ✔ Ordered `žádné`, `V-M`, `M-V`; default `žádné`; enablement and resets follow handlers |
+| `Směr prolnutí:` | ✔ `vodorovně`, `svisle`; stairs substitute `zleva doprava`, `zprava doleva`; selection resets on style changes |
+| `Výběr elementu:` | ✔ `postupně`, `začít od`; original mutual exclusion with scaling, including stale enabled state when switching stripes to stairs |
+| `Začít od:` | ✔ Initial 1, min 1, max 10, step 1; decimal draft truncation, dynamic max and original model exceptions retained |
+| `Střed:` | ✔ `levý horní roh`, `pravý horní roh`, `levý dolní roh`, `pravý dolní roh`, `střed obrázku`; first default; enabled for rays/circles |
+| `Roh:` | ✔ `levý horní`, `pravý horní`, `levý spodní`, `pravý spodní`; first default; enabled for corners |
+| `Zobrazit` | ✔ Initially disabled; original two-image requirement, option collection, processing and result-menu enablement. Generate waits for file selections already in progress. Space or a mouse click generates a result. Enter leaves the existing result unchanged. [Paired Generate replay](../../../../_work/test/JCollage/native-generate-keys/README.md) |
+| Triangle warning | ✔ Verbatim text, including joined `pokudsi`; `Ano pokračovat` removes extra slots from the end. Enter and Ctrl+Enter use the default Cancel, and Space activates the focused choice. [Paired warning replay](../../../../_work/test/JCollage/native-warning-keys/README.md) |
+| `Soubor → Uložit obrázek...` | ✔ Initially disabled. Save dialog defaults to `obrazek.png`; original single Images filter; always PNG data even if the name ends in JPG/GIF/BMP or has no extension |
+| `Soubor → Konec` | Partial platform equivalent: removes the application surface. Browsers cannot reliably close a user-opened tab |
+| `Úpravy → Miniatury seznamu` | ✔ Initially disabled, enabled by first successful load; operates on selected radio, including an empty enabled slot |
+| `Otočit svisle` / `Otočit vodorovně` (miniature) | ✔ Left/right and top/bottom pixel mirrors, respectively; empty selected slot produces a visible NullPointerException |
+| `Zaměnit s předchozím` / `Zaměnit s následujícím` | ✔ Wraps through the original occupied prefix; original null failures and partial mutation retained |
+| `Odstranit obrázek ze seznamu` | ✔ Compacts images, resets last slot, updates original controls; does not automatically select another radio |
+| `Úpravy → Výsledný obrázek` | ✔ Initially disabled; enabled after successful rendering; both original flip menu items implemented |
+| `Nápověda → Nápověda...` | ✔ Full original Czech help text and title, including spelling mistakes |
+| `Nápověda → About...` | ✔ Full original author, date, university and project text; `O Programu` title |
+| Menu keyboard and pointer | ✔ F10, arrow wrapping, disabled-item skipping, submenu dismissal, and the original keyboard no-ops for mouse-only commands. Headings open on press, and a drag can switch headings and run an edit command on release. Save and About require a direct press. [Paired menu replay](../../../../_work/test/JCollage/native-menu/README.md) matches 62 states and four byte-identical PNGs. Hosts may reserve F10. |
+| Save, Help and About activation | ✔ Open on pointer press. The [paired editing replay](../../../../_work/test/JCollage/native-editing/README.md) matches six dialog openings and four PNG downloads, including saving a retained result after source replacement, mirroring it, and generating from the new settings. |
+| Errors | ✔ Original app messages retained. Uncaught Java-equivalent exceptions are shown in an in-page CHYBA dialog instead of disappearing into stderr. Image-read I/O failures show the original `Cant read miniature image!`; save failure uses `Nelze uložit soubor!\n` |
+
+## Primitive-level handling
+
+- Integer division truncates toward zero and throws on division by zero. The integer `MIN_VALUE / -1` case wraps. Double-to-int casts saturate infinities and convert NaN to zero. JS signed remainder already matches Java. Squared integer distances and diagonal sums use signed 32-bit multiplication/addition; the spinner's area multiplication and max-offset arithmetic also wrap.
+- The triangle routine's `sloupec / (casti / 2)` is **integer division twice**, even though assigned to a double. Center coordinates and ray exclusion offsets also use integer division. The original strict inequalities, pixel edges, reused last-column index, possible negative list index and shifted-stripe out-of-bounds accesses remain.
+- Float64 operations retain source evaluation order. The ray angle uses an fdlibm `asin` translation and Java 7/8's multiply-then-divide `toDegrees`; this avoids substituting the browser's potentially different inverse sine. Source: [fdlibm e_asin.c](https://netlib.org/fdlibm/e_asin.c), with its permission notice preserved in `JavaMath.js`; [Java Math](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/java/lang/Math.java).
+- Pixel buffers are signed Int32Arrays. `TYPE_INT_RGB` masks incoming alpha and returns opaque ARGB; `TYPE_INT_ARGB` preserves all channels, including RGB at zero alpha. Canvas is used only for opaque preview blits and the decoder bridge for BMP layouts outside the direct packed and RLE branches.
+- Bilinear resizing reproduces inverse pixel-center sampling, signed 32.32 coordinate stepping, eight-bit interpolation fractions, edge clamping, per-sample premultiplication, one final rounded interpolation, and source-over onto black RGB. Coordinates use BigInt. Preview sizing truncates the same three-decimal scale coefficient. The display's nearest-neighbor sampling follows the tested Java 8 XRender 16.16 transform and lower-pixel boundary tie ([paired thumbnail captures](../../../../_work/test/JCollage/PREVIEW-SAMPLING-PARITY.md)). Source: [OpenJDK TransformHelper](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/native/sun/java2d/loops/TransformHelper.c), [ARGB premultiplication](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/native/sun/java2d/loops/IntArgb.h).
+- Flips mirror exact stored pixels; no Canvas transform or interpolated drawing is involved. There are no vector shapes, text drawn into artwork, sort operations, locale-sensitive decimals, or random-number calls.
+- PNG input is decoded directly: filters 0–4, all standard color types and sample depths, palettes, palette transparency and Adam7. Unpremultiplied samples are retained. Non-palette tRNS is ignored as in the Java 7/8 default ImageIO path; chunk CRCs are consumed without validation as in that reader. Sixteen-bit sRGB samples use float normalization and rounding, opaque 16-bit gray uses its high byte, and gray+alpha uses the linear-gray-to-sRGB transfer. Source: [OpenJDK PNGImageReader](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/com/sun/imageio/plugins/png/PNGImageReader.java).
+- Monochrome WBMP Type 0 is detected by its content, as in Java ImageIO, including when a legacy bitmap carries the chooser-compatible `.bmp` extension. This does not widen the chooser’s filename filter.
+- GIF input is decoded directly: first frame only at its descriptor size, local/global palette, transparent palette RGB, and interlaced rows. Logical-screen placement and animation are not applied, matching the original's ImageIO call. [OpenJDK GIFImageReader](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/com/sun/imageio/plugins/gif/GIFImageReader.java)
+- The RGB PNG writer preserves Java 8 ImageIO’s byte layout: filter None on each row, zlib level 9 via local pako, 32 KiB IDAT chunks, and no ancillary chunks. See the [paired PNG export report](../../../../_work/test/JCollage/PNG-PARITY.md).
+- JPEG uses the shared libjpeg decoder and leaves the stored raster orientation, as Java does. RGB ICC APP2 pieces are reassembled in sequence order and converted to the Java 8 ImageIO sRGB destination. Grayscale JPEGs retain the raw gray samples used when Java2D draws them. On EOF after a complete scan header it supplies an end marker for recovery, while incomplete headers fail without replacing the old image.
+- The original size-selection bug, too-small-image spinner exceptions, deleting-final-image spinner exception, empty-slot flip/swap failures, stale output after input changes, and nonterminating radial-loop edge cases are deliberately not repaired. Heavy processing runs synchronously, as on the Swing event thread.
+
+The [fractional-preview replay](../../../../_work/test/JCollage/native-fractional-preview/README.md)
+matches 15 native thumbnails and two result previews, including the right and
+bottom edges through scaling. All 15 PNG downloads match byte for byte.
+
+## Remaining differences and verification limits
+
+1. Fonts and native widget rendering use installed Tahoma/Arial/sans-serif and browser controls. Open and Save share a virtual Home and the current page session's staged folders and downloads. The [paired folder replay](../../../../_work/test/JCollage/native-file-folders/README.md) matches 15 chooser and error states and five PNG downloads, including nested wildcards, folder naming, missing paths, and reopening an export. The [paired List and Details replay](../../../../_work/test/JCollage/native-file-views/README.md) matches 16 native chooser states, file size and modification date, and two byte-identical PNGs from selecting a Details row and opening a hidden file by name. The [paired wrapped List replay](../../../../_work/test/JCollage/native-wrapped-files/README.md) matches six-row columns and 16 keyboard and scroll states. The companion Details replay matches 11 keyboard states, including paging and Ctrl+Home/End. Both produce the same byte-identical native PNG. Font metrics and viewport widths can affect how many columns fit. Chromium has no access to the Windows hidden-file attribute. Arbitrary host paths and native dialog decoration remain platform-specific. Native toolkit chrome, popup rendering, and text metrics vary. The preview geometry excludes the CheerpJ wrapper header and title bar.
+2. Saving downloads a file by default. In browsers with a writable file picker, `Uložit do místního souboru...` writes directly to the chosen host file. The [paired local-save replay](../../../../_work/test/JCollage/native-host-writes/README.md) matches four PNG streams across writing, replacement and reopening. The tested PNGs are byte-identical to the CheerpJ Java 8 outputs, including one image spanning three IDAT chunks. A different JVM or zlib version may produce a different compressed stream. The original does not offer JPEG/GIF/BMP output despite accepting those filename extensions. The [live-file replay](../../../../_work/test/JCollage/native-live-files/README.md) verifies four exports after local Open and Save, external replacement and removal. Local files are reread when reopened during the session. Ordinary file and folder imports remain snapshots. The original reports a removed file on stderr, and the port shows its existing read-error dialog.
+3. The [paired JPEG recovery replay](../../../../_work/test/JCollage/native-jpeg-recovery/README.md) records 13 exact Java 8 composition PNGs and two byte-identical retained saves after rejected replacements. The [baseline BMP replay](../../../../_work/test/JCollage/native-baseline-bmp/README.md) matches fourteen original thumbnails and 35 exact PNG exports, including source mirrors, failed replacements, and recovery. The direct reader distinguishes Java’s accepted headers, stored palettes, and final-row padding rules. Other layouts within supported headers may still use the installed browser decoder. The supported vertical 4:4:0 JPEG layout opts into the shared libjpeg decoder's Java-style box upsampling. [Paired baseline and progressive exports](../../../../_work/test/JCollage/JPEG-440-PARITY.md). Windows 16/32-bit BI_RGB and BI_BITFIELDS BMPs with V3, V4 or V5 headers use a direct decoder with Java channel expansion. Direct 24-bit BI_RGB reads and the tested V5 embedded-profile cases preserve the stored channels used by Java2D's drawing path. The [paired BMP profile replay](../../../../_work/test/JCollage/native-profile-bmp/README.md) matches seven thumbnails and eleven PNG exports, including two successful mirrors and two retained compositions after the native mirror error. The [packed BMP profile replay](../../../../_work/test/JCollage/native-packed-bmp-profiles/README.md) matches 28 thumbnails and 57 PNGs for numeric embedded profiles and unprofiled controls. It covers full-precision ICC conversion on custom rasters, low-bit truncation on source mirrors, and retained compositions after both mirror directions fail on six profiled 32-bit inputs. External linked profiles and custom color models beyond the paired layouts remain unverified. Six [extended BMP comparisons](../../../../_work/test/JCollage/EXTENDED-IMAGE-PARITY.md) match original PNGs byte for byte and show that the native decoder honors declared 32-bit alpha but ignores a 16-bit alpha mask. Windows RLE4 and RLE8 with 40-byte headers use a direct reader with Java ImageIO’s row carry and error behavior. Profiled JPEGs use the shared libjpeg and Java-compatible ICC path. Decoder-build rounding, uncommon profiles and color models, unusual BMP variants, and malformed-file acceptance can differ. Canvas-bridged inputs can lose precision under low alpha. PNG and GIF avoid this bridge. Seven [PNG depth comparisons](../../../../_work/test/JCollage/EXTENDED-IMAGE-PARITY.md) verify the original thumbnail pixels and fourteen byte-identical exports, including source mirrors. The [paired GIF raster recovery replay](../../../../_work/test/JCollage/native-gif-recovery/README.md) verifies nine original first-image rasters and six error classes with byte-identical saved compositions for all 15 cases. The [PNG recovery replay](../../../../_work/test/JCollage/native-png-recovery/README.md) matches 15 source thumbnails and 38 composition PNGs, including duplicate headers, mirrors, rejected replacements, and retry. The [embedded BMP region replay](../../../../_work/test/JCollage/native-embedded-bmp-regions/README.md) matches 14 source thumbnails and 41 exact compositions, including mirrored crops and padding, typed failures that preserve the source, and retry. The [WBMP replay](../../../../_work/test/JCollage/native-wbmp/README.md) matches 11 thumbnails and 17 exact PNGs, including monochrome mirrors and six unreadable replacements that clear the source thumbnail and keep the already generated composition. Other malformed GIF structures and unusual PNG color-model or ICC details remain unverified.
+4. Exceptions that Swing sends only to its event-thread stderr are surfaced in a modal as requested. The exception class and available source messages are preserved; native decoder internals and JVM-version-specific diagnostic wording cannot be identical. A read-I/O failure which originally printed stderr now displays that message. There is no automatic recovery or repaired image state.
+5. `Konec` hides the application; it does not terminate a browser or user-owned tab. Browser memory limits can fail at different image sizes than a JVM heap.
+6. The live comparisons use the shipped JAR in CheerpJ Java 8 and desktop Java 8. The RLE results are pinned to OpenJDK/Zulu 8u504. Matching the tested fixtures does not establish parity for all malformed images, Java color models, or arbitrary dimensions and settings.
+
+The [BMP row-ending replay](../../../../_work/test/JCollage/native-bmp-row-ends/README.md) verifies eight exact thumbnails and 21 byte-identical composition PNGs. Complete final samples load without row padding, empty RLE4 and RLE8 display palette entry zero, and actual sample loss and negative RLE byte counts still fail.
+
+The [packed BMP replay](../../../../_work/test/Collage/native-bmp-packed-flags/README.md)
+matches ten thumbnails and 24 original PNG downloads, including source
+mirrors for zero and overlapping masks and V4/V5 packed compression tags.
+Rejected replacements keep the prior source and composition.
+
+The [BMP layout replay](../../../../_work/test/Collage/native-bmp-layout/README.md)
+matches 13 thumbnails and 32 original PNG exports, including mirrors of
+short BITFIELDS rows and replacements rejected for missing samples or an
+undersized declared file length.
+
+The [indexed BMP palette replay](../../../../_work/test/Collage/native-bmp-palette/README.md)
+matches 12 thumbnail interiors and 35 composition PNGs. It includes
+the different results of scaling and mirroring undefined palette entries,
+the default grayscale ramp, and recovery after palette failures.
+
+The [GIF framing replay](../../../../_work/test/JCollage/native-gif-headers/README.md) matches seven ImageIO rasters and 11 exact composition PNGs. Incorrect Graphics Control markers are ignored when the fixed fields and following block still align. Physically misaligned blocks and zero frame dimensions retain the prior source, with the original error types.
+
+The [JPEG color marker replay](../../../../_work/test/JCollage/native-jpeg-colors/README.md) matches seven Java 8 thumbnails and 20 composition PNGs. It covers baseline and progressive RGB inference for equally sampled custom component IDs, APP1 and APP2 ordering, subsampled YCbCr, and incompatible Adobe and JFIF markers. Rejected replacements leave the prior source active.
+
+## Verification
+
+Run the Node tests and serve the port with `ported/serve.mjs`, then run both Chromium suites:
+
+```sh
+node _work/test/JCollage/core.test.mjs
+node _work/test/JCollage/gui.test.mjs
+node _work/test/JCollage/browser.test.mjs http://127.0.0.1:8765
+node _work/test/JCollage/original-browser.test.mjs
+```
+
+- **Node:** 20 core tests and 8 GUI-state tests pass. They cover hand-derived matrices for every style, all 42 style/scale/direction combinations, source integer and floating-point edge cases, flips, image-size selection, bilinear interpolation, image decoding and PNG encoding, and original error and partial-state quirks.
+- **Port browser:** imports generated PNGs and exercises all seven styles, option state/reset rules, spinner Enter/blur behavior, both output and thumbnail flips, previous/next swaps, deletion, triangle warning Cancel and Continue, help/about, and saving actual PNG bytes under a JPG filename. No page or console errors. There is no bundled example-image feature.
+- **Original versus port:** the live JAR imports the same images through its Swing chooser, renders through the actual controls, and saves through the actual Save dialog. All seven default modes and seven option variants (including both scaling choices, alternate direction, center, and corner) export exactly the same 48×36 RGB pixels. The two thumbnail areas and full result preview also match pixel for pixel in the seven default-mode screenshot pairs once the CheerpJ title/header offset is removed. Replacing the first image with a 63×41 partial-alpha PNG still produces a pixel-identical 48×36 export. Applying each output flip through the original and port’s Edit menu also produces pixel-identical exports. The ordinary JPG, GIF, and BMP input fixtures each give an exact RGB match after loading, generating, and exporting. The 20 existing scenarios and a high-entropy 193×151 multi-IDAT holdout also match exactly at the file-byte level. Files remain PNG even under .jpg names in both applications.
+- **GIF first frame:** two independent displaced GIF inputs produce byte-identical actual exports at 19×15 and 21×19 instead of the prior 48×36. The original and port previews and thumbnails also match in both scenarios. See the [paired GIF evidence](../../../../_work/test/JCollage/PNG-PARITY.md#first-gif-image-rather-than-the-animation-screen).
+- **Evidence:** screenshots and the two runnable comparison suites are in `_work/test/JCollage/`. `reference-*.png` shows the live original, while `initial.png`, `style0.png` through `style6.png`, and `final.png` show the port. The old `orig0.png` predates these runs. Screenshots from new runs do not overwrite the saved evidence. Set `JCOLLAGE_ORIGINAL_SCREENSHOTS` or `JCOLLAGE_BROWSER_OUTPUT` to capture them in a chosen directory. The reference suite requires network access to load CheerpJ, but the port does not.
+
+
+### Embedded JPEG color profiles
+
+The unchanged desktop Java 8 Swing app and Chromium each loaded the JPEG as
+the first source and a solid PNG as the second, generated the default
+composition and saved it as a PNG. The desktop harness dispatched the app's
+original Swing mouse and button events and selected files through its
+open/save dialogs. The old port ignored embedded RGB profiles entirely.
+
+| Input | Differing composition pixels before / after | Matching PNG |
+| --- | ---: | ---: |
+| 59×41 baseline RGB with wide-gamut profile | 1,203 / 0 | 3,800 bytes |
+| Independent 47×37 progressive RGB with differently profiled, out-of-order multipart APP2 | 863 / 0 | 2,699 bytes |
+| 51×35 grayscale with embedded profile, control | 0 / 0 | 2,117 bytes |
+
+The [retained JPEG fixtures](../../../../_work/test/JCollage/native-jpeg/)
+reuse the synthetic inputs from RandomMosaic's native ICC comparison and
+include the actual JCollage Swing exports. The two RGB inputs have different
+profiles and JPEG coding. The holdout also changes the subsampling and
+marker order. This comparison does not certify all ICC profile types or
+malformed JPEG streams.
+
+Recheck the browser against the retained exports with the preview server
+running. To record fresh captures, copy just the JPEGs and companion PNG
+into a new scratch directory, then run the test harness with stock Java 8
+on a local desktop or private Xvfb display.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs
+```
+
+```sh
+APP="$PWD/ported/pocitacova-rolaz/featured/JCollage/app"
+JPEG_TEST="$(mktemp -d)"
+cp _work/test/JCollage/native-jpeg/*.jpg _work/test/JCollage/native-jpeg/companion.png "$JPEG_TEST/"
+javac --release 8 -d "$JPEG_TEST" _work/test/JCollage/NativeJpegCapture.java
+DISPLAY=:195 /path/to/java8 -cp "$JPEG_TEST:$APP/JCollage.jar" NativeJpegCapture "$JPEG_TEST"
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs "$JPEG_TEST"
+```
+
+
+### Packed BMP import
+
+Java 8 uses different channel expansion rules depending on the packed raster
+layout. Standard 16-bit RGB565 draws through Java2D's short-pixel loop and
+repeats high bits into the low bits. Generic packed channels such as 10-bit
+RGB normalize and round through [DirectColorModel](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/java/awt/image/DirectColorModel.java).
+The browser decoder took different rounding paths on these inputs. The direct
+reader uses the channel masks and row order in Windows V3, V4, and V5 packed
+BMPs, including the alpha-bearing V4 control.
+
+The unchanged desktop Java 8 JAR opened both images through the original
+Swing chooser, generated the composition, then saved through its Save
+dialog. Chromium repeated the workflow and downloaded the PNG. The second
+input was a flat RGB companion. The independent holdout used different
+masks, top-down rows and an odd width with row padding.
+
+| Packed source | Differing composition pixels before / after | Matching PNG |
+| --- | ---: | ---: |
+| 59×41 bottom-up RGB10 | 606 / 0 | 3,922 bytes |
+| Independent 51×35 top-down RGB565 | 350 / 0 | 1,991 bytes |
+| 47×37 V4 top-down ABGR with alpha, control | 0 / 0 | 2,717 bytes |
+
+All three also matched in a fresh paired replay with a 27×19 companion
+that forced bilinear downscaling. This does not certify every possible
+packed mask, embedded BMP profile, or corrupt-file diagnostic.
+
+The [retained BMP fixtures](../../../../_work/test/JCollage/native-bmp/)
+include the native PNGs, a companion and the source generation script.
+The JPEG capture and browser scripts also accept `--bmp`.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs --bmp
+```
+
+For a new native capture, start a private X display or use a local desktop,
+generate or copy the fixture BMPs and copy the companion into an empty
+scratch directory. Use the same harness with its BMP switch.
+
+```sh
+APP="$PWD/ported/pocitacova-rolaz/featured/JCollage/app"
+BMP_TEST="$(mktemp -d)"
+python _work/test/JCollage/native-bmp/generate.py "$BMP_TEST"
+cp _work/test/JCollage/native-bmp/companion.png "$BMP_TEST/"
+javac --release 8 -d "$BMP_TEST" _work/test/JCollage/NativeJpegCapture.java
+DISPLAY=:195 /path/to/java8 -cp "$BMP_TEST:$APP/JCollage.jar" NativeJpegCapture "$BMP_TEST" --bmp
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs --bmp "$BMP_TEST"
+```
+
+
+### Committing a fractional spinner draft
+
+Swing's integer spinner formatter converts an ordinary fractional draft to
+an integer before the model checks its bounds. The port had discarded the
+draft and restored the old value. This affected both the number of parts
+and the starting element for stripes. The browser now commits the
+truncated value on Enter or blur while retaining its step controls.
+Enter still does not generate an image.
+
+The unchanged desktop Swing harness opened two images through the original
+choosers, entered each draft in the spinner editor and invoked Swing's
+normal editor commit. It used the original generate and save controls.
+Chromium opened the same image pairs, pressed Enter on each draft, verified
+that Save stayed disabled until Generate, and downloaded the PNG.
+
+| Workflow | Draft → Swing value | Before | Now |
+| --- | --- | ---: | --- |
+| 91×63 opaque Tiles, Parts | `9.8` → `9` | 2,898 different pixels | 17,315-byte PNG identical |
+| Independent 107×57 partial-alpha Stripes, Start From | `3.7` → `3` | 6,099 different pixels | 17,212-byte PNG identical |
+
+These cases use US-English decimal notation in both environments.
+The [localized spinner replay](../../../../_work/test/JCollage/native-localized-spinner/README.md)
+also verifies grouped and Czech decimal drafts, numeric prefixes, Escape
+and focus-loss behavior, pointer step and repeat, and two byte-identical
+PNG exports.
+
+The [retained spinner fixtures](../../../../_work/test/JCollage/native-spinner/)
+include both native PNGs and a fixture generator. Run the Chromium check
+against those exports with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-spinner-browser.mjs
+```
+
+For fresh captures, generate the source pairs into scratch using Python
+and Pillow, then run the test harness with stock Java 8 on a local desktop
+or a private X display.
+
+```sh
+APP="$PWD/ported/pocitacova-rolaz/featured/JCollage/app"
+SPINNER_TEST="$(mktemp -d)"
+python _work/test/JCollage/native-spinner/generate.py "$SPINNER_TEST"
+javac --release 8 -d "$SPINNER_TEST" _work/test/JCollage/NativeJpegCapture.java
+DISPLAY=:195 /path/to/java8 -cp "$SPINNER_TEST:$APP/JCollage.jar" NativeJpegCapture "$SPINNER_TEST" --spinner
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-spinner-browser.mjs "$SPINNER_TEST"
+```
+
+### Rapid image replacement
+
+The original Swing event thread finishes each import before it handles the
+next selection. The former port started both decodes concurrently, so a
+large earlier file could finish last and overwrite a smaller replacement.
+The port records each file choice immediately and commits it in order.
+Generate, output flips, and Save run in the same queue.
+Generate captures the blend controls and committed spinner values when
+requested. Earlier image changes still apply the native parts and offset
+limits to that request.
+
+The original Swing JAR loaded an image, replaced it with a larger PNG, then
+replaced it again with a smaller PNG. Chromium used the same files and
+dispatched the two actual file-input change events in one browser turn to
+reproduce the overlap reliably. In the first case, Chromium holds the
+first read open and requests Generate followed by Save twice. It then
+changes the blend and parts controls before releasing the read. The
+chooser opens once, the download matches the original PNG, and the new
+settings remain selected for the next composition.
+The independent holdout uses the second slot, a partial-alpha replacement
+and a subsequent left/right thumbnail flip. A second Chromium save queues
+an output flip behind Generate and matches the mirrored native pixels.
+
+| Workflow | Former Chromium export | Original and current Chromium |
+| --- | --- | --- |
+| First-slot replacement, Generate while imports are pending | Wrong image, 89×61 | 47×37, 5,320-byte PNG identical |
+| Independent second-slot replacement and thumbnail flip | Wrong image, 89×61 | 53×41, 6,513-byte PNG identical |
+
+The [retained replacement evidence](../../../../_work/test/JCollage/native-replacement/)
+includes two native Swing exports and a deterministic input generator.
+Create the source PNGs in scratch with Python and Pillow before running the
+Chromium check. Copy the retained exports for a browser-only replay, or
+regenerate them with the same Java 8 harness on a local desktop or private
+Xvfb display.
+
+```sh
+EVIDENCE="$PWD/_work/test/JCollage/native-replacement"
+REPLACE_TEST="$(mktemp -d)"
+python "$EVIDENCE/generate.py" "$REPLACE_TEST"
+cp "$EVIDENCE"/desktop-*.png "$REPLACE_TEST/"
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-replacement-browser.mjs "$REPLACE_TEST"
+```
+
+To produce fresh native exports instead of copying the retained files:
+
+```sh
+APP="$PWD/ported/pocitacova-rolaz/featured/JCollage/app"
+javac --release 8 -d "$REPLACE_TEST" _work/test/JCollage/NativeJpegCapture.java
+DISPLAY=:195 /path/to/java8 -cp "$REPLACE_TEST:$APP/JCollage.jar" NativeJpegCapture "$REPLACE_TEST" --replacement
+```
+
+
+### Windows RLE BMP input and failed replacement
+
+On accepted compressed inputs, the Java 8 ImageIO reader copies its reusable
+working row on each end-of-line command and leaves trailing pixels from the
+previous row when the current one is short. Rows never committed before the
+end marker keep palette zero. Chromium's general BMP decoder did not produce
+the same pixels. The replacement path now also follows the tested native
+RLE4 absolute-run pad arithmetic and the RLE delta cursor behavior.
+[OpenJDK BMP reader](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/com/sun/imageio/plugins/bmp/BMPImageReader.java)
+
+| Original Swing action | Former Chromium | Current Chromium vs Swing |
+| --- | --- | --- |
+| Open 43×33 mixed RLE4 and compose with smaller PNG | 172 differing output pixels | 2,480-byte PNG identical |
+| Open independent 57×39 short-row RLE8 and compose with smaller PNG | 176 differing output pixels | 1,878-byte PNG identical |
+| Replace first source with odd-absolute-count RLE4 | Accepted in Chromium, original rejected | Same bounds failure and exact retained PNG |
+| Replace first source with vertical-delta RLE8 | Accepted in Chromium, original rejected | Same bounds failure and exact retained PNG |
+
+The original rejected the latter files from its decoder without replacing
+the usable image. The browser surfaces that exception in its existing error
+dialog. Both runs generated and saved again after attempting the replacement.
+The fixture files use valid Windows run, absolute, end-of-line and end-of-image
+commands. The two rejected files exercise this Java build's limitations, not
+a blanket ban on compressed BMPs. Other DIB header sizes and Java versions
+are outside this comparison.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs --rle
+```
+
+Generate the source bitmaps and companion with `native-rle/generate.py`.
+For a fresh paired capture, compile and run `NativeJpegCapture.java` as in
+the packed BMP example, using `--rle` instead of `--bmp`.
+
+
+### BMPs containing a PNG or JPEG stream
+
+The original JAR sends Windows BMP compression 4 and 5 to ImageIO's
+embedded JPEG and PNG readers. The old browser path rejected both. The
+port now takes the declared stream offset and size from the Windows DIB
+header, checks the payload signature and uses the existing JPEG or PNG
+decoder. It preserves the PNG's alpha and the JPEG's embedded profile
+rather than color-managing the wrapper as an ordinary bitmap.
+
+The unchanged desktop Swing app and Chromium opened each BMP through
+their actual choosers, composed it with a smaller textured PNG, and saved
+through their export controls. The 53×41 partial-alpha PNG has 12 bytes
+between its DIB and the PNG signature. The independent JPEG uses a
+multipart RGB profile and was captured with both a 40-byte DIB and a
+124-byte BITMAPV5HEADER containing an extra 20-byte gap. All three
+33×25 PNG downloads match exactly (2,542, 2,568, and 2,568 bytes).
+Other container/embedded reader combinations remain unverified.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs --embedded-bmp
+```
+
+Generate source files with `native-embedded-bmp/generate.py`. For a fresh
+native capture use the packed BMP harness with `--embedded-bmp` and the
+directory containing those generated inputs.
+
+### Four-component JPEG replacement
+
+The original Java 8 ImageIO load rejects the tested four-component JPEGs.
+Chromium's decoder had accepted them and replaced the selected source. The
+port now checks the JPEG frame component count before handing the stream to
+either decoder and reports the existing image-read error for four components.
+The original logs its read error instead of showing the browser dialog.
+
+Two unchanged desktop Swing sessions and Chromium used the actual import,
+Generate, and Save workflows. Both loaded two PNGs before attempting to
+replace an existing slot with a JPEG.
+
+| Replacement | Former Chromium | Original Java 8 and current Chromium |
+| --- | --- | --- |
+| First slot, Adobe CMYK (APP14 transform 0) | 467 changed output pixels | Retains the 35×29, 3,142-byte PNG exactly |
+| Second slot, independent Adobe YCCK (APP14 transform 2) | Output size changed to 47×33 | Retains the 35×29, 3,142-byte PNG exactly |
+
+The port does not claim that later Java ImageIO versions reject these files.
+The [fixtures](../../../../_work/test/JCollage/native-cmyk/) include the JPEGs,
+companion PNGs, unchanged Swing exports, and a generator using Pillow and
+ImageMagick. With the local preview server running:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs --cmyk
+```
+
+For fresh Swing exports, copy only the inputs into new scratch and pass that
+directory to `NativeJpegCapture` with `--cmyk`, following the Java 8 command
+under Embedded JPEG color profiles.
+
+### Thumbnail editing after image replacement
+
+The original Swing event thread finishes image replacement before doing the next
+thumbnail edit. The browser already queued Generate after imports, but a quick
+flip or swap could still edit the old image. Thumbnail flips, swaps and removal
+now use the same queue and remember which radio slot the user selected when
+requesting the edit.
+
+The unchanged desktop Swing app and Chromium both loaded two images, replaced
+one slot, edited a thumbnail, generated the composition, then saved through
+their actual Save controls. The Chromium replay dispatched the file-input and
+edit events in one turn to make the pending import reproducible.
+
+| Workflow | Previous Chromium | Current Chromium vs Swing |
+| --- | ---: | --- |
+| Replace slot 1 and flip it left/right | 838 differing pixels | 5,312-byte PNG identical |
+| Independently replace slot 2 with partial alpha and swap it forward into slot 1 | 2,173 differing pixels | 6,513-byte PNG identical |
+
+To replay the retained exports with the local preview running:
+
+```sh
+out=$(mktemp -d)
+evidence="$PWD/_work/test/JCollage"
+python3 "$evidence/native-replacement/generate.py" "$out"
+cp "$evidence"/native-edit-import/desktop-*.png "$out/"
+node "$evidence/native-edit-import-browser.mjs" "$out"
+```
+
+For fresh captures on desktop Java 8, run `NativeJpegCapture` as in the
+previous replacement example, with `--edit-after-import` instead of
+`--replacement`.
+
+### Replacing the default filename by typing
+
+Swing's Save chooser initially focuses and selects all of `obrazek.png`.
+Typing a replacement without clearing the field is therefore sufficient.
+Chromium previously placed the caret at the start without selecting the
+suggested name, so typing prepended the new text to it. The port now
+selects the whole name. For an extensionless filename, the download omits
+a PNG MIME hint so Chromium does not add its own `.png` suffix. Both
+downloads still contain PNG data.
+
+The unchanged Java 8 JAR opened both fixtures, generated its composition,
+and opened the real Save chooser. The native harness typed the replacement
+and pressed Enter without a clearing or selection gesture. Chromium performed
+the same keys.
+
+Both the original and the port now keep a space-only draft open for
+correction. Approving a valid name with trailing spaces removes those
+spaces and preserves the chosen extension. A fresh Zulu 8u504 desktop
+replay and Chromium produced the same names and byte-identical PNG
+downloads for both cases.
+
+| Typed filename | Previous Chromium name | Current name and native PNG parity |
+| --- | --- | --- |
+| `pattern` | `patternobrazek.png` | `pattern`, 5,320 bytes identical |
+| `pattern.jpg` on independent partial-alpha input | `pattern.jpgobrazek.png` | `pattern.jpg`, 6,513 bytes identical |
+
+To replay the retained exports with the port preview running:
+
+```sh
+out=$(mktemp -d)
+evidence="$PWD/_work/test/JCollage"
+python3 "$evidence/native-replacement/generate.py" "$out"
+cp "$evidence"/native-save-draft/desktop-*.png "$out/"
+node "$evidence/native-save-draft-browser.mjs" "$out"
+```
+
+For fresh captures on desktop Java 8, run `NativeJpegCapture` as in the
+replacement example, with `--space-draft-save` instead of `--replacement`.
+Use `--keyboard-save` to capture direct replacement without the rejected draft.
+Set `-Duser.home="$out"` before Java's classpath option so the native
+chooser saves the typed filenames in scratch.
+
+The browser Save list applies Swing wildcard filters to source filenames
+and downloads from the current session. A blank draft restores the image
+filter. Selecting a matching `.jpg` destination still produces a PNG,
+matching both original compositions byte for byte. [Paired wildcard replay](../../../../_work/test/JCollage/SAVE-WILDCARD-PARITY.md)
+
+### Keyboard steps from a fractional spinner draft
+
+Swing commits a spinner's numeric text before applying an arrow-key step.
+The previous Chromium port let the HTML number field step the fractional
+text directly. For ArrowDown, that produced the integer part of the draft
+rather than the integer part minus one. The browser now commits the draft,
+then steps the integer model, with the original bounds check.
+
+The unchanged Java 8 JAR opened both image pairs through the Swing choosers,
+invoked the installed ArrowDown spinner action, then generated and saved.
+Chromium pressed ArrowDown in the corresponding editor and used the same
+Generate and Save workflow.
+
+| Workflow | Previous Chromium | Current result |
+| --- | --- | --- |
+| 91×63 opaque Tiles, Parts `9.8` + Down | 9, 2,867 changed pixels | 8, 17,306-byte PNG identical |
+| Independent 107×57 partial-alpha Stripes, Start From `4.7` + Down | 4, 6,099 changed pixels | 3, 17,212-byte PNG identical |
+
+Ordinary Enter commits still match their existing Swing captures. This check
+covers the keyboard steps. The separate localized replay covers the
+port's arrow buttons and locale-specific drafts.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-spinner-browser.mjs --arrow
+```
+
+For fresh captures, copy the `*-a.png` and `*-b.png` source images from
+`native-spinner/` into scratch. Use the Java 8 spinner harness with
+`--spinner-arrow` instead of `--spinner` and pass the scratch directory
+to the Chromium replay before `--arrow`.
+
+
+### Monochrome WBMP content in legacy bitmap files
+
+The archived desktop Java 8 JAR accepts a WBMP Type 0 stream presented through
+the bitmap chooser, even though its filename filter lists BMP and not WBMP.
+Both companion-assisted compositions previously failed to load their
+monochrome source in Chromium. The port now recognizes the file header,
+reads both base-128 dimensions, and unpacks each MSB-first row without using
+the browser’s decoder or changing the chooser filter. A separate Java ImageIO
+probe did not recognize truncated or overlong raster files. The browser
+retains that exact-length check when probing an apparent WBMP stream.
+
+| Source fixture | Actual PNG saved by both Swing and Chromium |
+| --- | --- |
+| 39×27 source with a padded last byte per row | 39×27 PNG, 260 bytes, identical |
+| Independent 145×137 source with two-byte dimensions, resized to the companion | 90×70 PNG, 1,397 bytes, identical |
+
+Captured with Zulu 8u504 and the unchanged original `app/JCollage.jar`
+(SHA-256 `b976877db21aec25edcef77c5c1f82038f1f9c1c39590ab8c97c0bb5f1428746`)
+on a private X display. The harness approves the original import and save
+choosers, calls the real Generate button and uses the original PNG writer.
+Chromium uses the corresponding UI and actual download. The fixture verifies
+the tested Type 0 monochrome layout, not arbitrary malformed WBMP variations.
+
+Run `BASE_URL=http://127.0.0.1:8765/ node _work/test/JCollage/native-jpeg-browser.mjs --wbmp`
+against the port. To regenerate fresh native exports, run
+`python3 _work/test/JCollage/native-wbmp/generate.py "$out"` in a scratch directory,
+copy `_work/test/JCollage/native-jpeg/companion.png` there, and run the compiled
+`NativeJpegCapture "$out" --wbmp` against the original JAR in a private Java 8
+desktop session. Pass the same scratch directory to the Chromium script to
+compare fresh results. Retained sources and PNG references are in
+`_work/test/JCollage/native-wbmp/`.
+
+### PNG header and raster dimensions
+
+The paired PNG header and dimensions replay matches two thumbnail rasters and 23 byte-identical Swing compositions, including both mirrors, retained images and retry. [Paired PNG replay](../../../../_work/test/Collage/native-png-dimensions/README.md)
+
+### GIF block timing and LZW
+
+The [paired GIF replay](../../../../_work/test/JCollage/native-gif-lzw/README.md)
+matches 19 Java 8 reader outcomes and 19 original composition PNGs, including four retained images.

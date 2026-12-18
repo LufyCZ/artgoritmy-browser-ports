@@ -1,0 +1,290 @@
+# Heart Generator
+
+The application generates quantized parametric heart polygons, with a random patterned background, an outline, shadow/bloom, overlaid text, image rotation, and PNG snapshots. The original is Java 8 / JavaFX 8 (FXML, Canvas, scene-graph Text, Prism effects, Nashorn).
+
+The port passes the Chromium acceptance suite. The original archive’s default screenshot matches the port’s default red heart fill bounds. The unchanged JAR also passed the Windows JavaFX 8 control harness. The Windows software-Prism flat and outline Save-dialog exports, the software 90° export, and the invalid-equation export match the browser downloads byte for byte. The [software effects comparison](../../../../_work/test/Heart_Generator/SOFTWARE-EFFECTS.md) records the remaining shadow and bloom differences against an independent JavaFX 8 software run and an actual Windows Save.
+
+## Source mapping
+
+Read-only source root: `_work/extracted/kvantovani-funkci/other/Heart Generator/src/cz/vutbr/fit/vin/heartgenerator/`.
+
+| Original source | Static port |
+| --- | --- |
+| `HeartGenerator.java` | `port/HeartGenerator.js`; title and bundled application icon in `index.html` |
+| `properties/AppProp.java`, `IAppProp.java` | `port/properties/AppProp.js` (including ArrayList fail-fast listener iteration) |
+| `renderer/HeartEquationsEnum.java` | `port/renderer/HeartEquationsEnum.js`; all nine strings retained exactly |
+| `renderer/HeartRenderer.java` | `port/renderer/HeartRenderer.js`; same equation code, sampling loop, transformations, drawing/effect order |
+| `renderer/BackgroundRenderer.java` | `port/renderer/BackgroundRenderer.js`; same RNG order and positioning |
+| `utils/RandomStuffUtil.java` | `port/utils/RandomStuffUtil.js` |
+| `ui/MainFrameController.java`, `IDocumentProperties.java` | `port/ui/MainFrameController.js` |
+| `ui/heart/BasicHeartPropertiesController.java`, `IBasicHeartProperties.java` | `port/ui/heart/BasicHeartPropertiesController.js` (including the interface's three default methods) |
+| `ui/heart/HeartShapePropertiesController.java`, `IHeartShapeProperties.java` | `port/ui/heart/HeartShapePropertiesController.js` |
+| `ui/heart/HeartOutlinePropertiesController.java`, `IHeartOutlineProperties.java` | `port/ui/heart/HeartOutlinePropertiesController.js` |
+| `ui/heart/HeartEffectsPropertiesController.java`, `IHeartEffects.java` | `port/ui/heart/HeartEffectsPropertiesController.js` |
+| `ui/heart/HeartProperties.java`, `IHeartProperties.java` | `port/ui/heart/HeartProperties.js`; listener forwarding and replacement |
+| `ui/background/BackgroundPropertiesController.java`, `IBackgroundProperties.java`, `IBackgroundCircle.java`, `IBackgroundRecrangle.java` | `port/ui/background/BackgroundPropertiesController.js`; original `Recrangle` spelling retained in the API |
+| `ui/text/TextPropertiesController.java`, `ITextProperties.java` | `port/ui/text/TextPropertiesController.js` |
+| `ui/icon/AppIcon.java`, `AppIconUtil.java` | Bundled `app/src/cz/vutbr/fit/vin/heartgenerator/ui/icon/appIcon_512x512.png` referenced by `index.html` |
+| All seven `.fxml` files | `index.html` and the respective controller's control construction |
+| `ui/HearGeneratorStyle.css` (empty) | `port/ui/HearGeneratorStyle.css`; browser approximation of the JavaFX native skin and FXML geometry |
+
+Additional library-compatibility modules: `port/utils/JavaRandom.js` (Java 8 RNG), `port/utils/Numbers.js` (spinner converters/decimal arithmetic), `port/utils/JavaFX.js` (casts, premultiplied pixel buffers, effects), and `port/ui/Controls.js` (toolkit controls).
+
+The previous draft had only AppProp, the equations, RandomStuffUtil, and JavaRandom. These were checked against the Java source; the Java 8 seed-uniquifier multiplier and listener iteration were corrected. No old screenshots or previous test results were used as verification.
+
+## Feature checklist
+
+✔ means implemented, not browser-verified. “Partial” identifies a platform substitution or unverified rendering primitive.
+
+| Control / action | State and source behavior |
+| --- | --- |
+| Image content / Image properties | ✔ Same two-pane layout, six mutually exclusive accordion sections, draggable horizontal and vertical dividers |
+| Accordion keyboard navigation | ✔ Arrows move heading focus, Page Up/Down and Home/End open their destination, Space toggles the section, and Enter opens Save image. [Paired JavaFX replay](../../../../_work/test/Heart_Generator/accordion-reference/README.md) |
+| Heart → Color | ✔ Red; palette, custom HSB/RGB/Web color and opacity, per-picker session custom colors |
+| Heart → Size X, Size Y | ✔ 40 each; `[-Double.MAX_VALUE, Double.MAX_VALUE]`, step 1, editable spinners |
+| Heart → Precision | ✔ 500; `[3, Double.MAX_VALUE]`, step 1; no artificial sample cap |
+| Heart → Position X, Position Y | ✔ 0 each; bounds follow ±actual image width/height; major tick 50, block increment 1 |
+| Heart equation → Predefined equations | ✔ Shape - 1 through Shape - 9, in source order; selection replaces X, Y, t together |
+| Heart equation → Parameter t | ✔ `2*PI` initially; exact original prompt and free-form equation expression |
+| Heart equation → X, Y editors | ✔ Exact source initial equations and prompts; wrap and live invalidation |
+| Invalid / nonfinite equations | ✔ Clear the heart and return silently, exactly as `getEquationResult()` does; text/background still render |
+| Heart outline → Color | ✔ Dark Red (`#8b0000`) |
+| Heart outline → Width | ✔ 6; slider `[0,125]`, block increment 1; zero retains the previous positive GraphicsContext width |
+| Heart outline → Line join | ✔ `MITER`, `BEVEL`, `ROUND`, in that order; ROUND selected |
+| Heart effects → Drop shadow allow | ✔ Selected; applied after fill and outline |
+| Drop shadow → Radius | ✔ 50; `[0,127]` |
+| Drop shadow → Offset X, Offset Y | ✔ 15 each; signed-double spinners, step 1; JavaFX truncates offsets to Java int |
+| Drop shadow → Spread | ✔ 0.1; `[0,1]`, major tick 0.25, block increment 0.1 |
+| Drop shadow → Color | ✔ Black, with custom opacity |
+| Drop shadow pixels | Partial: THREE_PASS_BOX with the software compositor’s asymmetric kernel and spread normalization. The tested software exports now match byte for byte; hardware Prism can differ |
+| Heart effects → Bloom allow | ✔ Unselected; applied after DropShadow |
+| Bloom → Threshold | ✔ 0.1; `[0,1]`, major tick 0.25, block increment 0.1 |
+| Bloom pixels | Partial: CPU bright-pass / Gaussian blur / premultiplied ADD composition. The tested software-Prism Bloom buffers and Bloom-only PNGs now match byte for byte. Hardware Prism still differs |
+| Background → Base color | ✔ White (the FXML ColorPicker default), with opacity |
+| Background → Circle shape allow | ✔ Selected |
+| Background → Rectangle shape allow | ✔ Unselected |
+| Both background shapes → Color | ✔ Dark Blue (`#00008b`) |
+| Both background shapes → Count | ✔ 50; `[1,Integer.MAX_VALUE]`, step 10; Java int overflow is retained |
+| Both background shapes → Min size / Max size | ✔ 4 / 40; initial FXML bounds `[0,100]`; on canvas resize, max-size ceiling becomes `max(width,height)*0.75`. Changing a min/max value updates the opposite slider's bound, in the source listener order |
+| Background generation | ✔ Separate Random for circles and rectangles on every render, original circle-first order and 10% overscan. Four seeded native software-Prism Save exports match byte for byte, including translucent backgrounds |
+| Text → Text | ✔ `I love this app`; original `Displayed text` prompt |
+| Text → Color | ✔ White (the original ColorPicker default) |
+| Text → Strikethrough / Underline | ✔ Both unselected; decoration follows the text transform |
+| Text → Size X / Size Y | ✔ 1 each; `[0.1,Double.MAX_VALUE]`, decimal step 0.1 |
+| Text → Position X / Position Y | ✔ -75 / 0; signed-double spinners, step 1 |
+| Text placement | Partial: top/left AnchorPane placement, canvas-center translation, and center-pivot scaling retained; plain, decorated and transformed text have paired software-Prism exports |
+| Image Width / Height | ✔ 600 each; `[25,Integer.MAX_VALUE]`, step 10. Canvas dimensions only update during rendering |
+| Image Rotation | ✔ `[0,360]`, 0 initially, major tick 90, 3 minor ticks, snap spacing 22.5; bound directly to the pane, including when Auto update is off |
+| Horizontal slider keyboard controls | ✔ Left/Right step on press. Home/End reach the endpoints on release. Page Up/Down leave the value unchanged, and arrows clamped at a limit do not trigger a redraw. [Paired JavaFX replay](../../../../_work/test/Heart_Generator/slider-keys-reference/README.md) |
+| Update image | ✔ Explicit redraw, including new random background |
+| Update image → Auto update | ✔ Selected; toggling the checkbox dismisses the menu without redrawing, matching the original CheckMenuItem |
+| Save image | Partial: modal `Save image`, initially empty filename, PNG output. Approval captures the filename and artboard. A selected local folder supports direct saves and replacement of existing files. The browser manages folder permissions and downloads. |
+| Snapshot contents | ✔ Background, processed heart, text, whole-pane rotation, overflow bounds, white snapshot fill, PNG bytes |
+| Save image as default button | ✔ Unconsumed Enter opens the save dialog; spinner commits and multiline editors consume Enter |
+| Preview scroll / pan | ✔ [44 paired JavaFX states](../../../../_work/test/Heart_Generator/preview-reference/README.md) cover focus, keyboard, drag, wheel, rotation and resize, with three exact PNG exports |
+| Resizable split panes | ✔ [21 paired JavaFX states](../../../../_work/test/Heart_Generator/split-reference/README.md) cover divider anchoring, window resizing, collapsing and reopening panes, with two exact PNG exports |
+| Application errors | Partial: the original logs to the JVM, while the port uses a modal with source text `Rendering failed.`, `Main frame of app crashed during initialization.`, or `Can't save an image: …`, plus the exception. Number parsing and null-unboxing errors are visible |
+
+There is no image-open, project-open, preset-file, help, or About action in the original. None was added. The bundled `img/` examples are documentation/output images, not runtime-loadable projects. Only the icon is read as runtime data; no directory manifest or local-storage project format is needed.
+
+## Primitive semantics
+
+- **Sampling:** double arithmetic, `t=0; t<paramSize; t+=stepSize`, with `stepSize=2*PI/precision`; repeated addition and the exclusive bound remain unchanged. E.g. precision 500 produces 500 samples for `2*PI`, but 2001 for `8*PI`. Each dimension is evaluated separately, and all results must be finite numbers.
+- **Equations:** original aliases, capitalization, assignment order and source expressions remain. `random` is a number sampled once per evaluation, not a callable function. Java 8 Nashorn's absent `cosh`, `sinh`, `tanh`, and `signum` remain undefined; these are not silently repaired with newer JS Math functions. The exposed Math object uses ES5 members.
+- **RNG:** BigInt implements Java's 48-bit LCG, XOR seed scrambling, signed 32-bit `next(32)`, and 26+27-bit `nextDouble()`. Java 8's seed-uniquifier multiplier is retained. Background RNG calls remain size, X, Y for every object. Nashorn-style Math.random uses a shared generator; backgrounds use separate newly constructed generators.
+- **Geometry:** center, flip X, flip Y, then relative offsets; both flips are always true as specified by `IBasicHeartProperties`. Canvas geometry is narrowed to float32 for JavaFX's drawing primitives. Fill uses nonzero winding. Stroke caps are SQUARE; miter limit is 10; zero/nonpositive widths do not replace the prior width. Browser canvas resize does not discard that JavaFX width state.
+- **Spinners:** integer conversion is strict, decimal conversion follows `DecimalFormat("#.##")` numeric-prefix parsing, including uppercase E, NaN and infinity. Both integer and decimal editors accept Java 8’s BMP decimal digits even when the host uses a different numeral system. Double display rounds the actual binary value to two fractional digits with HALF_EVEN, rather than JS decimal rounding. Decimal increments use BigInt decimal arithmetic to match BigDecimal; integer increments wrap to signed int before clamping. Empty values retain the original null/error behavior. The browser locale selects Java 8 decimal symbols and display digits.
+- **Pixel math:** effect processing uses owned premultiplied Float32Array buffers. Input/output canvas readback occurs only at the effect boundary; intermediate pixel math does not repeatedly lose alpha precision through getImageData/putImageData. Color defaults are JavaFX colors, not AWT variants.
+- **Effects:** radius/3 conversion, odd box kernel, repeated box convolution, spread denominator, integer shadow offsets and transparent exterior samples are explicit. The shadow is composited under the heart before bloom; the background and text are never included in the heart effects. Pixel clipping follows the canvas boundary, with padded blur intermediates so offset shadows can enter from beyond the edge.
+- **Listeners:** property replacement unsubscribes the old listener; all listeners fire in insertion order; mutation during iteration throws ConcurrentModificationException. Shape preset changes trigger one invalidation. Background slider constraints are updated after their invalidation listener, as in the original.
+- **Snapshot:** rotated node bounds are rounded outward; text may extend beyond the image. Transparent pixels and uncovered rotated corners are placed on white, matching default SnapshotParameters. Saving does not force a redraw when Auto update is off.
+
+Toolkit reference checks used the primary OpenJFX sources for [GraphicsContext width/geometry behavior](https://raw.githubusercontent.com/openjdk/jfx/master/modules/javafx.graphics/src/main/java/javafx/scene/canvas/GraphicsContext.java), [spinner conversion and stepping](https://raw.githubusercontent.com/openjdk/jfx/master/modules/javafx.controls/src/main/java/javafx/scene/control/SpinnerValueFactory.java), [BoxShadow radius conversion](https://raw.githubusercontent.com/openjdk/jfx/master/modules/javafx.graphics/src/main/java/com/sun/scenario/effect/BoxShadow.java), [box kernels/spread](https://raw.githubusercontent.com/openjdk/jfx/master/modules/javafx.graphics/src/main/java/com/sun/scenario/effect/impl/state/BoxRenderState.java), and [Gaussian weights](https://raw.githubusercontent.com/openjdk/jfx/master/modules/javafx.graphics/src/main/java/com/sun/scenario/effect/impl/state/GaussianRenderState.java). These are source reference checks. The JavaFX 8 runtime comparison additionally identified Bloom’s additive composition through its bundled `com.sun.scenario.effect.Bloom` bytecode and `Blend_ADD.frag` / `Brightpass.frag` Prism shader resources.
+
+## Remaining differences and limits
+
+1. **Prism vs browser rasterization:** both are antialiased. Heart polygons use the original-style OpenJFX Pisces software coverage in WebAssembly, including the centered outline pen. Unrotated software-path saves keep integer premultiplied samples through composition. Extreme shape coordinates or images outside the portable rasterizer's supported dimensions fall back to Canvas. Rotated software-path saves preserve premultiplied samples and reproduce the software-Prism texture filter and fractional edges. Eight original Save image PNGs match Chromium byte for byte, including software half-pixel, oblique, and background-only cases. Browser preview, text, other per-pass effect rounding, and hardware Prism can still differ. DropShadow and Bloom now have dedicated software-Prism byte passes and fresh native controls and combined-effect captures. The software path retains its backing texture across shrinking resizes, including offscreen pixels that contribute to shadows or bloom. Five desktop resize-history exports match exactly, including an actual Save image capture. The large-shadow test also matches the software Canvas cutoff at radius 64.75, including nine byte-identical Windows downloads. The [Bloom precision replay](../../../../_work/test/Heart_Generator/bloom-precision-reference/README.md) matches native premultiplied buffers and a translucent GUI holdout. The [shadow precision replay](../../../../_work/test/Heart_Generator/shadow-precision-reference/README.md) now matches the tested colored shadow and combined color shadow and Bloom exports byte for byte. Surface loss, hardware Prism and rapid automatic redraw batching can still differ.
+2. **Fonts/native skin:** the original System 24 text uses Noto Sans and unhinted FreeType in the pinned Linux software path for unscaled, undecorated text. The [paired text replay](../../../../_work/test/Heart_Generator/text-strike-reference/README.md) matches three original Save image PNGs, including translucent fractional placement and accented overflow. The [decorated and transformed text replay](../../../../_work/test/Heart_Generator/text-outline-reference/README.md) matches seven more JavaFX saves, including nonuniform scales, decoration, half-turns and rotated text overflow. An oversized joined run matches C Pisces exactly and differs from Java Pisces at one edge pixel. The [paired combining-mark replay](../../../../_work/test/Heart_Generator/text-shaping-reference/README.md) matches eight more original Save image PNGs. Bundled HarfBuzz WebAssembly shapes the tested Latin, Greek and Cyrillic combining-mark runs. The [Hebrew and Arabic replay](../../../../_work/test/Heart_Generator/text-bidi-reference/README.md) covers mixed-direction text with embedded digits and mirrored punctuation. Nine native Save PNGs match byte for byte. The rotated Arabic scene differs at one antialiased pixel by one value per RGB channel. The [directional control replay](../../../../_work/test/Heart_Generator/text-direction-reference/README.md) matches 13 further native Save PNGs, including explicit embedding, directional overrides, isolates and zero-width marks. The [joining and mixed-script replay](../../../../_work/test/Heart_Generator/text-joining-reference/README.md) matches 17 further native Save PNGs, including joined and unjoined Arabic and Persian, mixed Latin/Greek/Cyrillic combining marks, decoration and nonuniform scaling. The [format-control replay](../../../../_work/test/Heart_Generator/text-format-controls-reference/README.md) matches 14 further native Save PNGs, including soft hyphen, zero-width space, word joiner, in-line U+FEFF, and the two tested presentation selectors in simple, shaped and rotated text. Other fallback fonts, scripts, and hardware Prism remain outside the paired evidence. The native controls use a JavaFX-like CSS skin. The [paired palette replay](../../../../_work/test/Heart_Generator/palette-reference/README.md) matches all 120 stock JavaFX 8 swatches and their 12-column arrangement, 17 picker states, and three exact PNG saves. Fonts, decoration metrics, popup and custom-dialog painting, scrollbars, tick-label spacing, and window chrome still differ. Text controls retain their original app labels and defaults. Custom colors support HSB/RGB/Web and opacity with browser widgets.
+   The [Indic and Thai replay](../../../../_work/test/Heart_Generator/text-indic-reference/README.md) matches 18 further original Save PNGs, including five pinned script fonts, mixed Latin and Arabic, script-specific spaces, punctuation, nonuniform scale, rotation, and decoration.
+3. **Nashorn/JVM:** The browser checks equation scripts against the ES5 grammar before executing them. The [paired equation replay](../../../../_work/test/Heart_Generator/equation-reference/README.md) matches twelve original PNGs across valid legacy syntax, Math property behavior, top-level bindings, and rejected newer syntax. The [paired equation binding and result replay](../../../../_work/test/Heart_Generator/equation-bindings-reference/README.md) matches twelve additional native PNGs for reflected script globals, hoisted functions, absent newer globals, non-enumerable properties and enumerable inherited values. JVM interop (`Java.type`, Java packages), Nashorn-specific syntax and objects, and complete built-in/global behavior are unavailable. Transcendental functions can differ from java.lang.Math by the engine's last bit. This browser has no Java/Nashorn runtime, and none was downloaded or run. Nonterminating equations remain capable of hanging, as in the original.
+4. **Time seeds:** browser wall/monotonic clocks replace System.nanoTime; a seedless desktop run and browser run will not create the same random artwork. Explicit seeded RNG sequences match. Neither original UI nor port exposes a seed control.
+5. **Filesystem / PNG:** use **Choose save folder** to grant write access to
+   a local folder. Type a name or a relative path inside it. The dialog
+   remembers the folder until the page reloads. **Use downloads** hands the
+   file to the browser, which applies its download settings and filename
+   rules. The name field starts empty. The Java 8 ImageIO PNG encoder
+   matches the tested RGBA/filter/zlib/IDAT format. Files can still differ
+   when the input raster differs. Disk failures after download handoff are
+   outside the browser page's visibility.
+6. **Host limits/timing/locale:** allocation limits for enormous canvases differ from JavaFX's heap/texture limits; failures are surfaced instead of silently clamping dimensions. CPU effects and event-loop timing can be slower than Prism. Browser locale may differ from the original host's JVM locale. The original logs render, initialization and save exceptions to the JVM logger. The browser substitute surfaces them in an in-page dialog and does not expose a Java stack trace.
+
+## Verification
+
+Run from the repository root:
+
+```sh
+node --test --test-isolation=none _work/test/Heart_Generator/{core,encoder}.test.mjs
+```
+
+**25 core checks and 11 exact encoder cases passed.** The core checks cover fixed Java RNG sequences (including negative seeds), range endpoints and background call order, all nine enum strings against the read-only Java source, repeated-addition quantization counts, equation aliases/scalar random/silent errors, flipped geometry, nonzero fill, persistent zero-width behavior, integer casts, DecimalFormat parsing/locale/HALF_EVEN display, BigDecimal stepping, HSB conversion, premultiplied pixel conversion, shadow kernel/spread/offset/edges, bloom invariants, rotated snapshot bounds, Auto update menu dismissal/reopening, listener replacement/fail-fast behavior, and every static import/resource path. The menu regression failed before the fix (19 passed, 1 failed) and passed afterward. Node emits an existing MODULE_TYPELESS_PACKAGE_JSON warning; no package metadata outside this tool was changed.
+
+A Node-only 600×600 default-shadow calculation completed in approximately 294 ms. This is a smoke/performance observation, not a browser benchmark or original-runtime comparison.
+
+Browser acceptance script (server must already be running):
+
+```sh
+cd /home/lufy/VUT/VIN/VIN-p1 && node _work/test/Heart_Generator/browser.mjs
+```
+
+The script uses the requested preinstalled Playwright module, fails on console/page/HTTP errors, checks initial rendering, exercises all presets and each main feature group, tests Auto update/invalid equations/errors, validates custom opacity and dynamic bounds, downloads a rotated PNG and checks its signature/dimensions, and writes `default.png`, `features.png`, and `export.png` under `_work/test/Heart_Generator/`. It uses `process.env.BASE_URL || 'http://localhost:8765/'`, resolves output paths relative to the script with `new URL('.', import.meta.url)`, and never starts a server. It also asserts that both Auto update selections dismiss the menu without redrawing. Custom-color verification waits for the exact expected RGBA value before reading it; all existing behavior assertions remain intact.
+
+### Browser and JavaFX comparison
+
+- The Chromium browser acceptance passes against the local preview. It captures the current default and feature screenshots and validates the exported 360×480 PNG. It also checks that the Position X slider labels include both true endpoints after resize. The previous labels were distributed evenly across the track even when their values were not evenly spaced across the full range, and the maximum was frequently missing. Labels now use actual track positions and retain both endpoints. JavaFX and browser label thinning still differ. Escape now resets the update menu's expanded state on dismissal. The test verifies this and confirms that keyboard rotation snaps and updates the canvas pane immediately while Auto update is off, without redrawing the heart.
+- CheerpJ 5.0 loaded its Java 8 runtime and prepared all 36 files, but produced no JavaFX app window or canvas. The vendor confirms [JavaFX is unsupported](https://cheerpj.com/docs/faq).
+- The bundled original screenshot `app/doc/imgs/Heart_Generator_default.png` is an archival visual reference, not a fresh native launch. On the aligned 600×600 artboards, the red-fill masks have identical bounds `[143,187,457,446)` and about 97.9% intersection over union, including text and antialiasing differences. Random background pixels cannot be compared directly.
+- `node _work/test/Heart_Generator/compare.mjs` downloads seven deterministic web PNGs under `_work/test/Heart_Generator/comparison/`. It also verifies that the filename field starts blank on each open, Escape and Cancel do not download even after a successful save, and entering `dialog-flat` produces `dialog-flat.png` with the same browser-encoded bytes as the explicit `.png` save. Run `python _work/test/Heart_Generator/compare-png.py --check` for per-case dimensions, changed pixels, and mean/peak RGB differences against the native references.
+
+For a repeatable reference run, compile `_work/test/Heart_Generator/WindowsCapture.java` with `javac --release 8`, with the original `HeartGenerator.jar` and JavaFX 8 `jfxrt.jar` on the compile classpath. Stage the resulting `WindowsCapture.class` beside the unchanged app JAR on an isolated Windows desktop with JavaFX 8. Run `java.exe -cp '.;HeartGenerator.jar' WindowsCapture C:\path\to\results`. The harness opens the original Stage, uses the original controls and event listeners, and writes the PNGs and `native-status.txt`. It invokes the original save pathway’s snapshot and encoding operations directly, bypassing native FileChooser interaction.
+
+To recreate the native references on an isolated Windows desktop, launch the unchanged `app/HeartGenerator.jar` with a Java 8 runtime that includes JavaFX 8. Start with untouched defaults and take a screenshot. Then apply the following changes in sequence, saving each native PNG in the comparison directory.
+
+| Native file | Changes from preceding case | Expected size |
+| --- | --- | --- |
+| `native-flat.png` | Uncheck Background → Circle shape allow, clear Text, uncheck Drop shadow allow | 600×600 |
+| `native-shadow.png` | Recheck Drop shadow allow | 600×600 |
+| `native-bloom.png` | Uncheck Drop shadow allow and check Bloom allow | 600×600 |
+| `native-rotated.png` | Uncheck Bloom allow, select Shape - 4, set Heart Precision to 12, image Width to 480, Height to 360, Rotation to 90° | 360×480 |
+| `native-invalid.png` | Replace X with `sqrt(-1)`; the white artboard should remain with no heart | 360×480 |
+
+For the actual Windows Save image action, use the flat case inputs above. If launching the JAR directly does not show a window, add `--interactive-flat` after the results directory in the WindowsCapture command. This mode prepares the flat state and leaves the original Stage open. Open **Save image**, check the empty filename and PNG filter, cancel, then reopen and type `native-dialog-flat` without a suffix. Save, note the resulting basename, and pass the actual file to `python _work/test/Heart_Generator/compare-png.py --check --native-dialog-flat _work/test/Heart_Generator/comparison/native-dialog-flat.png`. This checks exact bytes against the Chromium suffixless download and allows the separate JavaFX harness to differ by one channel level. There is no Open action to test.
+
+### Windows JavaFX 8 results
+
+The Windows harness passed on Zulu Java 8 with JavaFX, using the shipped JAR and running the original Stage. It exercised the nine presets, native spinner editor commits, disabled Auto update, immediate rotation with Auto update off, manual redraw, and all five export states. It captured the original initial scene. Native and browser fixtures are in `_work/test/Heart_Generator/comparison/`. The native harness bypasses the OS file chooser and uses the same scene snapshot and encoding calls. The browser test exercises the actual download controls.
+
+| Case | Native and web size | Different RGB pixels | Mean absolute channel error (0–255) | Peak channel error |
+| --- | --- | ---: | ---: | ---: |
+| Flat, earlier JavaFX harness | 600×600 | 1,104 | 0.0010 | 1 |
+| Drop shadow, earlier alternate pipeline | 600×600 | 43,281 | 0.1220 | 3 |
+| Bloom, earlier alternate pipeline | 600×600 | 15,172 | 0.0249 | 3 |
+| Rotated Shape - 4, precision 12 | 360×480 | 4,703 | 0.0096 | 8 |
+| Invalid equation | 360×480 | 0 | 0 | 0 |
+
+Native Bloom showed brighter interior outline pixels than the browser. The JavaFX 8 Bloom bytecode instantiates `Blend.Mode.ADD`, and the bundled Prism shader clamps the additive sum where the two premultiplied source alphas overlap. Replacing the screen blend with that ADD formula reduced mean absolute channel error from 0.1852 to 0.0171 and peak error from 45 to 19. That measurement is from the earlier renderer and alternate-pipeline reference. The software-path comparison and current quantization measurements are in the separate linked effects report.
+
+The original Windows **Save image** chooser was tested separately on the flat case with JavaFX software rendering (`-Dprism.order=sw`) because the Stage was not visible with the default renderer on that desktop. The `native-dialog-chooser.png` capture shows a blank filename and the PNG filter. Windows appended `.png` to the suffixless entry, matching Chromium. Reopening the chooser after the successful save and pressing Escape returned to the Stage without creating or changing any PNG in the output directory, as verified by the before/after file list and SHA-256 hashes. The exported `native-dialog-flat.png` is 600×600 and differs from the earlier JavaFX harness by at most one channel level (mean 0.0010/255, 1,104 changed pixels). It now matches Chromium's `web-dialog-flat.png` byte for byte.
+
+The original Linux JavaFX chooser preserves an extensionless filename.
+The browser follows the measured Linux and Windows suffix behavior.
+Local saves prompt before replacing an existing file in the selected
+folder. Downloads prompt before reusing a name recorded in the current
+session. Both the red seed and the approved blue replacement match the
+original PNGs byte for byte. [Paired destination replay](../../../../_work/test/Heart_Generator/SAVE-DESTINATION-PARITY.md)
+
+An independent software-Prism holdout uses Shape 6, precision 17, a 421×313
+canvas, sizes 28.375 and 22.625, position −12 and +16, and a 4.25-pixel
+bevel outline. Reproduce it with `java -Dprism.order=sw -cp '.;HeartGenerator.jar' WindowsCapture C:\path\to\results --interactive-stroke`.
+Click the unchanged application's **Save image** button and save as
+`native-dialog-stroke.png`. Chromium configures the same controls and
+downloads through its Save dialog. The 6,461-byte files are identical.
+The PNG encoder also reproduces 11 original files from their extracted
+RGBA samples, independently of any rendering differences. The default
+scene exercise covers a stream split across three IDAT chunks.
+
+### Live custom colors and cancellation
+
+The original Custom Colors dialog previews valid edits directly on the
+artwork before a user confirms them. A six-digit Web entry with no hash is
+accepted and normalized to `#rrggbb`. Cancel and Escape restore the original
+color and leave the palette available. Save applies the draft and adds a
+custom swatch, while Use applies the draft without adding one.
+
+[The paired browser test](../../../../_work/test/Heart_Generator/dialog-cancel.mjs)
+uses the original JAR's JavaFX 8 software runtime and real desktop Save
+image captures as references. It verifies live Heart fill pixels, Web
+normalization, Escape rollback and the saved swatch. A distinct Background
+RGB run verifies live pixels, button Cancel and Use without a new swatch.
+The three Chromium and JavaFX PNGs match byte for byte, and dismissing
+Save image with Escape writes no PNG.
+
+The [paired Web editor replay](../../../../_work/test/Heart_Generator/web-color-fields-reference/README.md)
+matches ten JavaFX field and preview states and two exact PNG exports.
+A complete Web color sets opacity to 100%. Partial drafts retain the
+last valid color for Save and Use, and an opacity edit refreshes the
+Web text. Invalid insertions preserve the accepted draft.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Heart_Generator/dialog-cancel.mjs
+```
+
+### Rotated software-Prism PNG saves
+
+The browser samples the original-style premultiplied artwork at export,
+rather than passing it through browser texture interpolation. A zero-width
+empty text line can still contribute blank space to the snapshot, as it
+does in JavaFX. Eight original Save image downloads matched, with both
+cardinal and oblique angles. See the [paired rotation workflow](../../../../_work/test/Heart_Generator/ROTATION-PARITY.md).
+
+### Non-cardinal rotation with overflowing text
+
+The [JavaFX snapshot implementation](https://raw.githubusercontent.com/openjdk/jfx/master/modules/javafx.graphics/src/main/java/javafx/scene/Node.java)
+uses the node's transformed bounds. The [parent geometry implementation](https://raw.githubusercontent.com/openjdk/jfx/master/modules/javafx.graphics/src/main/java/javafx/scene/Parent.java)
+unions the canvas and text after transforming each child. Rotating their
+untransformed union instead added blank triangular areas, even when overflowing
+text stayed within the rotated artwork's extent. The port now unions the
+transformed children and uses the measured 31.921875-pixel logical height of
+the original fixed-size Windows text node to compute its Y scaling pivot.
+The browser uses the installed Segoe UI font where available, with Arial and
+the browser's sans-serif as fallbacks. Glyph outlines, text advances with
+fallback fonts, and rotated edge antialiasing can still differ.
+
+Launch the same unchanged JavaFX 8 JAR with the test wrapper described above
+and append `--overflow-text` after the output directory. In that mode the
+wrapper removes the background circles and shadow, resizes to 320×240, then
+uses the three text/rotation states below. It captures the actual snapshot
+PNGs and records the native text node's pre-rotation bounds as a TSV.
+Chromium uses the real Save image action. The strict comparison checks PNG
+dimensions, mean RGB error and the red artwork mask overlap. No fixture
+font or glyph image is used by the port.
+
+| State | Native and corrected Chromium | Previous Chromium | Mean RGB error | Red mask intersection/union |
+| --- | --- | --- | --- | --- |
+| Empty text at 45° | 396×396 | 396×396 | 0.1602 | 99.94% |
+| Text `i` 240 px right and 4 px above center at 45° | 396×396 | 457×457 | 0.1607 | 99.94% |
+| Text `i` 220 px above center, vertically scaled ×1.5, at 67.5° | 386×388 | 444×429 | 0.2170 | 99.89% |
+
+With the static preview running, use a temporary output directory:
+
+```sh
+export BASE_URL=http://127.0.0.1:8765/ HEART_OUTPUT_DIR=/tmp/heart-export-regression
+node _work/test/Heart_Generator/compare.mjs
+node _work/test/Heart_Generator/compare.mjs --overflow-text
+python3 _work/test/Heart_Generator/compare-png.py --check --overflow-text --web-dir "$HEART_OUTPUT_DIR"
+```
+
+For the native interaction sweep beyond these deterministic exports, inspect all nine presets, both background generators, the standard and custom color pickers, text decoration and scaling, divider/viewport panning, one redraw with Auto update off, and rotation with Auto update off. The browser acceptance covers the core rendering and editing flows, but does not substitute for native interaction testing.
+
+Four seeded background exports, including two translucent composites, now
+match the original JavaFX software Save-dialog downloads byte for byte. See
+[background raster parity](../../../../_work/test/Heart_Generator/BACKGROUND-PARITY.md).
+
+
+### Localized spinner entry and actual PNG save
+
+On Zulu Java 8u504 with the archived JavaFX JAR (SHA-256 `6c89a59f3d9736c8433d20e26f5cacddad3d6fcfc3e2c548683e95ca9f0b7a7d`), JavaFX accepted fullwidth, Arabic-Indic and Devanagari digits in an en-US session. The old browser editor instead left `１２８` in the width field and rejected the commit. The matched parser normalizes the Java 8 BMP digit sets before applying the existing strict integer or decimal-prefix syntax. The legacy parser processes UTF-16 code units, so supplementary-plane mathematical digits do not form numeric tokens.
+
+The private native replay starts the unchanged JAR's live Stage, sets editor text and fires the editor action used for Enter, then activates Save image and accepts the actual native chooser through X input. Chromium fills the visible editors, presses Enter, checks the committed values, and downloads through the browser Save image dialog. The 128×96 primary export and independent 194×145 preset holdout each matched their native PNG byte-for-byte (1,894 and 3,625 bytes). The holdout changes the equation preset, uses mixed-script and Thai/Bengali integer values, and exercises an Arabic-Indic exponent and trailing decimal text. Both workflows turn off text, drop shadow, and random background shapes to isolate the editor behavior.
+
+From the repository root, run `bash _work/test/Heart_Generator/localized-spinner-native.sh JAVA8_FX_HOME ECJ_JAR` (with optional `XVFB_BIN` and `XDOTOOL_BIN` overrides). With the port served at `BASE_URL`, run `node _work/test/Heart_Generator/localized-spinner-browser.mjs`. Its default oracle is the retained `_work/test/Heart_Generator/localized-spinner-reference/` PNGs. Set `HEART_NATIVE_DIR` to the freshly generated native output directory to pair both runs directly.
+
+The [JavaFX number locale replay](../../../../_work/test/Heart_Generator/fx-number-locales/README.md)
+checks Arabic and Hindi spinner input, display, unchanged Enter drafts, and four
+byte-identical native PNG exports. The locale is selected from the browser.
+
+The [paired spinner gesture replay](../../../../_work/test/Heart_Generator/spinner-gestures-reference/README.md)
+matches 17 JavaFX 8 states and the original Save image PNG byte for byte.
+It covers pending drafts across Tab, unhandled vertical arrows in the
+editable field, Enter commits, clicking and holding the step arrows,
+and draft preservation at a numeric limit. Repeats continue when the
+pointer leaves a held arrow and stop on release.

@@ -1,0 +1,325 @@
+# Pattern Generator
+
+Static port of Lucia Tokárová's polygon-pattern generator: Java Swing UI, a
+600 × 600 Processing Java2D drawing surface, and proSVG/Batik recording.
+The original source is unavailable. The application's five CFR-recovered classes
+in `_work/decompiled/geometricka-grafika/other/Pattern Generator/my/patternGenerator/`
+are the authority, supplemented by the bundled `app/doc/dokumentacia.pdf`.
+The original JAR was also exercised through CheerpJ and on private Java 8 desktops.
+
+## Source mapping
+
+| Recovered class | Web module |
+| --- | --- |
+| `PatternGenerator.java` | `port/PatternGenerator.js`: parameters, generation, randomization, file parsing/writing, setters |
+| `PatternGeneratorMainWindow.java` | `port/PatternGeneratorMainWindow.js`, `index.html`, `port/style.css`: controls, validation, dialogs, file actions |
+| `Utils.java` | `port/Utils.js`: extension handling; also Java integer parsing and color validation |
+| `FileFilterFC.java` | `port/FileFilterFC.js` |
+| `ImageFilterFC.java` | `port/ImageFilterFC.js` |
+
+The draft's supporting modules were checked against recovered Processing,
+proSVG and Batik code already available under `_work/test/Pattern Generator/`:
+`JavaRandom.js` supplies the 48-bit Java RNG and float32 Processing overloads;
+`Renderer.js`, `PolygonFill.js` and `PolygonStroke.js` supply the Canvas display and SVG serialization.
+`RecorderRaster.js` uses the shared Java2D path rasterizer for the recorder's aliased pixels; `ImageExport.js` supplies TIFF/BMP/GIF/JPEG and `PngWriter.js` writes PNG;
+`ColorChooser.js` and `swatches.js` supply color selection and Java HSB conversion.
+The swatch table and GIF octree were checked against the locally recovered JDK
+helper sources there. These JDK helpers are runtime-dependent, not application
+classes. No new dependency, installation, build step or CDN is required.
+
+The application has no image-open command or bundled parameter presets.
+Its example PNGs and PDF are reference material, not runtime input. Consequently
+no example loader, manifest or preset persistence was added.
+
+## Feature checklist
+
+✔ means the application action and its validation are present. Platform limits
+are called out separately below; this does not claim pixel-identical Java2D output.
+
+| Original control/action | Status and behavior |
+| --- | --- |
+| Fixed main window and drawing panel | ✔ 830 × 680 content, original absolute panel positions; 600 × 600 canvas, initially blank |
+| Súbor → Uložiť obraz | ✔ default `pattern.tiff`; SVG, TIFF/TIF, JPEG/JPG, PNG, BMP, GIF; original invalid-extension and pre-generation messages |
+| Súbor → Uložiť parametre | ✔ default `parametre.txt`, UTF-8 13-line format; requires `.txt`; saves generator state, including unapplied UI edits remaining unapplied |
+| Súbor → Načítať parametre | ✔ Opens with `parametre.txt` and the `*.txt` filter. Select or type a filename from the current session, or use Browse to upload a local file. Creates the default generator first if needed and updates controls for the next Draw. |
+| Nápoveda → O programe | ✔ original author and subject text, `O Programe` title |
+| Nápoveda → Ovládanie | ✔ original limits and instructions, `Popis ovládania` title |
+| Polygón → Veľkosť | ✔ text field, default 15, valid 5–100 |
+| Polygón → Stupne | ✔ text field, default `4,5,6,8`; comma/literal-space tokens, each integer 0–20 |
+| Polygón → Otočenie | ✔ text field, default 45, valid 0–360 |
+| Polygón → Rozptyl pozície | ✔ text field, default 5, valid 0–50; only horizontal jitter |
+| Polygón → Rozptyl veľkosti | ✔ text field, default 5, valid 0–50; negative resulting radii remain allowed |
+| Ťah → Farba: checkbox | ✔ initially checked; disabling it does not disable other fields or bypass their validation |
+| Ťah → color button | ✔ default RGB 255,102,102; chooser starts at **black**, as in the recovered handler |
+| Ťah → Rozptyl | ✔ text field, default 20, valid 0–255 |
+| Ťah → Hrúbka | ✔ text field, default 1, valid 0–10; zero remains a raster hairline and SVG width zero |
+| Výplň → Farba checkbox | ✔ initially checked; fields remain editable when unchecked |
+| Výplň → color button | ✔ default RGB 204,0,51; chooser starts with the button's current color |
+| Výplň → Rozptyl | ✔ text field, default 20, valid 0–255 |
+| Výplň → Pozadie | ✔ default RGB 255,102,102; chooser starts with the button's current color |
+| Color dialogs | ✔ Swatches, Recent swatches, HSV/HSL/RGB/CMYK, selectable color planes, transparency/alpha, RGB color code, Preview, OK, Cancel and Reset |
+| Náhodne | ✔ changes only five polygon fields and generator properties; does not redraw an existing image or randomize paints |
+| Vykreslenie | ✔ validates all numeric fields, creates/reuses the generator, draws the complete pattern |
+| Workspace keyboard | ✔ Focus starts at Veľkosť. Tab and Shift+Tab wrap through the fields and buttons. Enter leaves the buttons idle. Space toggles checkboxes or activates focused buttons. The [paired workspace replay](../../../../_work/test/Pattern%20Generator/native-workspace-keys/README.md) matches 44 states and three byte-identical exports. |
+| Enter in Veľkosť; Ťah checkbox action | ✔ no extra action; the recovered event handlers are empty |
+| Invalid parameters and malformed files | ✔ original Slovak messages, repeated messages, partial control updates and exception outcomes retained |
+| Message dialog keyboard | ✔ Tab and Shift+Tab keep focus on OK. Escape and Enter dismiss the validation and About dialogs and return focus to the workspace. [Paired message replay](../../../../_work/test/Pattern%20Generator/native-message-keys/README.md) |
+
+## Primitive semantics and retained quirks
+
+* RNG is Java's 48-bit LCG, with `next(24)/2^24` for `nextFloat`.
+  Processing `random(low, high)` returns `low` without advancing the RNG when
+  `low >= high`. Single-argument multiplication retries if float32 rounding
+  reaches the exclusive upper bound. Zero spreads consume no random numbers.
+  Generation preserves x jitter → radius jitter → stroke RGB → fill RGB order.
+  Randomization preserves the otherwise unused `wStroke` RNG call.
+* Java `float` operations are rounded with `Math.fround`, including radians,
+  trigonometric results, intermediate products, coordinates and color scaling.
+  Polygon radius uses integer `polyWidth / 2`; angular increments use integer
+  `360 / points`. Seven-sided polygons deliberately do not have an exact
+  360/7 increment. No division occurs for zero-sided polygons.
+* Columns are outermost and both loops include position 600. The polygon-degree
+  cycle restarts in every column. Points 0, 1 and 2 are accepted rather than
+  silently replaced with triangles. Negative radii are not corrected.
+* Randomized color channels clamp to 0–255, normalize in float32, multiply in
+  float32 and truncate. The chooser has separate HSV, HSL, RGB, and CMYK conversions.
+  Transparency is retained on color buttons but discarded by the generator and
+  the parameter format, which read only red, green, and blue.
+* Numeric inputs reject whitespace, fractions, partial parses and signed-int32
+  overflow. Digit ranges are those recognized by Java 8's UTF-16 `char`
+  integer parser, excluding ranges added in newer Unicode versions.
+  [Paired Draw and parameter-load evidence](../../../../_work/test/Pattern%20Generator/DIGIT-PARITY.md).
+* The workspace converts each pasted CR, LF or CRLF to one space, even
+  when it ends the clipboard text. The [paired Java 8 paste replay](../../../../_work/test/Pattern%20Generator/native-workspace-paste/README.md)
+  matches 14 editor and validation states, plus 28 byte-identical parameter
+  and PNG downloads.
+* Polygon tokens split on comma and ASCII space only, not all whitespace.
+  Invalid degree input keeps the previous visible image but replaces the SVG
+  recorder with an empty recording. Later exports preserve that distinction.
+* Parameter keys are ignored: only the second colon-separated component is used.
+  Processing delegates this overload to Java `String.split`, so trailing empty
+  components are discarded. `Stupne:` consequently throws an array-index
+  exception before any fields update. Embedded extra colons are not joined back.
+* A selected parameter file finishes applying its control changes before a
+  following Draw, Random, or Save action. It still does not redraw on its own.
+  [Paired save evidence](../../../../_work/test/Pattern%20Generator/LOAD-ORDER-PARITY.md)
+* Parameter loading parses fields in source order. Earlier control changes survive
+  a later parse error, while the generator state stays unchanged until drawing.
+  Color components also evaluate left to right: a bad first component wins over
+  a later missing component. Out-of-range colors throw rather than clamp.
+  A wrong line count produces both the original count message and the subsequent
+  format message. Empty uploaded files follow that same path.
+* Booleans are true only for case-insensitive `true`. Files use UTF-8 and accept
+  CR, LF and CRLF line breaks. Saved output has the original 13 keys/order and
+  a final newline. LF matches the Linux/CheerpJ platform's `println` separator.
+* Extension validation is case-insensitive, with leading-dot names treated as
+  extensionless. Processing's later ImageIO dispatch is case-sensitive: mixed-case
+  `pattern.pNg`, for example, falls back to TIFF named `pattern.pNg.tif`.
+* Saving an extensionless image invokes **the recorder** with an appended `.tiff`
+  and then redraws the generator. It is an aliased recorder TIFF, not an SVG file
+  disguised with a TIFF extension; the recovered `SVGOut.save` dispatch was checked.
+* SVG coordinates use Batik's default four decimal places and half-even ties.
+  The recorder writes the initialized gray and chosen background groups, then
+  each path's separate fill and stroke operations in order under the shared
+  Batik paint context. The SVG root intentionally omits explicit
+  dimensions/viewBox, as does the original. Raster output stays 600 × 600.
+* The desktop applet covers the startup border once it draws. The browser
+  canvas now paints over its panel outline, showing all 600 × 600 pixels.
+  The display enables antialiasing; a newly created SVG recorder does not inherit
+  `smooth()`. Recorder TIFF uses a separate nonzero-winding, aliased software
+  raster. Its background, clipping, path ordering, miter joins and hairlines are
+  handled separately from the displayed Canvas image. The original float
+  coordinates feed the thin path. The wide path normalizes to quarter-pixel
+  coordinates before stroking or filling. See [the paired TIFF exports](../../../../_work/test/Pattern%20Generator/RECORDER-TIFF-PARITY.md).
+* TIFF uses Processing's big-endian 768-byte header and raw RGB strip. BMP uses
+  bottom-up padded BGR rows. GIF follows ImageIO's reverse pixel traversal,
+  octree averaging/reduction and palette lookup, including the reduction quirk,
+  table sizing, interlacing and variable-width LZW. PNG uses the Java 8
+  ImageIO filter, compression level and IDAT boundaries. JPEG uses the shared
+  IJG writer with ImageIO’s quality, sampling and JFIF version.
+
+## Remaining browser/runtime differences
+
+1. **Raster fidelity is verified on deterministic cases.** Filled and stroked
+   polygons use Java 8-style 8×8 coverage. The mixed, fill-only, thick and
+   hairline cases match the original byte for byte in paired tests. This is not
+   a guarantee for every random scene, JVM backend or subpixel geometry.
+   Six aliased TIFF holdouts also match byte for byte. The
+   [paired randomized-polygon replay](../../../../_work/test/Pattern%20Generator/native-collapsed-polygons/README.md)
+   adds eight exact downloads, including visible PNGs, recorder TIFFs
+   and PNGs after the recorder's redraw. When the normalized last point
+   equals the first, the stroker does not add another zero-length edge.
+   The same replay adds two top-edge scenes with exact PNG, TIFF and
+   parameter saves. Their aliased TIFFs preserve the original Pisces
+   float adjustment when nearly coincident endpoints snap to the grid.
+   Other extreme path degeneracies and Java2D backends remain unverified.
+2. **File dialogs and filesystem access:** uploads/downloads supply access to
+   local files and writes. The chooser can also open saved parameter files from
+   the current session by their typed name or list entry.
+   Import folder exposes the selected folder and its nested project files in
+   the chooser. The [paired folder replay](../../../../_work/test/Pattern%20Generator/native-project-folders/README.md)
+   matches relative navigation, temporary filtering and direct paths to two
+   same-named projects. Both parameter and PNG exports match byte for byte.
+   Empty folders are unavailable through the browser folder upload. In browsers
+   with a directory picker, Open local folder shows empty folders and reads
+   current file contents with read-only access. The same replay matches five
+   live chooser states and four original exports after a change on disk.
+   Choose save folder lists the selected directory and writes parameter and
+   image files to the selected folder and creates missing relative directories.
+   The [paired writable-folder replay](../../../../_work/test/Pattern%20Generator/native-project-writes/README.md)
+   matches four writes and reopens the replacement project. Browser downloads
+   remain the default. The chooser remembers saved paths for the current session.
+   The [paired Load chooser replay](../../../../_work/test/Pattern%20Generator/native-load-chooser/README.md)
+   verifies five chooser states, two native error messages, and ten
+   byte-identical parameter and PNG downloads before and after Draw.
+   Save selects the entire suggested name in both dialogs. Space-only
+   drafts keep the chooser open, and trailing spaces are trimmed before the
+   format check. [Paired Java 8 filename replay](../../../../_work/test/Pattern%20Generator/FILENAME-PARITY.md)
+   The [paired Save file selection replay](../../../../_work/test/Pattern%20Generator/native-save-list/README.md)
+   verifies separate parameter and image filters, row selection and
+   Enter approval with byte-identical replacements. The browser lists
+   parameter uploads and downloads from the current page session.
+   The [paired wildcard and paging replay](../../../../_work/test/Pattern%20Generator/native-save-wildcards/README.md)
+   verifies 14 temporary-filter states and nine wrapped-list states.
+   It includes empty and space-only draft resets, cross-format matches,
+   and byte-identical parameter and PNG downloads.
+   The host file picker controls access to the filesystem. Native read/write
+   permission checks and the host's overwrite UI remain platform-dependent.
+3. **Native widgets/fonts/color picker:** CSS and accessible HTML imitate Swing
+   within its original panel geometry. System fonts, text metrics, menu chrome,
+   focus behavior and modal sizing can differ. The chooser follows the CheerpJ Java runtime's five observed tabs and
+   interactive planes. HSV, HSL, RGB and CMYK use Java 8's float32 model,
+   including unrounded untouched channels. Two actual picker interactions
+   and their PNG and parameter downloads match the desktop Java 8 original
+   with Pisces. Other installed JRE versions can expose different panels.
+   The [paired diagram replay](../../../../_work/test/Pattern%20Generator/native-chooser-diagram/README.md)
+   verifies 40 exact color plane and ramp interiors, 20 numeric and preview
+   color states, and eight byte-identical downloads across the four models.
+   The model strip and both swatch grids use one Tab stop each. Left and Right
+   wrap the model strip, arrows move the swatch cursor, Space picks a swatch,
+   and Enter accepts the selected color. The
+   [paired keyboard replay](../../../../_work/test/Pattern%20Generator/native-chooser-keyboard/README.md)
+   verifies eleven model, focus and color states and exact parameter and PNG exports. The
+   [paired Reset and color-code replay](../../../../_work/test/Pattern%20Generator/native-chooser-reset/README.md)
+   verifies another fourteen states, including uppercase drafts, Enter and Tab
+   commits, Alt+R, default Enter and Escape, with both exports byte-identical.
+   The [paired menu replay](../../../../_work/test/Pattern%20Generator/native-menu/README.md)
+   matches 54 keyboard and pointer states, including F10, arrow wrapping,
+   hover, opening on mouse press, drag-to-command releases and outside
+   dismissal. Both keyboard and pointer activate the file choosers.
+   One parameter file and two PNG downloads match the original byte for byte.
+   The [paired chooser traversal replay](../../../../_work/test/Pattern%20Generator/native-chooser-traversal/README.md)
+   matches 26 Java 8 states and two exact downloads. It covers focus wrap,
+   axis and slider traversal, Ctrl+Page model switching, Escape from edited
+   fields, and Enter or Space on Cancel and Reset.
+   Dialog geometry, gradient previews and focus are not measured pixel for pixel.
+   [Paired chooser evidence](../../../../_work/test/Pattern%20Generator/CHOOSER-PARITY.md)
+4. **Encoded representation:** PNG, JPEG, GIF, BMP and TIFF match the
+   original for the tested identical RGB inputs. They do not erase differences
+   in the input raster. In particular a JPEG’s blocks can spread small edge
+   differences to pixels that were identical before encoding. Java releases
+   also use different default PNG compression levels. The port follows the
+   shipped CheerpJ Java 8 behavior. SVG layout matches the tested Batik exports,
+   and fourteen [SVG holdouts](../../../../_work/test/Pattern%20Generator/native-svg-holdout/README.md)
+   match across named paints, degenerate geometry, clipped scenes and
+   seeded redraws. Other palettes, sizes and rotations remain unpaired.
+   The [locale Save replay](../../../../_work/test/Pattern%20Generator/native-locale-save/README.md)
+   matches nine image downloads and five format errors across en-US and
+   tr-TR, including the Turkish dotted and dotless I behavior.
+5. **Runtime entropy and scheduling:** unseeded RNG remains lazily time-seeded, but
+   browser `performance.now()` replaces JVM `nanoTime`; independently launched
+   unseeded sessions cannot produce matching random images. Seeded algorithm tests
+   use the exact Java sequence. Work runs synchronously on the JS event loop;
+   Processing initialization/repaint thread races and JVM dialog blocking are not
+   reproduced. The Java 8 original can deadlock in the validation redraw
+   after an extensionless save. Both native writes were captured before the
+   stall. The port displays the same validation message without blocking the
+   app after dismissal. Errors are queued as modal messages in source order. Uncaught Java
+   exceptions are displayed with their class/message in an `Exception` dialog,
+   as requested, instead of disappearing into JVM stderr or stopping a thread.
+
+## Verification
+
+Run from the repository root:
+
+```sh
+node '_work/test/Pattern Generator/core.test.mjs'
+node '_work/test/Pattern Generator/browser.mjs'
+```
+
+The browser command requires an already running server. Its base is
+`process.env.BASE_URL || 'http://localhost:8765/'`; it never starts a server.
+Fixtures, screenshots and downloads resolve relative to the test script.
+
+The core suite passes **30 tests**, including known Java seeds, float geometry,
+draw order, integer division, color rounding, parser failure precedence, partial
+loads, limits, nonzero raster fill/clipping, TIFF headers, BMP byte order, GIF
+palette/LZW round trips and save dispatch. Expected values were checked against
+the recovered formulas and helper sources, not by executing the original app.
+`core-result.txt` records the run. All port modules and the browser script pass
+Node syntax checks.
+
+The Chromium port suite passed against the preview server at
+`http://127.0.0.1:8765/` with no console or page errors. It covers the startup
+state, both help dialogs, draw and randomize, all five chooser tabs, alpha
+round-trip without altering generated RGB, parameter saving and reloading,
+validation and malformed files, all seven raster filename extensions and SVG,
+and filename fallback behavior.
+
+The original was opened and exercised via `cheerpj.html` in Chromium.
+`_work/test/Pattern Generator/original-browser.mjs` operates the original
+Swing canvas and captures the startup window, generation, and chooser tabs.
+The browser page embeds the original in CheerpJ. The SVG checks below used
+the same unchanged JAR in a separate local virtual display.
+
+With size 40, degrees `4,7,0,1,2`, angle 45, all four spreads zero,
+and the default paints, **all 360,000 pixels** match in the PNG downloads.
+With strokes disabled, that same control and an independent 31-pixel, 263°
+holdout with different degrees and colours match byte for byte as PNGs.
+An independent clipped width-7 mixed scene and a width-0 stroke-only scene
+also match byte for byte, including their original parameter text.
+
+The original and port exported the same 205 parameter bytes. A native
+upload and parameter load changed the original size field from 40 to 35
+without changing any drawing pixel, matching the port's load assertions.
+All seven raster extensions were exported by both runtimes and decoded
+as 600 × 600 images. For the mixed fill/stroke pattern, all seven actual
+downloads are byte-identical, including JPEG and JPG. Re-encoding the
+original raster through the port codecs independently reproduces those files.
+For the independently generated no-stroke/no-fill scene, input RGB is
+identical across runtimes and **all seven actual Save dialog downloads**
+and the flat-scene parameter file match byte-for-byte. See the [paired
+raster replay](../../../../_work/test/Pattern%20Generator/RASTER-PARITY.md).
+
+### Live SVG export
+
+CheerpJ did not produce an SVG download. The recovered proSVG code leaves the
+writer open after Batik flushes it, so the file can be complete on a native
+filesystem even though CheerpJ does not deliver a browser download. To check
+the actual desktop Save workflow, the unchanged `patternGenerator.jar` and
+its bundled libraries ran on OpenJDK 21 under a dedicated Linux Xvfb display.
+
+Set size 40, degrees `4,7,0,1,2`, angle 45, all four spreads to zero and
+leave the three default colors unchanged. For each of the following settings,
+click **Vykreslenie**, choose **Súbor → Uložiť obraz**, and enter the listed
+SVG filename.
+
+| File | Fill | Stroke width | Path operations | Bytes |
+| --- | --- | ---: | ---: | ---: |
+| `pattern.svg` | On | 1 | 416 | 50,325 |
+| `stroke.svg` | Off | 3 | 208 | 22,932 |
+| `hairline.svg` | On | 0 | 416 | 50,341 |
+
+All settings keep the stroke checkbox on. Each layout has 208 nonempty
+polygons and includes degenerate one- and two-vertex closed paths. The
+original and Chromium Save dialogs produced byte-identical SVGs in all
+three cases, including all path geometry, styling, group boundaries,
+and XML envelope. The native files are checked into
+`_work/test/Pattern Generator/native-svg/`. Run this against the static preview:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node '_work/test/Pattern Generator/compare-svg.mjs'
+```
+
+This comparison proves SVG file parity for the sampled settings. It does not
+imply exact Java2D rasterization or identical unseeded random output.

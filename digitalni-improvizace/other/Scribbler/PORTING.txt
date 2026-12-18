@@ -1,0 +1,439 @@
+# Scribbler
+
+Static ES-module port of the Slovak abstract drawing application in
+`_work/extracted/digitalni-improvizace/other/Scribbler/src/scribbler/`.
+The original uses Java, Swing, Swing Application Framework 1.0.3 and Beans Binding.
+It draws mouse trails and randomly connects nearby earlier points, with a
+parameterized spirograph preview and rectangle-based placement.
+
+The static port and the supplied Java application were exercised side by side
+in Chromium, with the original running in CheerpJ. Project data matched in
+both directions. The matched horizontal brush stroke exported with identical
+decoded pixels in all four tested image codecs. Three separate probes matched
+the original PNG pixels for axis-aligned, diagonal, reversed and clipped strokes.
+
+## Source mapping
+
+| Original source | Port module | Contents |
+| --- | --- | --- |
+| `ScribblerApp.java` | `port/ScribblerApp.js` | Application startup |
+| `ScribblerView.java` | `port/ScribblerView.js` | Actions, mouse events, brush state, placement, file operations |
+| `ScribblerNewView.java` | `port/ScribblerNewView.js` | Dimensions, float32 aspect ratio, background colour |
+| `ScribblerBrushSettings.java` | `port/ScribblerBrushSettings.js` | Brush and connection settings, return state |
+| `newPeriodicalFuncDialog.java` | `port/newPeriodicalFuncDialog.js` | Spirograph parameters and live preview |
+| `ScribblerAboutBox.java` | `port/ScribblerAboutBox.js` | Original About text |
+| `MyPoints.java` | `port/MyPoints.js` | Constructors, fields, getters, setters, comparison |
+| `jDraw.java` | `port/jDraw.js` | Point/line vectors, proximity, fuzziness, undo/redo, temporary preview vectors |
+| `Spiro.java` | `port/Spiro.js` | Shared static spirograph state and equations |
+| `jPreview.java` | `port/jPreview.js` | Preview normalization and drawing loop |
+| `Utils.java` | `port/Utils.js` | Original extension detection |
+
+`index.html` and `port/style.css` replace the generated Swing form scaffolding;
+application labels and model properties are taken from the Java generated code,
+`.form` files and `resources/*.properties`. `port/ui.js` supplies browser widgets;
+`java.js` implements Java primitives; `raster.js` supplies strokes and RGB XOR;
+`project.js` supplies gzip/JavaBeans persistence; `imageio.js` supplies exports.
+The idle icon is loaded using the relative original `app/src/...` URL.
+
+The original files were not modified. Paired checks use the existing CheerpJ
+page and the unchanged original JAR in a private desktop Java 8 session.
+
+## Feature checklist
+
+| Menu/control | Status | Notes |
+| --- | --- | --- |
+| `Súbor → Nový`; toolbar `Nový` | ✔ | Starts with no canvas, opens cached `Nový obrázok` dialog |
+| `šírka:`, `výška:` | ✔ | 1024×768, integer spinner step 1, minimum 1 for user edits, no explicit maximum in the original model; integer formatter limits retained |
+| `zachovať pomer` | ✔ | Initially selected; updates the float32 ratio when toggled; dependent dimension truncates and can become zero |
+| `farba plátna:` / `zvoliť` | ✔ / partial widget | Starts white, readonly hex field, chooser title `Vyber farbu`; see toolkit differences |
+| New-dialog `Zrušiť` / `OK` / window close | ✔ | Cached values and the original stale return-value behaviour retained |
+| `Súbor → Otvoriť` | ✔ / browser adaptation | Shares the remembered selection, draft, and local folder with Save As. Browse imports gzip-compressed JavaBeans XML. [Paired Open replay](../../../../_work/test/Scribbler/native-open-state/README.md) |
+| `Súbor → Uložiť` | ✔ / browser adaptation | Reuses selected project filename; prompts if none; appends `.xml.gz` only when no extension exists |
+| `Súbor → Uložiť ako` | ✔ / browser adaptation | Save dialog, `*.xml.gz` filter label, local folder or download. Plain Save follows the new destination. [Paired local project replay](../../../../_work/test/Scribbler/native-local-project-save/README.md) |
+| `Súbor → Exportovať` | ✔ | `Len obrázky` filter label; JPEG/PNG/GIF and all-files BMP; adds `.jpg` only when no extension exists [Paired export bounds replay](../../../../_work/test/Scribbler/native-export-bounds/README.md) |
+| TIFF/TIF filter entries | ✔, original no-writer result | The original targets an ImageIO version without a TIFF writer; CheerpJ also returned no download for TIFF |
+| WBMP/all-files unknown extensions | ✔, original no-writer result | No suitable writer for the RGB panel image; no invented fallback format |
+| `Súbor → Koniec`; Ctrl+Q; window close | ✔ / browser adaptation | Ends the page application from the main window. Ctrl+Q does not quit while a modal editor is active ([paired replay](../../../../_work/test/Scribbler/MODAL-QUIT-PARITY.md)). Cannot close an independently opened browser tab |
+| `Štetec → Nastavenie`; toolbar `štetec` | ✔ | Cached `Nastavenia štetca` dialog; cancellation recreates it from committed settings |
+| Brush `farba:` / `zvoliť` | ✔ / partial widget | Black; `Vyber farbu štetca`; readonly hex and per-channel threshold inverse foreground |
+| Brush `šírka:` | ✔ | Slider and editable bound text; 1–20, default 1. Typing retains the draft text while the slider uses its clamped integer value. |
+| Connections `farba:` / `zvoliť` | ✔ / partial widget | Black; `Vyber farbu prepojení`; intentionally opens with the **brush** colour, as the source does |
+| Connections `šírka:` | ✔ | 1–20, default 1 |
+| `vzdialenosť:` | ✔ | 0–100, default 25 |
+| `množstvo:` | ✔ | 0–100, default 10; both probability threshold and maximum connections |
+| `náhoda:` | ✔ | 0–100, default 0 |
+| Brush `zrušiť` / `ok` / window close | ✔ | Original committed-versus-edited state and cached return flags |
+| Toolbar `Zmazať` | ✔ | Exact question `Už ste niečo nakreslili. Chcete to vymazať?`, title `Naozaj vymazať?`, choices `Áno` / `Nie`, focus initially on `Nie` |
+| Toolbar `Späť` / `Znovu` | ✔ | Independent vector pointers, separators, source enablement, and source bugs retained |
+| Toolbar `Spirograf` | ✔ | Cached `Spirograf` dialog, live 326×146 Java 8 preview inside a two-pixel border |
+| `m:` / `n:` | ✔ | 1–20, both default 1, with the same bound-text behavior as brush width |
+| `a:` | ✔ | Slider 0–100, default 100; actual coefficient divided by 10 |
+| `phi:` | ✔ | 0–360, default 0; original constructor's division by 2π and event handler's degrees-to-radians conversion retained |
+| `dt:` | ✔ | 1–100, default 1; actual step divided by 100 |
+| `Vrátane prepojení` | ✔ | Initially off, as in the shipped app, despite the bundled source form selecting it. |
+| Spirograph `Cancel` / `Ok` / window close | ✔ | Original state retention; `Ok` arms rectangle placement |
+| Toolbar `Zrušiť` | ✔ | Enabled only when placement is armed; temporary drawing is not restored until the next `setPaintMode`, just as in the original |
+| Toolbar grip | ✔ | Top, left and right docking, in-page floating, and close returning to the last dock. The status row prevents docking at the center of the bottom edge, but the bottom corners can still select a side. |
+| Toolbar focus | ✔ | Tab and Shift+Tab skip the pointer-operated toolbar commands in docked and floating layouts. [Paired focus replay](../../../../_work/test/Scribbler/native-toolbar-focus/README.md) |
+| Rectangle placement and XOR outline | ✔ / partial rasterizer | Generates a new preview on every drag; commits on release; RGB XOR implemented explicitly |
+| `Pomoc → O programe` | ✔ | `O programe Scribbler`, `Scribbler`, `Projekt VIN`, `Michal Prívozník, xprivo00@stud.fit.vutbr.cz`, `Close` |
+| Keyboard menus | ✔ | Alt+S, Alt+P, F10, and Swing-style arrow navigation. Escape dismisses the menu; Enter activates the highlighted item. |
+| Status bar and idle icon | ✔ | The released JAR leaves the status label blank during pointer movement and drawing |
+| Status busy/progress animation | ✔, inactive | The original registers a TaskMonitor, but none of this application's actions starts a monitored task |
+| Mouse button semantics | ✔ | Press adds no point; drag adds points; click alone draws no dot; release adds separators; secondary-button drag is accepted. A secondary release ends the current stroke or places a Spirograph even when another button stays held. |
+| Bundled examples / raster opening | Not original features | `app/doc/` contains presentation images; the application has no example loader or raster importer, so none was added |
+
+Two brush widths and a Spirograph entered digit by digit match the Java 8
+project fields and exported PNGs. See [the bound-text replay](../../../../_work/test/Scribbler/BOUND-TEXT-PARITY.md).
+A mouse click on a slider's track steps toward the pointer in the brush,
+color and Spirograph dialogs, rather than jumping to the pointer. Two
+native drawings and PNGs also match through this path.
+
+The [button-chord replay](../../../../_work/test/Scribbler/native-chord/README.md)
+matches three saved Java 8 drawing records and nine PNGs. It checks freehand
+Undo boundaries, a remaining drag across the canvas edge, and Spirograph
+placement on the first button release.
+[The canvas-edge replay](../../../../_work/test/Scribbler/native-canvas-edge/README.md)
+matches 38 status and toolbar states, two saved drawing records, and seven
+PNG exports across outside starts, edge release, and Undo followed by a
+new stroke. The status bar follows the released JAR, which leaves it blank
+during hover and drawing.
+[Paired track replay](../../../../_work/test/Scribbler/SLIDER-TRACK-PARITY.md)
+
+## Primitive-level translation
+
+- **RNG:** One shared, time-seeded `java.util.Random` 48-bit LCG replaces Java's
+  `Math.random()`. BigInt retains all 48 bits. `nextDouble` uses 26 then 27 bits;
+  `nextInt` retains rejection and power-of-two handling. Probability tests,
+  candidate selection and each endpoint's two fuzziness draws keep their source
+  order. Preview generation consumes random numbers; it does not rewind them.
+  Paired Java 8 runs with fixed seeds confirm brush and Spirograph connections,
+  jitter, preview consumption and saved outputs.
+  [Connected drawing evidence](../../../../_work/test/Scribbler/CONNECTIONS-PARITY.md)
+- **Integer arithmetic:** Java saturating double-to-int conversion, NaN→0,
+  truncation toward zero, signed 32-bit coordinate arithmetic, products and sums
+  in distances/angles, and `abs(Integer.MIN_VALUE)` are explicit. A squared
+  distance overflow can become negative, giving sqrt NaN then integer zero; this
+  was deliberately retained. No clamping of `acos` arguments was added.
+- **Float32:** The New dialog's aspect ratio, parsed operands and each
+  multiplication/division use `Math.fround`. Spirograph coefficients, trig and
+  sampling retain double precision and the original operation order.
+- **Widths:** `p.size / 10` is integer division. Values 1–9 produce a zero-width
+  BasicStroke rather than widths 0.1–0.9. The Java2D parallelogram path uses a
+  1/8-pixel minimum pen and normalizes endpoints to x+0.499 and y+0.499.
+  Widths 10–19 are 1 and 20 is 2. Square caps are retained.
+- **Rasterization:** Both source panels explicitly turn AA **on**. Live strokes
+  use the Java 8 XRender Pisces tile mask, with single-precision edge stepping
+  and clipped bounds on an 8 × 8 sample grid. For exports, the browser
+  accumulates signed parallelogram edge contributions in a float32 scanline
+  buffer before applying the native 8-bit coverage conversion. Stroke pairs are drawn
+  separately in source order: first all trail segments, then all connections.
+  The connection's destination controls colour and width. The rectangle uses
+  explicit `destination RGB XOR current RGB XOR red`, not Canvas compositing.
+- **Colour:** Opaque integer RGB is retained, with signed ARGB packing and Java
+  float32 `HSBtoRGB` rounding. Hex values are lowercase and zero-padded. Foreground
+  inversion is per channel at 128, not RGB complement or luminance-based.
+- **Spirograph:** Coarse bounds use step 0.1 and integer-cast coordinates; scale
+  divides by 2.1; rectangle centers use integer halves. Preview advances before
+  each segment and loops while `t < 2π`; placement samples before advancing and
+  loops while `t <= 2π + dt`. Neither loop was replaced by a fixed sample count.
+- **Collections:** Vectors keep null separators, duplicate coordinates and
+  insertion order. Proximity tests exclude the latest point. Candidate removal
+  uses coordinate equality and removes only the first match. Temporary vectors
+  are shallow copies.
+- **Undo quirks:** `canUndo()` only checks pointer != -1, so a newly erased empty
+  vector can enable undo. New points are appended **before** truncation after
+  undo, which discards the first new point. Points and lines have separate
+  pointers. Save writes complete vectors, including undone points; undo pointers
+  and temporary preview state are not JavaBean properties and are not saved.
+- **New Image:** Recommitting the same numeric dimension does not rerun
+  locked-aspect resizing. The requested canvas dimensions match Swing even
+  when the derived dimension was truncated.
+  [Paired dimension evidence](../../../../_work/test/Scribbler/SPINNER-PARITY.md)
+- **Other state quirks:** Clear does not reset `changed`. New first clears a
+  changed image before opening its dialog, so cancelling New can leave an empty
+  image. New after Save can retain old points. Open does not refresh toolbar
+  undo enablement after replacing the panel. These behaviours were retained.
+- **Files/errors:** Extension detection treats `.hidden` and trailing dots as
+  having no extension. The XML reader recognizes application beans, vectors,
+  references, getter mutations, public field assignments and normal value
+  classes without evaluating arbitrary code. The [paired project-color replay](../../../../_work/test/Scribbler/native-project-colors/README.md)
+  matches floating-point and packed-alpha colors, inherited foreground,
+  and the native toolkit-color alpha loss on Save As. Four drawing models
+  and twelve browser exports match, and Java opens all four browser saves.
+  Invalid gzip/XML and null-panel
+  operations show modal Java-equivalent exception messages. App-authored text
+  is verbatim. Original no-writer export failure remains a no-op.
+
+## Remaining differences and verification limits
+
+The [large-drawing replay](../../../../_work/test/Scribbler/native-large-drawing/README.md)
+matches Java 8 view crops and project models for 40,009 × 19 and
+19 × 40,011 drawings, with four byte-identical PNG exports across creation
+and reopening. The browser paints the visible panel during editing and
+renders the full drawing directly into an export raster.
+
+The [drag repaint replay](../../../../_work/test/Scribbler/native-drag-paint/README.md)
+matches Java 8's dirty rectangles and live pixels when five drag updates
+are painted together or one at a time. Both sequences produce the same
+full PNG. The browser groups updates by animation frame, so the timing
+of real input can produce different batches.
+
+The [live translucent repaint replay](../../../../_work/test/Scribbler/native-live-alpha/README.md)
+matches Java 8 XRender across 24 viewport frames and three exact PNG and
+gzip exports. During a live repaint, the translucent background blends
+with the current dirty region and brush strokes use the native 8 × 8
+coverage mask. Export starts over a fresh gray underlay.
+
+1. **Swing widgets and native window integration:** HTML widgets/dialogs replace
+   Swing, with the same application fields, ranges, grouping and text. Fonts,
+   native decorations, slider/spinner rendering and locale thousands separators
+   can differ. The colour chooser supports Swatches, HSV, HSL, RGB and CMYK.
+   Model panels include Swing-style channel and opacity ranges, an adjustable
+   plane and ramp, and an RGB hex field. Numeric inputs follow Swing's
+   commit behavior, with draft Enter staying open and clean Enter accepting.
+   Empty text is restored on focus loss. Arrow stepping first clamps a typed
+   integer draft, and decimal punctuation is ignored in these integer editors.
+   [Paired draft comparisons](../../../../_work/test/Scribbler/COLOR-DRAFT-PARITY.md) The 279 stock swatches and 35
+   recent entries match Java 8, including pointer selection, keyboard
+   navigation and Reset in two paired drawings. The
+   [paired chooser keyboard replay](../../../../_work/test/Scribbler/native-chooser-keys/README.md)
+   matches 36 focus and color states, including tab wrapping, Ctrl+Page
+   switching, Swing's radio-group traversal, default Enter and Escape,
+   and a byte-identical PNG. The [paired diagram replay](../../../../_work/test/Scribbler/native-color-diagram/README.md)
+   matches all 40 Java 8 plane and ramp interiors, including the native
+   dimensions, the XOR crosshair, and the colors after dragging outside
+   the plane and returning. Four PNG exports match byte for byte.
+   Dialog chrome and focus indicators remain platform-dependent. The [paired toolbar replay](../../../../_work/test/Scribbler/native-toolbar/README.md)
+   matches 17 docking and floating states and three drawing exports, including
+   Undo while floating and Redo after docking. The floating window stays inside
+   the browser viewport. [Paired swatch comparisons](../../../../_work/test/Scribbler/SWATCH-PARITY.md)
+2. **Java2D coverage:** The native AA probes match exactly after accumulating
+   edge areas as floats. The XOR rectangle ring matches 49 native masks
+   and three active Spirograph previews, including thick corners, clipping,
+   and collapsed horizontal drags. Other Java2D backends and all possible
+   colour/alpha combinations have not been compared.
+   [Retained native stroke comparisons](../../../../_work/test/Scribbler/AA-PARITY.md),
+   [XOR outline comparisons](../../../../_work/test/Scribbler/XOR-PARITY.md).
+3. **Floating-point transcendental functions and time:** JavaScript and the Java
+   runtime can differ in the last bit of double trig results. The same equations
+   and casts are used, but a boundary coordinate can therefore differ by one.
+   Time-based startup seeding uses browser time; it cannot share a desktop JVM's
+   private seed-uniquifier/nanotime. Explicit-seed RNG sequences match.
+4. **Encoders:** PNG and JPEG follow the original Java 8 ImageIO writers for
+   opaque drawings. Nine paired exports match byte for byte, including a
+   two-IDAT PNG holdout and both JPEG suffixes. See
+   [PNG and JPEG replay](../../../../_work/test/Scribbler/PNG-JPEG-PARITY.md).
+   Three live Java 8 chooser workflows check saved project colors and nine exact
+   PNG/BMP exports including reopens. See [alpha replay](../../../../_work/test/Scribbler/ALPHA-PARITY.md).
+   GIF follows Java 8's octree palette reduction and interlaced LZW stream.
+   Byte-identical exports were verified on two original Swing projects, including
+   one with 4,715 colors before palette reduction. BMP is 24-bit bottom-up BGR.
+   [Paired GIF and BMP evidence](../../../../_work/test/Scribbler/GIF-PARITY.md)
+5. **Filesystem, XMLDecoder and exceptions:** Browse opens user-selected files.
+   **Open local folder** grants read access to a project folder. Save As and
+   Export can write to a user-approved folder through **Choose save folder**.
+   Browse its subfolders or type a relative path inside it. The folder choice
+   lasts until page reload. **New Folder** supports inline naming in writable
+   folders. Escape and duplicate names preserve the default name. Chromium
+   creates the directory when the name edit ends. Rename existing local files
+   and folders through the operating system. **Use downloads** and **Use session
+   files** return to the session file list. [Paired local project replay](../../../../_work/test/Scribbler/native-local-project-save/README.md)
+   [Paired local export replay](../../../../_work/test/Scribbler/native-local-exports/README.md)
+   [Paired New Folder replay](../../../../_work/test/Scribbler/native-local-new-folders/README.md)
+   A browser with the File System Access picker can
+   also open an editable file and save it in place with write permission. The
+   [paired direct Save replay](../../../../_work/test/Scribbler/native-direct-save/README.md)
+   matches the original project and PNG bytes while leaving a same-named sibling
+   intact. A denied browser write reports its error and preserves the edits.
+   The [paired file rename replay](../../../../_work/test/Scribbler/native-file-renames/README.md)
+   verifies F2 in List and Details, Escape, a conflicting name, Enter and
+   Tab acceptance, and two byte-identical PNGs after reopening renamed projects.
+   Renames apply to the browser's virtual copies.
+   Arbitrary Java
+   classes/toolkit objects embedded in hand-edited XML are rejected, rather than
+   instantiating them as XMLDecoder could. Ordinary application drawing beans
+   are supported and were round-tripped against the original running in CheerpJ. Java stack
+   traces and implementation-specific parser/compression wording are replaced by
+   modal equivalent exception messages. A static browser page has no JVM/class
+   loader or desktop filesystem. Quit hides the application instead of forcibly
+   closing an independently opened browser tab.
+   Broken gzip headers retain the canvas attachment. After a valid header,
+   an incomplete drawing removes the canvas, and fully decoded projects can
+   survive a corrupt trailer or trailing junk. [Paired gzip recovery](../../../../_work/test/Scribbler/native-gzip-open/README.md)
+   Completed drawing beans can also be reopened after a truncated XML wrapper
+   or deflate tail. [Paired XML recovery](../../../../_work/test/Scribbler/native-xml-open/README.md)
+   The [paired encoding replay](../../../../_work/test/Scribbler/native-xml-encoding/README.md)
+   matches 22 original Open states and 15 PNG exports. It covers both byte
+   orders of UTF-16 and UTF-32, ISO-8859-1, Windows-1250 and Shift JIS,
+   plus the canvas state after unknown encodings or damaged streams.
+   The [paired unavailable path replay](../../../../_work/test/Scribbler/native-open-missing/README.md)
+   matches the original Open approval and Clear confirmation for a missing
+   filename, including retention after declining and a cleared attached
+   canvas after approval. The chooser remembers the approved name for plain
+   Save. Four PNGs and one decoded saved project match the original.
+   The [paired project byte replay](../../../../_work/test/Scribbler/native-save-bytes/README.md)
+   matches 11 complete Java 8u514 Save As files and again after reopening and
+   using plain Save. Java can reopen and resave the browser downloads with
+   the same bytes. This covers default fields, shared points and vectors,
+   alpha colors and a 300-point drawing. The writer emits the tested Metal
+   defaults and Java 8u514 version tag. Other runtime versions can emit
+   different metadata.
+   The [indexed JavaBeans project replay](../../../../_work/test/Scribbler/native-project-statements/README.md)
+   covers explicit integer and fractional dimension changes and indexed
+   stroke vector edits emitted by XMLEncoder. Both drawings produce
+   exact PNGs and project files before and after reopening.
+
+These limitations are explicit; no additional drawing features, image imports,
+sample loaders, presets or history redesign were added.
+
+## Menu keyboard and pointer navigation
+
+The [Java 8 menu replay](../../../../_work/test/Scribbler/native-menu/README.md)
+matches 35 states across mnemonic, arrow, Escape, F10 and held-pointer
+input. Menus open on press and switch headings during a drag. Releasing
+over an item activates it, and releasing in the drawing area dismisses the
+menu. Enter, Space and Ctrl+Enter activate the highlighted command.
+About and Export open by keyboard and pointer, and both 474-byte
+PNG downloads match the original.
+
+## Confirming Clear, New, and Open
+
+The original confirmation keeps `Nie` as its default even when Tab moves
+focus to `Áno`. Enter keeps the drawing, Space chooses the focused option,
+and Tab and Shift+Tab cycle between the two choices without visiting the
+titlebar close button. Arrow keys leave focus unchanged. Escape and closing
+the confirmation preserve the drawing.
+
+The [paired replay](../../../../_work/test/Scribbler/native-confirmation/README.md)
+compares the keyboard trace and downloads byte-identical PNGs after Enter,
+after dismissing New and Open, and after confirming Clear with Space.
+
+## Keyboard input in the editor dialogs
+
+The [paired Java 8 replay](../../../../_work/test/Scribbler/native-dialog-keys/README.md)
+matches New's initial width focus, forward and reverse Tab wrapping,
+numeric Enter commit, invalid draft restoration on blur, and Escape
+reversion. Space activates the focused form button in New, Brush and
+Spirograph. Escape does not close those forms or About, and Enter activates
+About's default Close button. The titlebar close in New retains the last
+explicit OK or Cancel result, as in the original. Four export PNGs match
+byte for byte.
+
+The [paired bound-slider replay](../../../../_work/test/Scribbler/native-bound-java8/README.md)
+matches 41 Brush and Spirograph states, two project models and two exact
+PNG downloads. Both text bindings accept the original Java 8 decimal
+digits and preserve the typed draft. The same replay verifies Page Up,
+Page Down, modifier handling and the exact Spirograph preview pixels.
+
+The [paired dimension spinner replays](../../../../_work/test/Scribbler/native-spinner-stepping/README.md)
+match grouped display, fractional and exponent drafts, integer conversion,
+keyboard and click stepping, and mouse hold and release in the documented
+cases. The English and Czech exports are byte-identical to Java 8. The
+dimension editors use Java 8 number formats selected by the browser locale.
+The [Arabic and Hindi replay](../../../../_work/test/Scribbler/native-dimension-locales/README.md)
+also verifies unchanged Enter drafts, Escape and Tab behavior, saved
+drawing models and four exact PNGs before and after reopening.
+
+## Replacing the remembered save filename
+
+When the original Swing Export or Save As chooser reopens with a remembered
+filename, it focuses the filename field and selects its entire value. Typing
+a new name immediately replaces the old one. The browser now makes the same
+selection.
+
+An unchanged Java 8 desktop capture used Robot to type the replacement names
+and press Enter in both original choosers. Chromium replayed the same
+interaction and checked the two actual file names. Exporting the primary
+drawing under the replacement PNG name matched 474 bytes exactly. The
+independent high-color holdout typed an extensionless name in Save As, saved
+as `fresh-project.xml.gz`, reopened that downloaded project, and saved an
+identical 21,153-byte PNG. This compares the artwork after reopening, not
+native and browser XML or gzip serialization byte-for-byte.
+
+See the [replay and retained PNGs](../../../../_work/test/Scribbler/SAVE-DRAFTS-PARITY.md).
+
+The [paired Save state replay](../../../../_work/test/Scribbler/native-save-state/README.md)
+matches nine chooser states. Each chooser retains a canceled draft while
+plain Save reuses the last approved project path. Trailing ASCII spaces and
+tabs are removed before extension handling. The chooser keeps leading
+spaces and the tested Unicode spaces. Chromium can sanitize its download name.
+
+The [paired Save keyboard replay](../../../../_work/test/Scribbler/native-save-keys/README.md)
+matches Java 8 filename approval with Ctrl+Enter and draft retention with
+Shift+Enter, Ctrl+Shift+Enter and Alt+Enter. Enter on a focused Cancel
+button uses the default Save action. Space on Cancel dismisses the chooser.
+
+The [paired file-list replay](../../../../_work/test/Scribbler/native-file-list/README.md)
+matches 20 chooser states across Open and Save As, including column
+navigation and paging at an incomplete final column. The opened drawing's
+PNG and the plain Save to a selection retained after Cancel match Java 8
+byte for byte.
+
+The [paired Details replay](../../../../_work/test/Scribbler/native-file-views/README.md)
+matches 17 states for view switching, sorting by Name, Size, and Modified,
+and retained sort order across Open and Save As. It also checks the displayed
+file metadata and the exact PNG and project bytes after opening from Details.
+The [Details keyboard replay](../../../../_work/test/Scribbler/native-file-views/README.md)
+matches 17 Java 8 states, including paging, Ctrl+Home/End, and Enter approval
+of the selected drawing. The subsequent Save As and PNG export match byte
+for byte.
+The [hidden-file replay](../../../../_work/test/Scribbler/native-file-views/README.md)
+checks that the Unix chooser hides dot-prefixed project and image names
+while still approving a typed name. Chromium's suggested download filename
+can omit the leading dot.
+
+Save As and Export use Swing's wildcard filtering over filenames from
+opened projects and downloads in the current session. With a writable
+folder selected, Export applies those filters to its files. Export retains
+its selected filter and draft across Cancel. Both PNGs in the Java 8
+replay match byte for byte, including export after reopening the project
+saved with an active wildcard. [Save and Export wildcard replay](../../../../_work/test/Scribbler/SAVE-WILDCARD-PARITY.md)
+
+## Verification
+
+Run from the repository root with the static server running at
+`http://127.0.0.1:8765/` (override with `BASE_URL`). The CheerpJ runs use the
+reference page's existing runtime loader.
+
+```sh
+node --test --test-isolation=none _work/test/Scribbler/core.test.mjs _work/test/Scribbler/ui.test.mjs
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Scribbler/browser.mjs
+node _work/test/Scribbler/original-browser.mjs
+node _work/test/Scribbler/raster-reference.mjs
+node _work/test/Scribbler/compare-browser.mjs
+```
+
+- **17 Node tests pass.** Coverage includes Java RNG, casts and overflow,
+  floats and colors, JavaBeans XML, GIF palette and BMP bytes, points and
+  connections, undo/redo quirks, spirograph math and the color chooser's
+  asynchronous dialog behavior.
+- **The port browser sweep passes with no console or page errors.** It
+  covers dimensions, brush settings and colored connections, undo/redo,
+  clear confirmation, spirograph controls, placement and cancellation,
+  About, project save/reopen, PNG/JPEG/GIF/BMP export including both JPEG
+  extensions, unsupported TIFF and invalid input.
+- **Paired tests pass.** The original and port use the same timed pointer
+  coordinates relative to the canvas. They produce identical 1024×768
+  project dimensions, background, point coordinates, brush widths, colors,
+  and vector separators for the stroke and default spirograph placement.
+  Each side opens and resaves a project from the other without changing
+  those fields or its connection vectors. The stroke exports match over
+  all 786,432 decoded pixels in PNG, JPEG, GIF and BMP, and the BMP files
+  match byte for byte. GIF compression now gives a file under 2 KB on
+  this fixture, versus roughly 893 KB for the previous literal encoder.
+  Those exact image results apply to the horizontal-stroke fixture, not
+  all possible artwork or encoders.
+- **Three paired stroke probes match all PNG pixels.** The three-width
+  horizontal, vertical, and diagonal probe and two native projects cover
+  reversed slopes, short segments, hairlines, clipping, and overlaps. See the
+  [fixtures and measured comparison](../../../../_work/test/Scribbler/AA-PARITY.md).
+  Swing window chrome, chooser mechanics and font metrics remain toolkit-dependent.
+
+Artifacts and repeatable browser comparators are in `_work/test/Scribbler/`.
+The `reference-*` prefix denotes original CheerpJ output; `comparison-*`
+denotes the matching port output.
+
+Side-by-side captures include [the initial window](../../../../_work/test/Scribbler/paired-initial.png),
+[brush settings](../../../../_work/test/Scribbler/paired-brush.png), and
+[the spirograph preview](../../../../_work/test/Scribbler/paired-spiro.png).

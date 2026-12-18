@@ -1,0 +1,7 @@
+#define java_awt_geom_PathIterator_SEG_MOVETO 0
+#define java_awt_geom_PathIterator_SEG_LINETO 1
+#define java_awt_geom_PathIterator_SEG_QUADTO 2
+#define java_awt_geom_PathIterator_SEG_CUBICTO 3
+#define java_awt_geom_PathIterator_SEG_CLOSE 4
+#define java_awt_geom_PathIterator_WIND_EVEN_ODD 0
+#define java_awt_geom_PathIterator_WIND_NON_ZERO 1

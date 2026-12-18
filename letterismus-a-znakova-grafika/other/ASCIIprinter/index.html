@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCIIprinter</title>
+<link rel="stylesheet" href="port/style.css"></head>
+<body>
+<div id="window">
+  <div id="titlebar"> ASCIIprinter <a href="../../../index.html" class="catalog">&larr; Catalog</a></div>
+  <div id="menubar">
+    <div class="menu" id="menuFile"><span class="menutitle">File</span>
+      <div class="menuitems">
+        <div class="item" id="actionOpen">Open<span class="sc">Ctrl+O</span></div>
+        <div class="item disabled" id="actionSave_as_HTML">Save as HTML<span class="sc">Ctrl+S</span></div>
+        <div class="item disabled" id="actionSave_as_PDF">Save as PDF<span class="sc">Ctrl+P</span></div>
+        <div class="sep"></div>
+        <div class="item" id="actionExit">Exit<span class="sc">Ctrl+Q</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="central">
+    <div id="grid2">
+      <button id="printButton" disabled title="Ctrl+R" style="grid-row:1;grid-column:1">Print</button>
+      <div id="fontField" style="grid-row:1;grid-column:2">
+        <input id="fontComboBox" type="text" role="combobox" aria-label="Font" aria-haspopup="listbox" aria-controls="fontChoices" aria-expanded="false" autocomplete="off">
+        <button id="showFonts" type="button" aria-label="Show fonts" tabindex="-1">▾</button>
+        <div id="fontChoices" role="listbox" aria-label="Font families" hidden></div>
+      </div>
+      <label style="grid-row:1;grid-column:3"><input type="checkbox" id="inverseCheckBox" checked> inverse</label>
+      <label style="grid-row:1;grid-column:4"><input type="checkbox" id="grayscaleCheckBox" disabled> grayscale</label>
+      <label style="grid-row:1;grid-column:5"><input type="checkbox" id="autosaveCheckBox" disabled> auto-save</label>
+
+      <label style="grid-row:2;grid-column:1"><input type="radio" name="cs" id="bourke10RadioButton" checked> Paul Bourke (10 levels)</label>
+      <div class="box" id="bourke10Label" style="grid-row:2;grid-column:2">@%#*+=-:. </div>
+      <div id="logLabel" style="grid-row:2;grid-column:5">log:</div>
+
+      <label style="grid-row:3;grid-column:1"><input type="radio" name="cs" id="bourkeRadioButton"> Paul Bourke</label>
+      <div class="box" id="bourkeLabel" style="grid-row:3;grid-column:2/6">$@B%8&amp;WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/|()1{}[]?-_+~&lt;&gt;i!lI;:,&quot;^`'. </div>
+
+      <label style="grid-row:4;grid-column:1"><input type="radio" name="cs" id="bargerRadioButton"> Jorn Barger</label>
+      <div class="box" id="bargerLabel" style="grid-row:4;grid-column:2/6">@#$%&amp;8BMW*mwqpdbkhaoQ0OZXYUJCLtfjzxnuvcr][}{1)(|/?Il!i&gt;&lt;+_-~;&quot;:^,`'. </div>
+
+      <label style="grid-row:5;grid-column:1"><input type="radio" name="cs" id="customRadioButton"> custom</label>
+      <input type="text" id="customLabel" disabled style="grid-row:5;grid-column:2/6">
+
+      <div id="logBrowser" style="grid-row:2/6;grid-column:6"></div>
+    </div>
+    <iframe id="textBrowser" title="textBrowser" sandbox="allow-same-origin"></iframe>
+  </div>
+  <div id="statusBar"></div>
+</div>
+<div id="msgOverlay" role="alertdialog" aria-modal="true" aria-labelledby="msgTitle" aria-describedby="msgText" hidden><div class="dlg"><div class="dtitle" id="msgTitle"></div><div class="dbody"><span class="icon">i</span><span id="msgText"></span></div><div class="dbtn"><button id="msgOk">OK</button></div></div></div>
+<div id="saveOverlay" role="dialog" aria-modal="true" aria-labelledby="saveTitle" hidden><div class="dlg"><div class="dtitle" id="saveTitle"></div><div class="dbody" style="flex-direction:column;align-items:stretch">
+  <label>File name: <input type="text" id="saveName" style="width:260px"></label><div id="saveFilter"></div></div>
+  <div class="dbtn"><button id="saveOk">Save</button> <button id="saveCancel">Cancel</button></div></div></div>
+<dialog id="overwriteDialog" class="dlg" aria-labelledby="overwriteTitle" aria-describedby="overwriteText">
+  <div class="dtitle" id="overwriteTitle">Confirm Save As</div>
+  <div class="dbody" id="overwriteText"></div>
+  <form method="dialog" class="dbtn"><button value="yes">Yes</button> <button value="no" autofocus>No</button></form>
+</dialog>
+<input type="file" id="fileInput" accept=".bmp,.jpg,.png,.jpeg" hidden>
+<script type="module" src="port/main.js"></script>
+</body></html>

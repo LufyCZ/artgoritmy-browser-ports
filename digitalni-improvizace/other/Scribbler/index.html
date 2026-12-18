@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="sk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scribbler</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="port/style.css">
+<body>
+<section id="application" aria-label="Scribbler">
+  <header class="titlebar"><span>Scribbler</span><button id="windowClose" aria-label="Close">×</button></header>
+  <nav id="menuBar" aria-label="Menu">
+    <details><summary accesskey="s">Súbor</summary><div class="menu">
+      <button data-action="showNewView" title="Nový obrázok">Nový</button>
+      <button data-action="openImage">Otvoriť</button><hr>
+      <button data-action="saveImage">Uložiť</button>
+      <button data-action="saveImageAs">Uložiť ako</button><hr>
+      <button data-action="exportImage">Exportovať</button><hr>
+      <button data-action="quit">Koniec <kbd>Ctrl+Q</kbd></button>
+    </div></details>
+    <details><summary>Štetec</summary><div class="menu"><button data-action="showBrushSettings">Nastavenie</button></div></details>
+    <details><summary accesskey="p">Pomoc</summary><div class="menu"><button data-action="showAboutBox" title="Show the application's information dialog">O programe</button></div></details>
+  </nav>
+  <div id="toolbarDock">
+    <div id="jToolBar1" role="toolbar" aria-label="Scribbler">
+      <span class="toolbar-grip" aria-hidden="true"></span>
+      <button data-action="showNewView">Nový</button><i></i>
+      <button data-action="clearAll">Zmazať</button><i></i>
+      <button data-action="showBrushSettings">štetec</button><i></i>
+      <button data-action="BackAction" id="jBackButton" disabled>Späť</button>
+      <button data-action="RedoAction" id="jRedoButton" disabled>Znovu</button><i></i>
+      <button data-action="showNewPeriodicalFuncDialog">Spirograf</button><i></i>
+      <button data-action="jZrusitButtonClicked" id="jZrusitButton" disabled>Zrušiť</button>
+    </div>
+    <main id="mainPanel" aria-label="Plátno"></main>
+  </div>
+  <footer id="statusPanel"><span id="statusMessageLabel"></span></footer>
+</section>
+<input type="file" id="openFile" accept=".gz" hidden>
+<script type="module" src="port/ScribblerApp.js"></script>
+</body>
+</html>

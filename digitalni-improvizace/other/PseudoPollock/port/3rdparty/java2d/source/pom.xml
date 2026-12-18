@@ -1,0 +1,9 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion><groupId>ppg</groupId><artifactId>stroker</artifactId><version>1</version>
+  <dependencies><dependency><groupId>org.teavm</groupId><artifactId>teavm-jso</artifactId><version>0.12.3</version></dependency><dependency><groupId>org.teavm</groupId><artifactId>teavm-classlib</artifactId><version>0.12.3</version></dependency></dependencies>
+  <build><plugins><plugin><groupId>org.teavm</groupId><artifactId>teavm-maven-plugin</artifactId><version>0.12.3</version>
+    <configuration><mainClass>ppg.pisces.Bridge</mainClass><targetType>JAVASCRIPT</targetType>
+    <targetDirectory>${project.basedir}/out</targetDirectory><targetFileName>stroker.mjs</targetFileName><jsModuleType>ES2015</jsModuleType>
+    <optimizationLevel>ADVANCED</optimizationLevel><minifying>true</minifying></configuration>
+  </plugin></plugins></build>
+</project>

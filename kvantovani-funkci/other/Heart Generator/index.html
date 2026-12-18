@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heart Generator</title>
+  
+  <link rel="stylesheet" href="port/ui/HearGeneratorStyle.css">
+</head>
+<body>
+  <main id="mainFrame">
+    <aside id="properties">
+      <div id="contentProperties">
+        <header>Image content</header>
+        <div id="accordion">
+          <section class="expanded"><button class="paneTitle" aria-expanded="true">Heart</button><div class="paneContent" id="basicHeartPropsPane"></div></section>
+          <section><button class="paneTitle" aria-expanded="false">Heart equation</button><div class="paneContent" id="heartShapePropsPane"></div></section>
+          <section><button class="paneTitle" aria-expanded="false">Heart outline</button><div class="paneContent" id="heartOutlinePropsPane"></div></section>
+          <section><button class="paneTitle" aria-expanded="false">Heart effects</button><div class="paneContent" id="heartEffectsPropsPane"></div></section>
+          <section><button class="paneTitle" aria-expanded="false">Background</button><div class="paneContent" id="backgroundPropsPane"></div></section>
+          <section><button class="paneTitle" aria-expanded="false">Text</button><div class="paneContent" id="textPropsPane"></div></section>
+        </div>
+      </div>
+      <div id="verticalDivider" role="separator" aria-label="Resize image properties" aria-orientation="horizontal"></div>
+      <div id="imageProperties">
+        <header>Image properties</header>
+        <div class="imageFields" id="imageFields"></div>
+        <div class="updateRow"><button id="updateImageButton">Update image</button><button id="updateMenuButton" aria-label="Update image options" aria-expanded="false">▾</button>
+          <div id="updateMenu" hidden><label><input type="checkbox" id="autoUpdateCheck" checked>Auto update</label></div>
+        </div>
+        <button id="saveImageButton">Save image</button>
+      </div>
+    </aside>
+    <div id="horizontalDivider" role="separator" aria-label="Resize properties" aria-orientation="vertical"></div>
+    <div id="renderCanvasContainer" tabindex="-1" aria-label="Image preview"><div id="canvasHolder"><div id="canvasPane">
+      <canvas id="backgroundCanvas" width="500" height="500"></canvas>
+      <canvas id="heartCanvas" width="500" height="500"></canvas>
+      <canvas id="textCanvas" width="500" height="500"></canvas>
+    </div></div></div>
+  </main>
+  <dialog id="errorDialog"><p id="errorText"></p><button autofocus>OK</button></dialog>
+  <dialog id="saveDialog" aria-labelledby="saveDialogTitle"><form method="dialog">
+    <h3 id="saveDialogTitle">Save image</h3><label>File name: <input type="text" id="saveFileName" required autofocus></label>
+    <p id="saveFolderControls" hidden>
+      <output id="saveDestination" aria-label="Save destination">Downloads</output>
+      <button id="chooseSaveFolder" type="button">Choose save folder...</button>
+      <button id="useDownloads" type="button" hidden>Use downloads</button>
+    </p>
+    <p>PNG (*.png)</p><div class="dialogButtons"><button value="save">Save</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form></dialog>
+  <dialog id="saveOverwriteDialog" aria-labelledby="saveOverwriteMessage"><form method="dialog">
+    <p id="saveOverwriteMessage"></p>
+    <div class="dialogButtons"><button value="cancel">Cancel</button><button value="replace" autofocus>Replace</button></div>
+  </form></dialog>
+  <dialog id="colorDialog"><form method="dialog">
+    <h3>Custom Colors</h3><label>Color <input type="color" id="customColor"></label>
+    <div class="colorModes"><label><input type="radio" name="colorMode" value="hsb" checked>HSB</label><label><input type="radio" name="colorMode" value="rgb">RGB</label><label><input type="radio" name="colorMode" value="web">Web</label></div>
+    <div id="hsbFields"><label>Hue <input type="number" id="hue" min="0" max="360" step="any"></label><label>Saturation <input type="number" id="saturation" min="0" max="100" step="any"> %</label><label>Brightness <input type="number" id="brightness" min="0" max="100" step="any"> %</label></div>
+    <div id="rgbFields" hidden><label>Red <input type="number" id="red" min="0" max="255" step="any"></label><label>Green <input type="number" id="green" min="0" max="255" step="any"></label><label>Blue <input type="number" id="blue" min="0" max="255" step="any"></label></div>
+    <label id="webFields" hidden>Web <input type="text" id="webColor"></label>
+    <label>Opacity <input type="number" id="opacity" min="0" max="100" step="any"> %</label>
+    <div class="dialogButtons"><button value="save">Save</button><button value="use">Use</button><button value="cancel">Cancel</button></div>
+  </form></dialog>
+  <script type="module" src="port/HeartGenerator.js"></script>
+</body>
+</html>

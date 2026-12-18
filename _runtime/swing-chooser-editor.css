@@ -1,0 +1,36 @@
+.swing-number {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12px;
+  min-width: 0;
+}
+.swing-number > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+}
+.swing-number-arrows {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.swing-number .swing-number-arrows button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #999;
+  border-radius: 0;
+  background: linear-gradient(#fff, #ddd);
+  color: #333;
+}
+.swing-number .swing-number-arrows button + button { border-top: 0; }
+.swing-number .swing-number-arrows button:active { background: #d3d3d3; }
+.swing-number .swing-number-arrows button::before {
+  content: '';
+  border: solid transparent;
+  border-width: 0 3px 4px;
+  border-bottom-color: currentColor;
+}
+.swing-number .swing-number-arrows button + button::before { transform: rotate(180deg); }

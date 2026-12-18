@@ -1,0 +1,42 @@
+html,body{margin:0;height:100%;background:#f0f0f0;font:12px "MS Shell Dlg 2",Tahoma,"Segoe UI",sans-serif}
+#window{display:flex;flex-direction:column;height:100%;min-width:640px}
+#titlebar{background:#fff;border-bottom:1px solid #ccc;padding:3px 6px;display:flex;align-items:center;gap:6px}
+#titlebar img{width:16px;height:16px}
+#titlebar .catalog{margin-left:auto;font-size:11px}
+#menubar{height:21px;background:#f5f5f5;display:flex;position:relative;z-index:5}
+.menu{position:relative}
+.menutitle{display:inline-block;padding:3px 8px;cursor:default}
+.menu:hover .menutitle{background:#cde8ff}
+.menuitems{display:none;position:absolute;top:21px;left:0;background:#fff;border:1px solid #999;min-width:180px;box-shadow:2px 2px 4px #0003}
+.menu:hover .menuitems{display:block}
+.item{padding:4px 24px 4px 20px;display:flex;justify-content:space-between;gap:20px;cursor:default}
+.item:hover{background:#cde8ff}
+.item.disabled{color:#999;pointer-events:none}
+.sc{color:#555}.item.disabled .sc{color:#999}
+.sep{border-top:1px solid #ccc;margin:3px 0}
+#central{flex:1;display:flex;flex-direction:column;padding:11px;gap:6px;min-height:0}
+#grid2{display:grid;grid-template-columns:auto auto auto auto auto 1fr;gap:6px;align-items:center;height:190px;flex:none;grid-template-rows:auto auto auto auto auto}
+#grid2 label{white-space:nowrap}
+.box{border:1px solid #777;padding:1px 2px;white-space:pre;font-family:"MS Shell Dlg 2",Tahoma,sans-serif;overflow:hidden}
+#logLabel{text-align:right;align-self:start}
+#logBrowser{align-self:stretch;background:#fff;border:1px solid #888;overflow:auto;white-space:pre;tab-size:80px;font-size:12px;padding:2px;min-width:0;min-height:0;height:100%}
+#textBrowser{flex:1;background:#fff;border:1px solid #888;min-height:0;width:100%}
+#statusBar{height:22px;line-height:22px;padding:0 8px;background:#f0f0f0;border-top:1px solid #ccc;white-space:pre}
+#msgOverlay,#saveOverlay{position:fixed;inset:0;background:#0003;display:flex;align-items:center;justify-content:center;z-index:50}
+#msgOverlay{z-index:51}
+#msgText{white-space:pre-line}
+[hidden]{display:none!important}
+.dlg{background:#f0f0f0;border:1px solid #666;box-shadow:3px 3px 8px #0006;min-width:260px}
+.dtitle{background:#fff;padding:4px 8px;border-bottom:1px solid #ccc}
+#overwriteDialog{padding:0}
+#overwriteDialog::backdrop{background:#0003}
+#overwriteText{white-space:pre-line}
+.dbody{padding:14px;display:flex;gap:12px;align-items:center}
+.icon{display:inline-block;width:24px;height:24px;border-radius:12px;background:#2a6fd6;color:#fff;text-align:center;line-height:24px;font-weight:bold}
+.dbtn{padding:8px 14px;text-align:right}
+#fontField{display:flex;position:relative;min-width:0;background:white;border:1px solid #aaa}
+#fontComboBox{box-sizing:border-box;min-width:0;width:100%;border:0;padding:2px 3px;font:inherit}
+#showFonts{padding:0 4px;border:0;background:#f4f4f4;cursor:default}
+#fontChoices{position:absolute;z-index:4;left:-1px;top:100%;width:max(100%,180px);max-height:45vh;overflow:auto;background:white;border:1px solid #aaa;box-shadow:2px 2px 4px #0003}
+#fontChoices [role=option]{padding:3px 6px;cursor:default;white-space:nowrap}
+#fontChoices [role=option][aria-selected=true],#fontChoices [role=option]:hover{background:#cde8ff}

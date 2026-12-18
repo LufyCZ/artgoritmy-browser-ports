@@ -1,0 +1,185 @@
+[
+  {
+    "name": "doc",
+    "directory": true,
+    "modified": "2024-03-19T01:47:44"
+  },
+  {
+    "name": "doc/dokumentace.pdf",
+    "directory": false,
+    "size": 359838,
+    "modified": "2007-05-21T00:25:40"
+  },
+  {
+    "name": "img",
+    "directory": true,
+    "modified": "2026-09-19T11:15:08"
+  },
+  {
+    "name": "img/binary.png",
+    "directory": false,
+    "size": 149007,
+    "modified": "2007-05-20T22:47:38"
+  },
+  {
+    "name": "img/komunikace.png",
+    "directory": false,
+    "size": 99120,
+    "modified": "2007-05-20T22:49:12"
+  },
+  {
+    "name": "img/pozadi.png",
+    "directory": false,
+    "size": 84317,
+    "modified": "2007-05-20T22:52:44"
+  },
+  {
+    "name": "textcollage.bat",
+    "directory": false,
+    "size": 150,
+    "modified": "2007-05-20T13:41:52"
+  },
+  {
+    "name": "vin",
+    "directory": true,
+    "modified": "2024-03-19T01:46:02"
+  },
+  {
+    "name": "vin/DrawFrame.class",
+    "directory": false,
+    "size": 6055,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/DrawFrame.java",
+    "directory": false,
+    "size": 8539,
+    "modified": "2007-05-20T22:44:58"
+  },
+  {
+    "name": "vin/DrawFrame_this_mouseAdapter.class",
+    "directory": false,
+    "size": 453,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/DrawFrame_this_mouseMotionAdapter.class",
+    "directory": false,
+    "size": 402,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/ExampleFileFilter.class",
+    "directory": false,
+    "size": 2940,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/ExampleFileFilter.java",
+    "directory": false,
+    "size": 8340,
+    "modified": "2007-05-20T21:41:38"
+  },
+  {
+    "name": "vin/MainFrame.class",
+    "directory": false,
+    "size": 11602,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame.java",
+    "directory": false,
+    "size": 18276,
+    "modified": "2007-05-20T22:49:04"
+  },
+  {
+    "name": "vin/MainFrame_jButton2_actionAdapter.class",
+    "directory": false,
+    "size": 495,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jButton3_actionAdapter.class",
+    "directory": false,
+    "size": 495,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jButton5_actionAdapter.class",
+    "directory": false,
+    "size": 495,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jComboFont_ActionAdapter.class",
+    "directory": false,
+    "size": 499,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jComboFormat_ActionAdapter.class",
+    "directory": false,
+    "size": 503,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jComboQuality_ActionAdapter.class",
+    "directory": false,
+    "size": 505,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jComboStyle_ActionAdapter.class",
+    "directory": false,
+    "size": 501,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jMenuFileChart_ActionAdapter.class",
+    "directory": false,
+    "size": 507,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jMenuFileExit_ActionAdapter.class",
+    "directory": false,
+    "size": 505,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jMenuFileSave_ActionAdapter.class",
+    "directory": false,
+    "size": 505,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jSlider1_changeAdapter.class",
+    "directory": false,
+    "size": 495,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/MainFrame_jSlider1_propertyChangeAdapter.class",
+    "directory": false,
+    "size": 509,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/vinApp$1.class",
+    "directory": false,
+    "size": 661,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/vinApp.class",
+    "directory": false,
+    "size": 1008,
+    "modified": "2007-05-20T23:27:50"
+  },
+  {
+    "name": "vin/vinApp.java",
+    "directory": false,
+    "size": 1711,
+    "modified": "2007-05-02T20:49:58"
+  }
+]

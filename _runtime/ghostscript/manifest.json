@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "package": "ghostscript",
+  "profile": "browser-full-pnm",
+  "profileLabel": "Browser Full with PNM",
+  "upstream": {
+    "name": "Ghostscript",
+    "version": "10.08.0",
+    "ref": "gs10.08.0",
+    "commit": "4d175558193ad50d6fbc329fe28dbb48af626126",
+    "releaseSourceSha256": "c20492bc8ebb96c87fa2e52a0926e1cda8cde95d66145e018ac713fed5da38cf"
+  },
+  "toolchain": {
+    "name": "Emscripten",
+    "version": "6.0.7",
+    "commit": "4483d70a78098ed5d860dff2dc21f3025b2da2ee"
+  },
+  "runtime": {
+    "threads": false,
+    "simd": false,
+    "sharedArrayBuffer": false,
+    "worker": true,
+    "network": false,
+    "filesystem": "MEMFS",
+    "initialMemory": 134217728,
+    "maximumMemory": 2147483648,
+    "memoryGrowth": true
+  },
+  "build": {
+    "binaryLicense": "AGPL-3.0-or-later",
+    "arbitraryCli": true,
+    "driverGroups": [
+      "BMP",
+      "JPEG",
+      "PNG",
+      "PS",
+      "TIFF",
+      "PBM"
+    ],
+    "script": "build-pnm.sh",
+    "baseBuilderCommit": "b557dd168027b795bee72648c5596a751e059448"
+  },
+  "files": {
+    "gs-core.js": {
+      "bytes": 72060,
+      "sha256": "34855213c0cf34288c193868fea847de7fd419719d8f7343083d261bf82d94ba"
+    },
+    "gs-core.wasm": {
+      "bytes": 16905686,
+      "sha256": "aaf49d9a352cb6db219b696f91b9fabbdab99a4848aa5daca8e1129c8a26d15a"
+    },
+    "ghostscript-config.txt": {
+      "bytes": 2714,
+      "sha256": "4daa909b108d6df30bc13d4a3fd53e755df248d1be53b410607f8987c3a93c4f"
+    }
+  }
+}
