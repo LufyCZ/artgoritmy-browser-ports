@@ -1,0 +1,321 @@
+{
+  "actions": {
+    "actionNew": {
+      "text": "New",
+      "shortcut": "Ctrl+N",
+      "icon": "new.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionOpen": {
+      "text": "Open",
+      "shortcut": "Ctrl+O",
+      "icon": "open.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionSave": {
+      "text": "Save",
+      "shortcut": "Ctrl+S",
+      "icon": "save.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionSaveAs": {
+      "text": "Save As...",
+      "shortcut": "Ctrl+Shift+S",
+      "icon": "saveas.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionExport": {
+      "text": "Export",
+      "shortcut": "Ctrl+E",
+      "icon": "export.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionPrint": {
+      "text": "Print",
+      "shortcut": "Ctrl+P",
+      "icon": "print.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionClose": {
+      "text": "Close",
+      "shortcut": "Ctrl+W",
+      "icon": "close.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionQuit": {
+      "text": "Quit",
+      "shortcut": "Ctrl+Q",
+      "icon": "quit.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionUndo": {
+      "text": "Undo",
+      "shortcut": "Ctrl+Z",
+      "icon": "undo.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionRedo": {
+      "text": "Redo",
+      "shortcut": "Ctrl+Y",
+      "icon": "redo.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionUndoStack": {
+      "text": "Show Undo Stack",
+      "shortcut": null,
+      "icon": null,
+      "checkable": false,
+      "checked": false
+    },
+    "actionCut": {
+      "text": "Cut",
+      "shortcut": "Ctrl+X",
+      "icon": "cut.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionCopy": {
+      "text": "Copy",
+      "shortcut": "Ctrl+C",
+      "icon": "copy.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionPaste": {
+      "text": "Paste",
+      "shortcut": "Ctrl+V",
+      "icon": "paste.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionDelete": {
+      "text": "Delete",
+      "shortcut": "Del",
+      "icon": "delete.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionSelectAll": {
+      "text": "Select All",
+      "shortcut": "Ctrl+A",
+      "icon": null,
+      "checkable": false,
+      "checked": false
+    },
+    "actionZoomIn": {
+      "text": "Zoom In",
+      "shortcut": "Ctrl++",
+      "icon": "zoomin.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionZoomOut": {
+      "text": "Zoom Out",
+      "shortcut": "Ctrl+-",
+      "icon": "zoomout.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionZoomBestFit": {
+      "text": "Zoom Reset",
+      "shortcut": null,
+      "icon": "zoombestfit.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionRender": {
+      "text": "Render",
+      "shortcut": "Ctrl+R",
+      "icon": "render.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionCurveColor": {
+      "text": "Curve Color...",
+      "shortcut": "Ctrl+T",
+      "icon": "colors.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionSceneConfigure": {
+      "text": "Configure...",
+      "shortcut": null,
+      "icon": null,
+      "checkable": false,
+      "checked": false
+    },
+    "actionPanningMode": {
+      "text": "Panning Mode",
+      "shortcut": "Ctrl+1",
+      "icon": "panningmode.png",
+      "checkable": true,
+      "checked": true
+    },
+    "actionSelectionMode": {
+      "text": "Selection Mode",
+      "shortcut": "Ctrl+2",
+      "icon": "selectionmode.png",
+      "checkable": true,
+      "checked": false
+    },
+    "actionFullScreen": {
+      "text": "Full Screen",
+      "shortcut": "Ctrl+Shift+F11",
+      "icon": "fullscreen.png",
+      "checkable": true,
+      "checked": false
+    },
+    "actionStatusBar": {
+      "text": "StatusBar",
+      "shortcut": null,
+      "icon": null,
+      "checkable": true,
+      "checked": true
+    },
+    "actionHelp": {
+      "text": "Help",
+      "shortcut": "F1",
+      "icon": "help.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionEnglish": {
+      "text": "English",
+      "shortcut": null,
+      "icon": null,
+      "checkable": false,
+      "checked": false
+    },
+    "actionCzech": {
+      "text": "Czech",
+      "shortcut": null,
+      "icon": null,
+      "checkable": false,
+      "checked": false
+    },
+    "actionAbout": {
+      "text": "About",
+      "shortcut": null,
+      "icon": "about.png",
+      "checkable": false,
+      "checked": false
+    },
+    "actionAboutQt": {
+      "text": "About Qt",
+      "shortcut": null,
+      "icon": null,
+      "checkable": false,
+      "checked": false
+    }
+  },
+  "menus": [
+    {
+      "name": "menuFile",
+      "title": "File",
+      "entries": [
+        "actionNew",
+        "actionOpen",
+        "-",
+        "actionSave",
+        "actionSaveAs",
+        "-",
+        "actionExport",
+        "actionPrint",
+        "-",
+        "actionQuit"
+      ]
+    },
+    {
+      "name": "menuEdit",
+      "title": "Edit",
+      "entries": [
+        "actionUndo",
+        "actionRedo",
+        "actionUndoStack",
+        "-",
+        "actionCut",
+        "actionCopy",
+        "actionPaste",
+        "actionDelete",
+        "-",
+        "actionSelectAll"
+      ]
+    },
+    {
+      "name": "menuZoom",
+      "title": "Zoom",
+      "entries": [
+        "actionZoomIn",
+        "actionZoomOut",
+        "actionZoomBestFit"
+      ]
+    },
+    {
+      "name": "menuRender",
+      "title": "Draw",
+      "entries": [
+        "actionRender",
+        "actionCurveColor"
+      ]
+    },
+    {
+      "name": "menuScene",
+      "title": "Scene",
+      "entries": [
+        "actionSceneConfigure"
+      ]
+    },
+    {
+      "name": "menuMode",
+      "title": "Mode",
+      "entries": [
+        "actionPanningMode",
+        "actionSelectionMode"
+      ]
+    },
+    {
+      "name": "menuWindow",
+      "title": "Window",
+      "entries": [
+        "actionFullScreen",
+        "-",
+        "objectInspectorDock",
+        "renderWidgetDock",
+        "-",
+        "mainToolBar",
+        "-",
+        "actionStatusBar"
+      ]
+    },
+    {
+      "name": "menuLangs",
+      "title": "Languages",
+      "entries": [
+        "actionEnglish",
+        "actionCzech"
+      ]
+    },
+    {
+      "name": "menuHelp",
+      "title": "Help",
+      "entries": [
+        "actionHelp",
+        "-",
+        "menuLangs",
+        "-",
+        "actionAbout",
+        "actionAboutQt"
+      ]
+    }
+  ]
+}

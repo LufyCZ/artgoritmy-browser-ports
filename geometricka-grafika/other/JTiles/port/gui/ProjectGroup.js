@@ -1,0 +1,2 @@
+import {element} from './Dialogs.js';
+export function ProjectGroup(command){const box=element('fieldset',{id:'project_group'});box.append(element('legend',{},'Projekt'));const row=element('div',{class:'project-buttons'});for(const [text,cmd]of [['Nový','prj_novy'],['Otevřít','prj_otevrit'],['Uložit','prj_ulozit']])row.append(element('button',{'data-command':cmd,onclick:()=>command(cmd)},text));box.append(row);return box;}

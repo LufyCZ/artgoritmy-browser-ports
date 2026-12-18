@@ -1,0 +1,2 @@
+import {element,modal} from './Dialogs.js';
+export async function ResetDialog(){const d=modal('Obnovit vybrané hodnoty',{escape:false,defaultButton:false,cycleFocus:true}),checks=[];for(const text of ['Obnovit barvu dlaždic','Obnovit velikost dlaždic','Obnovit zarovnání dlaždic','Obnovit výplň dlaždic']){const label=element('label'),check=element('input',{type:'checkbox'});label.append(check,document.createTextNode(text));checks.push(check);d.body.append(label);}return await d.show()?checks.reduce((flags,c,i)=>flags|(c.checked?(1<<i):0),0):null;}

@@ -1,0 +1,3562 @@
+{
+ "Form7": {
+  "name": "Form7",
+  "cls": "TForm7",
+  "p": {
+   "Left": "287",
+   "Top": "107",
+   "BorderIcons": "[biSystemMenu]",
+   "BorderStyle": "bsSingle",
+   "Caption": "'Znaky'",
+   "ClientHeight": "320",
+   "ClientWidth": "384",
+   "Color": "clBtnFace",
+   "Font.Charset": "DEFAULT_CHARSET",
+   "Font.Color": "clWindowText",
+   "Font.Height": "-11",
+   "Font.Name": "'MS Sans Serif'",
+   "Font.Style": "[]",
+   "OldCreateOrder": "False",
+   "OnClose": "FormClose",
+   "PixelsPerInch": "96",
+   "TextHeight": "13"
+  },
+  "c": [
+   {
+    "name": "Image1",
+    "cls": "TImage",
+    "p": {
+     "Left": "72",
+     "Top": "8",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image1.jpg",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image2",
+    "cls": "TImage",
+    "p": {
+     "Left": "136",
+     "Top": "8",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image2.jpg",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image3",
+    "cls": "TImage",
+    "p": {
+     "Left": "200",
+     "Top": "8",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image3.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image4",
+    "cls": "TImage",
+    "p": {
+     "Left": "264",
+     "Top": "8",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image4.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image5",
+    "cls": "TImage",
+    "p": {
+     "Left": "8",
+     "Top": "72",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image5.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image6",
+    "cls": "TImage",
+    "p": {
+     "Left": "72",
+     "Top": "72",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image6.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image7",
+    "cls": "TImage",
+    "p": {
+     "Left": "136",
+     "Top": "72",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image7.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image8",
+    "cls": "TImage",
+    "p": {
+     "Left": "200",
+     "Top": "72",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image8.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image9",
+    "cls": "TImage",
+    "p": {
+     "Left": "264",
+     "Top": "72",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image9.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image10",
+    "cls": "TImage",
+    "p": {
+     "Left": "328",
+     "Top": "72",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image10.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image11",
+    "cls": "TImage",
+    "p": {
+     "Left": "8",
+     "Top": "136",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image11.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image12",
+    "cls": "TImage",
+    "p": {
+     "Left": "72",
+     "Top": "136",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image12.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image13",
+    "cls": "TImage",
+    "p": {
+     "Left": "136",
+     "Top": "136",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image13.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image14",
+    "cls": "TImage",
+    "p": {
+     "Left": "200",
+     "Top": "136",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image14.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image15",
+    "cls": "TImage",
+    "p": {
+     "Left": "264",
+     "Top": "136",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image15.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image16",
+    "cls": "TImage",
+    "p": {
+     "Left": "328",
+     "Top": "136",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image16.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image17",
+    "cls": "TImage",
+    "p": {
+     "Left": "8",
+     "Top": "200",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image17.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image18",
+    "cls": "TImage",
+    "p": {
+     "Left": "72",
+     "Top": "200",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image18.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image19",
+    "cls": "TImage",
+    "p": {
+     "Left": "136",
+     "Top": "200",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image19.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image20",
+    "cls": "TImage",
+    "p": {
+     "Left": "200",
+     "Top": "200",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image20.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image21",
+    "cls": "TImage",
+    "p": {
+     "Left": "264",
+     "Top": "200",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image21.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image22",
+    "cls": "TImage",
+    "p": {
+     "Left": "328",
+     "Top": "200",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image22.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image23",
+    "cls": "TImage",
+    "p": {
+     "Left": "72",
+     "Top": "264",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image23.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image24",
+    "cls": "TImage",
+    "p": {
+     "Left": "136",
+     "Top": "264",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image24.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image25",
+    "cls": "TImage",
+    "p": {
+     "Left": "264",
+     "Top": "264",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image25.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image26",
+    "cls": "TImage",
+    "p": {
+     "Left": "200",
+     "Top": "264",
+     "Width": "49",
+     "Height": "49",
+     "Picture": "Form7_Image26.jpg",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   }
+  ]
+ },
+ "Form3": {
+  "name": "Form3",
+  "cls": "TForm3",
+  "p": {
+   "Left": "328",
+   "Top": "415",
+   "BorderIcons": "[biMinimize, biMaximize]",
+   "BorderStyle": "bsSingle",
+   "Caption": "'Pr'#367'vodce programem ChessMess'",
+   "ClientHeight": "202",
+   "ClientWidth": "359",
+   "Color": "clBtnHighlight",
+   "Font.Charset": "DEFAULT_CHARSET",
+   "Font.Color": "clWindowText",
+   "Font.Height": "-11",
+   "Font.Name": "'MS Sans Serif'",
+   "Font.Style": "[]",
+   "FormStyle": "fsStayOnTop",
+   "OldCreateOrder": "False",
+   "Position": "poMainFormCenter",
+   "OnActivate": "Button2Click",
+   "OnCreate": "FormCreate",
+   "DesignSize": [
+    "359",
+    "202"
+   ],
+   "PixelsPerInch": "96",
+   "TextHeight": "13"
+  },
+  "c": [
+   {
+    "name": "Button1",
+    "cls": "TButton",
+    "p": {
+     "Left": "128",
+     "Top": "152",
+     "Width": "105",
+     "Height": "33",
+     "Caption": "'Ukon'#269'it pr'#367'vodce'",
+     "TabOrder": "0",
+     "OnClick": "Button1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Button2",
+    "cls": "TButton",
+    "p": {
+     "Left": "256",
+     "Top": "152",
+     "Width": "89",
+     "Height": "33",
+     "Caption": "'>>'",
+     "TabOrder": "1",
+     "OnClick": "Button2Click"
+    },
+    "c": []
+   },
+   {
+    "name": "nadpis",
+    "cls": "TStaticText",
+    "p": {
+     "Left": "0",
+     "Top": "14",
+     "Width": "359",
+     "Height": "33",
+     "Alignment": "taCenter",
+     "Anchors": "[akLeft, akRight]",
+     "AutoSize": "False",
+     "Caption": "'V'#237't'#225' v'#225's pr'#367'vodce programem ChessMess'",
+     "Font.Charset": "EASTEUROPE_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-16",
+     "Font.Name": "'Arial'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "2"
+    },
+    "c": []
+   },
+   {
+    "name": "telo",
+    "cls": "TStaticText",
+    "p": {
+     "Left": "16",
+     "Top": "43",
+     "Width": "329",
+     "Height": "102",
+     "Alignment": "taCenter",
+     "Anchors": "[akLeft, akRight]",
+     "AutoSize": "False",
+     "Caption": "",
+     "Font.Charset": "EASTEUROPE_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'Arial'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "3"
+    },
+    "c": []
+   },
+   {
+    "name": "Button3",
+    "cls": "TButton",
+    "p": {
+     "Left": "16",
+     "Top": "152",
+     "Width": "89",
+     "Height": "33",
+     "Caption": "'<<'",
+     "TabOrder": "4",
+     "OnClick": "Button2Click"
+    },
+    "c": []
+   },
+   {
+    "name": "rozcesti",
+    "cls": "TRadioGroup",
+    "p": {
+     "Left": "80",
+     "Top": "64",
+     "Width": "209",
+     "Height": "81",
+     "TabOrder": "5",
+     "Visible": "False"
+    },
+    "c": []
+   },
+   {
+    "name": "rozcesti2",
+    "cls": "TRadioGroup",
+    "p": {
+     "Left": "80",
+     "Top": "64",
+     "Width": "209",
+     "Height": "81",
+     "TabOrder": "6",
+     "Visible": "False"
+    },
+    "c": []
+   }
+  ]
+ },
+ "Form1": {
+  "name": "Form1",
+  "cls": "TForm1",
+  "p": {
+   "Left": "380",
+   "Top": "120",
+   "BorderIcons": "[biSystemMenu]",
+   "BorderStyle": "bsSingle",
+   "Caption": "'O aplikaci Chessmess'",
+   "ClientHeight": "170",
+   "ClientWidth": "225",
+   "Color": "clBtnFace",
+   "Font.Charset": "DEFAULT_CHARSET",
+   "Font.Color": "clWindowText",
+   "Font.Height": "-11",
+   "Font.Name": "'MS Sans Serif'",
+   "Font.Style": "[]",
+   "OldCreateOrder": "False",
+   "PixelsPerInch": "96",
+   "TextHeight": "13"
+  },
+  "c": [
+   {
+    "name": "StaticText1",
+    "cls": "TStaticText",
+    "p": {
+     "Left": "0",
+     "Top": "0",
+     "Width": "184",
+     "Height": "28",
+     "Caption": "'Chessmess verze 1.1'",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-21",
+     "Font.Name": "'Times New Roman'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "0"
+    },
+    "c": []
+   },
+   {
+    "name": "StaticText4",
+    "cls": "TStaticText",
+    "p": {
+     "Left": "8",
+     "Top": "56",
+     "Width": "128",
+     "Height": "17",
+     "Caption": "'Verzi 1.0 vytvo'#345'il T. '#268'ern'#253'.'",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-11",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "1"
+    },
+    "c": []
+   },
+   {
+    "name": "StaticText2",
+    "cls": "TStaticText",
+    "p": {
+     "Left": "8",
+     "Top": "80",
+     "Width": "210",
+     "Height": "17",
+     "Caption": "'V roce 2007 provedl V'#225'clav Bezd'#283'k '#250'pravy'",
+     "TabOrder": "2"
+    },
+    "c": []
+   },
+   {
+    "name": "StaticText3",
+    "cls": "TStaticText",
+    "p": {
+     "Left": "8",
+     "Top": "100",
+     "Width": "152",
+     "Height": "17",
+     "Caption": "'designu, '#269#237'm'#382' vznikla verze 1.1'",
+     "TabOrder": "3"
+    },
+    "c": []
+   },
+   {
+    "name": "Button1",
+    "cls": "TButton",
+    "p": {
+     "Left": "144",
+     "Top": "144",
+     "Width": "73",
+     "Height": "25",
+     "Caption": "'OK'",
+     "TabOrder": "4",
+     "OnClick": "Button1Click"
+    },
+    "c": []
+   }
+  ]
+ },
+ "Form5": {
+  "name": "Form5",
+  "cls": "TForm5",
+  "p": {
+   "Left": "328",
+   "Top": "163",
+   "Width": "445",
+   "Height": "341",
+   "BorderIcons": "[biSystemMenu]",
+   "Caption": "'Mo'#382'nosti vkl'#225'd'#225'n'#237",
+   "Color": "clBtnFace",
+   "Font.Charset": "DEFAULT_CHARSET",
+   "Font.Color": "clWindowText",
+   "Font.Height": "-11",
+   "Font.Name": "'MS Sans Serif'",
+   "Font.Style": "[]",
+   "OldCreateOrder": "False",
+   "OnClose": "FormClose",
+   "PixelsPerInch": "96",
+   "TextHeight": "13"
+  },
+  "c": [
+   {
+    "name": "Image1",
+    "cls": "TImage",
+    "p": {
+     "Left": "0",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image1.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image2",
+    "cls": "TImage",
+    "p": {
+     "Left": "56",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image2.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image3",
+    "cls": "TImage",
+    "p": {
+     "Left": "112",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image3.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image4",
+    "cls": "TImage",
+    "p": {
+     "Left": "168",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image4.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image5",
+    "cls": "TImage",
+    "p": {
+     "Left": "224",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image5.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image6",
+    "cls": "TImage",
+    "p": {
+     "Left": "280",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image6.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image7",
+    "cls": "TImage",
+    "p": {
+     "Left": "336",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image7.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image8",
+    "cls": "TImage",
+    "p": {
+     "Left": "392",
+     "Top": "0",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image8.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image9",
+    "cls": "TImage",
+    "p": {
+     "Left": "0",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image9.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image10",
+    "cls": "TImage",
+    "p": {
+     "Left": "56",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image10.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image11",
+    "cls": "TImage",
+    "p": {
+     "Left": "112",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image11.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image12",
+    "cls": "TImage",
+    "p": {
+     "Left": "168",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image12.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image13",
+    "cls": "TImage",
+    "p": {
+     "Left": "224",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image13.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image14",
+    "cls": "TImage",
+    "p": {
+     "Left": "280",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image14.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image15",
+    "cls": "TImage",
+    "p": {
+     "Left": "336",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image15.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image16",
+    "cls": "TImage",
+    "p": {
+     "Left": "392",
+     "Top": "56",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image16.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image24",
+    "cls": "TImage",
+    "p": {
+     "Left": "392",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image24.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image23",
+    "cls": "TImage",
+    "p": {
+     "Left": "336",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image23.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image22",
+    "cls": "TImage",
+    "p": {
+     "Left": "280",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image22.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image21",
+    "cls": "TImage",
+    "p": {
+     "Left": "224",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image21.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image20",
+    "cls": "TImage",
+    "p": {
+     "Left": "168",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image20.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image19",
+    "cls": "TImage",
+    "p": {
+     "Left": "112",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image19.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image18",
+    "cls": "TImage",
+    "p": {
+     "Left": "56",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image18.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image17",
+    "cls": "TImage",
+    "p": {
+     "Left": "0",
+     "Top": "112",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image17.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image25",
+    "cls": "TImage",
+    "p": {
+     "Left": "0",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image25.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image26",
+    "cls": "TImage",
+    "p": {
+     "Left": "56",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image26.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image27",
+    "cls": "TImage",
+    "p": {
+     "Left": "112",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image27.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image28",
+    "cls": "TImage",
+    "p": {
+     "Left": "168",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image28.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image29",
+    "cls": "TImage",
+    "p": {
+     "Left": "224",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image29.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image30",
+    "cls": "TImage",
+    "p": {
+     "Left": "280",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image30.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image31",
+    "cls": "TImage",
+    "p": {
+     "Left": "336",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image31.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image32",
+    "cls": "TImage",
+    "p": {
+     "Left": "392",
+     "Top": "168",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image32.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image40",
+    "cls": "TImage",
+    "p": {
+     "Left": "392",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image40.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image39",
+    "cls": "TImage",
+    "p": {
+     "Left": "336",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image39.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image38",
+    "cls": "TImage",
+    "p": {
+     "Left": "280",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image38.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image37",
+    "cls": "TImage",
+    "p": {
+     "Left": "224",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image37.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image36",
+    "cls": "TImage",
+    "p": {
+     "Left": "168",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image36.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image35",
+    "cls": "TImage",
+    "p": {
+     "Left": "112",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image35.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image34",
+    "cls": "TImage",
+    "p": {
+     "Left": "56",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image34.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Image33",
+    "cls": "TImage",
+    "p": {
+     "Left": "0",
+     "Top": "224",
+     "Width": "41",
+     "Height": "41",
+     "Picture": "Form5_Image33.bmp",
+     "Stretch": "True",
+     "OnClick": "Image1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "cancelBtn",
+    "cls": "TButton",
+    "p": {
+     "Left": "180",
+     "Top": "280",
+     "Width": "77",
+     "Height": "29",
+     "Caption": "'Zru'#353'it'",
+     "TabOrder": "0",
+     "OnClick": "cancelBtnClick"
+    },
+    "c": []
+   }
+  ]
+ },
+ "Form6": {
+  "name": "Form6",
+  "cls": "TForm6",
+  "p": {
+   "Left": "349",
+   "Top": "282",
+   "BorderIcons": "[biSystemMenu]",
+   "BorderStyle": "bsSingle",
+   "Caption": "'Abeceda'",
+   "ClientHeight": "350",
+   "ClientWidth": "566",
+   "Color": "clBtnFace",
+   "Font.Charset": "DEFAULT_CHARSET",
+   "Font.Color": "clWindowText",
+   "Font.Height": "-11",
+   "Font.Name": "'MS Sans Serif'",
+   "Font.Style": "[]",
+   "Menu": "MainMenu1",
+   "OldCreateOrder": "False",
+   "OnClose": "FormClose",
+   "OnCreate": "FormCreate",
+   "PixelsPerInch": "96",
+   "TextHeight": "13"
+  },
+  "c": [
+   {
+    "name": "GroupBox1",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "120",
+     "Top": "0",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "0"
+    },
+    "c": [
+     {
+      "name": "Label1",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'A'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image1",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image1Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox2",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "184",
+     "Top": "0",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "1",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label2",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'B'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image2",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image2Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox3",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "248",
+     "Top": "0",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "2",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label3",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'C'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image3",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image3Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox4",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "312",
+     "Top": "0",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "3",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label4",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'D'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image4",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image4Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox5",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "376",
+     "Top": "0",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "4",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label5",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'E'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image5",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image5Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox6",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "440",
+     "Top": "0",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "5",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label6",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "8",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'F'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image6",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image6Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox7",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "504",
+     "Top": "0",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "6",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label7",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'G'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image7",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image7Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox8",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "120",
+     "Top": "88",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "7",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label8",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'H'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image8",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image8Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox9",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "184",
+     "Top": "88",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "8",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label9",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "3",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'I'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image9",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image9Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox10",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "248",
+     "Top": "88",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "9",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label10",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "7",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'J'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image10",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image10Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox11",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "312",
+     "Top": "88",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "10",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label11",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "8",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'K'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image11",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image11Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox12",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "376",
+     "Top": "88",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "11",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label12",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "7",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'L'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image12",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image12Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox13",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "440",
+     "Top": "88",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "12",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label13",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "11",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'M'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image13",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image13Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox14",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "504",
+     "Top": "88",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "13",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label14",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'N'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image14",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image14Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox15",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "120",
+     "Top": "176",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "14",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label15",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'O'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image15",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image15Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox16",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "184",
+     "Top": "176",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "15",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label16",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'P'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image16",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image16Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox17",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "248",
+     "Top": "176",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "16",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label17",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'Q'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image17",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image17Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox18",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "312",
+     "Top": "176",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "17",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label18",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'R'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image18",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image18Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox19",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "376",
+     "Top": "176",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "18",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label19",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'S'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image19",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image19Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox20",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "440",
+     "Top": "176",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "19",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label20",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'T'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image20",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image20Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox21",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "504",
+     "Top": "176",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "20",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label21",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "10",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'U'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image21",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image21Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox22",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "120",
+     "Top": "264",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "21",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label22",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'V'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image22",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image22Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox23",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "184",
+     "Top": "264",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "22",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label23",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "13",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'W'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image23",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image23Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox24",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "248",
+     "Top": "264",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "23",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label24",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "8",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'X'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image24",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image24Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox25",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "312",
+     "Top": "264",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "24",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label25",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "9",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'Y'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image25",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image25Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox26",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "376",
+     "Top": "264",
+     "Width": "57",
+     "Height": "81",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-13",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[fsBold]",
+     "ParentFont": "False",
+     "TabOrder": "25",
+     "Visible": "False"
+    },
+    "c": [
+     {
+      "name": "Label26",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "8",
+       "Width": "8",
+       "Height": "16",
+       "Alignment": "taCenter",
+       "Caption": "'Z'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Image26",
+      "cls": "TImage",
+      "p": {
+       "Left": "8",
+       "Top": "29",
+       "Width": "41",
+       "Height": "41",
+       "Proportional": "True",
+       "OnClick": "Image26Click"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox27",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "4",
+     "Top": "0",
+     "Width": "109",
+     "Height": "105",
+     "Caption": "'Parametry abecedy'",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-11",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "26"
+    },
+    "c": [
+     {
+      "name": "Label27",
+      "cls": "TLabel",
+      "p": {
+       "Left": "8",
+       "Top": "40",
+       "Width": "63",
+       "Height": "13",
+       "Alignment": "taCenter",
+       "Caption": "'Po'#269'et znak'#367':'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "ComboBox1",
+      "cls": "TComboBox",
+      "p": {
+       "Left": "32",
+       "Top": "64",
+       "Width": "41",
+       "Height": "21",
+       "ItemHeight": "13",
+       "ItemIndex": "0",
+       "TabOrder": "0",
+       "Text": "'1'",
+       "OnChange": "ComboBox1Change",
+       "Items.Strings": [
+        "'1'",
+        "'2'",
+        "'3'",
+        "'4'",
+        "'5'",
+        "'6'",
+        "'7'",
+        "'8'",
+        "'9'",
+        "'10'",
+        "'11'",
+        "'12'",
+        "'13'",
+        "'14'",
+        "'15'",
+        "'16'",
+        "'17'",
+        "'18'",
+        "'19'",
+        "'20'",
+        "'21'",
+        "'22'",
+        "'23'",
+        "'24'",
+        "'25'",
+        "'26'"
+       ]
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "Button5",
+    "cls": "TButton",
+    "p": {
+     "Left": "4",
+     "Top": "288",
+     "Width": "109",
+     "Height": "25",
+     "Caption": "'OK'",
+     "TabOrder": "27",
+     "OnClick": "Button5Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Memo",
+    "cls": "TMemo",
+    "p": {
+     "Left": "352",
+     "Top": "56",
+     "Width": "185",
+     "Height": "273",
+     "TabOrder": "28",
+     "Visible": "False"
+    },
+    "c": []
+   },
+   {
+    "name": "Button3",
+    "cls": "TButton",
+    "p": {
+     "Left": "4",
+     "Top": "320",
+     "Width": "109",
+     "Height": "25",
+     "Caption": "'Storno'",
+     "TabOrder": "29",
+     "OnClick": "Button3Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Button2",
+    "cls": "TButton",
+    "p": {
+     "Left": "4",
+     "Top": "112",
+     "Width": "109",
+     "Height": "25",
+     "Caption": "'Smazat abecedu'",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-11",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "30",
+     "OnClick": "Button2Click"
+    },
+    "c": []
+   },
+   {
+    "name": "MainMenu1",
+    "cls": "TMainMenu",
+    "p": {
+     "Left": "208"
+    },
+    "c": [
+     {
+      "name": "menuFile",
+      "cls": "TMenuItem",
+      "p": {
+       "Caption": "'Soubor'"
+      },
+      "c": [
+       {
+        "name": "fileOpen",
+        "cls": "TMenuItem",
+        "p": {
+         "Caption": "'Otev'#345#237't'",
+         "OnClick": "fileOpenClick"
+        },
+        "c": []
+       },
+       {
+        "name": "fileSave",
+        "cls": "TMenuItem",
+        "p": {
+         "Caption": "'Ulo'#382'it'",
+         "ImageIndex": "0",
+         "OnClick": "fileSaveClick"
+        },
+        "c": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "SaveDialog1",
+    "cls": "TSaveDialog",
+    "p": {
+     "Left": "336"
+    },
+    "c": []
+   },
+   {
+    "name": "OpenDialog1",
+    "cls": "TOpenDialog",
+    "p": {
+     "Left": "272"
+    },
+    "c": []
+   }
+  ]
+ },
+ "Form4": {
+  "name": "Form4",
+  "cls": "TForm4",
+  "p": {
+   "Left": "288",
+   "Top": "133",
+   "Width": "758",
+   "Height": "635",
+   "BorderIcons": "[biSystemMenu, biMinimize]",
+   "Caption": "'Chessmess 1.1'",
+   "Color": "clBtnFace",
+   "Font.Charset": "DEFAULT_CHARSET",
+   "Font.Color": "clWindowText",
+   "Font.Height": "-11",
+   "Font.Name": "'MS Sans Serif'",
+   "Font.Style": "[]",
+   "Menu": "MainMenu",
+   "OldCreateOrder": "False",
+   "Visible": "True",
+   "OnCreate": "FormCreate",
+   "PixelsPerInch": "96",
+   "TextHeight": "13"
+  },
+  "c": [
+   {
+    "name": "plocha",
+    "cls": "TImage",
+    "p": {
+     "Left": "0",
+     "Top": "8",
+     "Width": "1500",
+     "Height": "1500",
+     "Proportional": "True",
+     "Stretch": "True",
+     "Visible": "False"
+    },
+    "c": []
+   },
+   {
+    "name": "vkladani",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "564",
+     "Top": "276",
+     "Width": "185",
+     "Height": "261",
+     "Caption": "'Nastaven'#237' vklad'#225'n'#237",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-11",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "0"
+    },
+    "c": [
+     {
+      "name": "Label2",
+      "cls": "TLabel",
+      "p": {
+       "Left": "10",
+       "Top": "25",
+       "Width": "78",
+       "Height": "13",
+       "Caption": "'Rozm'#283'ry m'#345#237#382'ky:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Label3",
+      "cls": "TLabel",
+      "p": {
+       "Left": "28",
+       "Top": "52",
+       "Width": "10",
+       "Height": "13",
+       "Caption": "'X:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Label4",
+      "cls": "TLabel",
+      "p": {
+       "Left": "100",
+       "Top": "52",
+       "Width": "10",
+       "Height": "13",
+       "Caption": "'Y:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Label5",
+      "cls": "TLabel",
+      "p": {
+       "Left": "19",
+       "Top": "177",
+       "Width": "83",
+       "Height": "13",
+       "Caption": "'Zp'#367'sob vkl'#225'd'#225'n'#237':'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Label6",
+      "cls": "TLabel",
+      "p": {
+       "Left": "13",
+       "Top": "81",
+       "Width": "51",
+       "Height": "13",
+       "Caption": "'Barevnost:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Shape1",
+      "cls": "TShape",
+      "p": {
+       "Left": "112",
+       "Top": "100",
+       "Width": "37",
+       "Height": "25",
+       "Brush.Color": "clBlack",
+       "OnMouseDown": "Shape1MouseDown"
+      },
+      "c": []
+     },
+     {
+      "name": "Shape2",
+      "cls": "TShape",
+      "p": {
+       "Left": "112",
+       "Top": "128",
+       "Width": "37",
+       "Height": "25",
+       "OnMouseDown": "Shape2MouseDown"
+      },
+      "c": []
+     },
+     {
+      "name": "Label7",
+      "cls": "TLabel",
+      "p": {
+       "Left": "28",
+       "Top": "107",
+       "Width": "63",
+       "Height": "13",
+       "Caption": "'Barva '#353't'#283'tce:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Label8",
+      "cls": "TLabel",
+      "p": {
+       "Left": "28",
+       "Top": "135",
+       "Width": "63",
+       "Height": "13",
+       "Caption": "'Barva pl'#225'tna:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "insertionPic",
+      "cls": "TImage",
+      "p": {
+       "Left": "72",
+       "Top": "200",
+       "Width": "38",
+       "Height": "38",
+       "Picture": "Form4_insertionPic.bmp",
+       "OnClick": "insertionPicClick"
+      },
+      "c": []
+     },
+     {
+      "name": "SpinEdit2",
+      "cls": "TSpinEdit",
+      "p": {
+       "Left": "48",
+       "Top": "48",
+       "Width": "41",
+       "Height": "22",
+       "EditorEnabled": "False",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "MaxValue": "100",
+       "MinValue": "2",
+       "ParentFont": "False",
+       "TabOrder": "0",
+       "Value": "10",
+       "OnChange": "SpinEdit2Change"
+      },
+      "c": []
+     },
+     {
+      "name": "SpinEdit3",
+      "cls": "TSpinEdit",
+      "p": {
+       "Left": "120",
+       "Top": "48",
+       "Width": "41",
+       "Height": "22",
+       "EditorEnabled": "False",
+       "Enabled": "False",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "MaxValue": "100",
+       "MinValue": "1",
+       "ParentFont": "False",
+       "TabOrder": "1",
+       "Value": "10"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "abeceda",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "564",
+     "Top": "0",
+     "Width": "185",
+     "Height": "273",
+     "Caption": "'Nastaven'#237' abecedy '",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-11",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "1"
+    },
+    "c": [
+     {
+      "name": "a0_label",
+      "cls": "TLabel",
+      "p": {
+       "Left": "96",
+       "Top": "244",
+       "Width": "21",
+       "Height": "13",
+       "Caption": "'a0:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[fsItalic]",
+       "ParentFont": "False",
+       "Visible": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "a1_label",
+      "cls": "TLabel",
+      "p": {
+       "Left": "95",
+       "Top": "218",
+       "Width": "21",
+       "Height": "13",
+       "Caption": "'a1:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[fsItalic]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "abeceda_label",
+      "cls": "TLabel",
+      "p": {
+       "Left": "16",
+       "Top": "26",
+       "Width": "60",
+       "Height": "13",
+       "Caption": "'Vyberte font:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "label_posloupnost",
+      "cls": "TLabel",
+      "p": {
+       "Left": "16",
+       "Top": "114",
+       "Width": "99",
+       "Height": "13",
+       "Caption": "'Vyberte posloupnost:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "uvod_label",
+      "cls": "TLabel",
+      "p": {
+       "Left": "16",
+       "Top": "218",
+       "Width": "54",
+       "Height": "13",
+       "Caption": "'Prvn'#237' znak:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Label1",
+      "cls": "TLabel",
+      "p": {
+       "Left": "16",
+       "Top": "244",
+       "Width": "72",
+       "Height": "13",
+       "Caption": "'Velikost skoku:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "Label9",
+      "cls": "TLabel",
+      "p": {
+       "Left": "16",
+       "Top": "244",
+       "Width": "53",
+       "Height": "13",
+       "Caption": "'Nult'#253' znak:'",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ParentFont": "False",
+       "Visible": "False"
+      },
+      "c": []
+     },
+     {
+      "name": "abeceda_list",
+      "cls": "TListBox",
+      "p": {
+       "Left": "16",
+       "Top": "48",
+       "Width": "145",
+       "Height": "53",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ItemHeight": "16",
+       "Items.Strings": [
+        "'anacom'",
+        "'nugrs'",
+        "'vlastn'#237"
+       ],
+       "ParentFont": "False",
+       "TabOrder": "0",
+       "OnClick": "abeceda_listClick"
+      },
+      "c": []
+     },
+     {
+      "name": "list_posloupnost",
+      "cls": "TListBox",
+      "p": {
+       "Left": "16",
+       "Top": "136",
+       "Width": "145",
+       "Height": "70",
+       "Enabled": "False",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-13",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ItemHeight": "16",
+       "Items.Strings": [
+        "'norm'#225'ln'#237",
+        "'aritmetick'#225",
+        "'fibonnaciho'",
+        "'geometrick'#225"
+       ],
+       "ParentFont": "False",
+       "TabOrder": "1",
+       "OnClick": "list_posloupnostClick"
+      },
+      "c": []
+     },
+     {
+      "name": "uvod_list",
+      "cls": "TComboBox",
+      "p": {
+       "Left": "120",
+       "Top": "215",
+       "Width": "40",
+       "Height": "21",
+       "Enabled": "False",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ItemHeight": "13",
+       "ParentFont": "False",
+       "TabOrder": "2",
+       "OnChange": "uvod_listChange"
+      },
+      "c": []
+     },
+     {
+      "name": "SpinEdit1",
+      "cls": "TSpinEdit",
+      "p": {
+       "Left": "120",
+       "Top": "241",
+       "Width": "41",
+       "Height": "22",
+       "EditorEnabled": "False",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "MaxValue": "99",
+       "MinValue": "1",
+       "ParentFont": "False",
+       "TabOrder": "3",
+       "Value": "1",
+       "OnChange": "SpinEdit1Change"
+      },
+      "c": []
+     },
+     {
+      "name": "a0_list",
+      "cls": "TComboBox",
+      "p": {
+       "Left": "120",
+       "Top": "241",
+       "Width": "40",
+       "Height": "21",
+       "Font.Charset": "DEFAULT_CHARSET",
+       "Font.Color": "clWindowText",
+       "Font.Height": "-11",
+       "Font.Name": "'MS Sans Serif'",
+       "Font.Style": "[]",
+       "ItemHeight": "13",
+       "ParentFont": "False",
+       "TabOrder": "4",
+       "Visible": "False",
+       "OnChange": "uvod_listChange"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "GroupBox1",
+    "cls": "TGroupBox",
+    "p": {
+     "Left": "0",
+     "Top": "0",
+     "Width": "561",
+     "Height": "537",
+     "Caption": "'N'#225'hled'",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-11",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "2"
+    },
+    "c": [
+     {
+      "name": "nahled",
+      "cls": "TImage",
+      "p": {
+       "Left": "32",
+       "Top": "24",
+       "Width": "497",
+       "Height": "497",
+       "Proportional": "True",
+       "Stretch": "True"
+      },
+      "c": []
+     },
+     {
+      "name": "TestImage",
+      "cls": "TImage",
+      "p": {
+       "Left": "216",
+       "Top": "216",
+       "Width": "89",
+       "Height": "97",
+       "Stretch": "True",
+       "Visible": "False"
+      },
+      "c": []
+     }
+    ]
+   },
+   {
+    "name": "test",
+    "cls": "TMemo",
+    "p": {
+     "Left": "0",
+     "Top": "540",
+     "Width": "561",
+     "Height": "49",
+     "ScrollBars": "ssVertical",
+     "TabOrder": "3"
+    },
+    "c": []
+   },
+   {
+    "name": "Button1",
+    "cls": "TButton",
+    "p": {
+     "Left": "564",
+     "Top": "540",
+     "Width": "185",
+     "Height": "29",
+     "Caption": "'Generovat'",
+     "Enabled": "False",
+     "Font.Charset": "DEFAULT_CHARSET",
+     "Font.Color": "clWindowText",
+     "Font.Height": "-11",
+     "Font.Name": "'MS Sans Serif'",
+     "Font.Style": "[]",
+     "ParentFont": "False",
+     "TabOrder": "4",
+     "OnClick": "Button1Click"
+    },
+    "c": []
+   },
+   {
+    "name": "Memo",
+    "cls": "TMemo",
+    "p": {
+     "Left": "360",
+     "Top": "136",
+     "Width": "89",
+     "Height": "129",
+     "TabOrder": "5",
+     "Visible": "False"
+    },
+    "c": []
+   },
+   {
+    "name": "MainMenu",
+    "cls": "TMainMenu",
+    "p": {
+     "Tag": "1",
+     "BiDiMode": "bdLeftToRight",
+     "ParentBiDiMode": "False",
+     "Left": "456",
+     "Top": "16"
+    },
+    "c": [
+     {
+      "name": "menuFile",
+      "cls": "TMenuItem",
+      "p": {
+       "Caption": "'Soubor'",
+       "ShortCut": "16467"
+      },
+      "c": [
+       {
+        "name": "fileOpen",
+        "cls": "TMenuItem",
+        "p": {
+         "Caption": "'Otev'#345'it projekt'",
+         "OnClick": "fileOpenClick"
+        },
+        "c": []
+       },
+       {
+        "name": "fileSaveProj",
+        "cls": "TMenuItem",
+        "p": {
+         "AutoLineReduction": "maManual",
+         "Caption": "'Ulo'#382'it projekt'",
+         "OnClick": "fileSaveProjClick"
+        },
+        "c": []
+       },
+       {
+        "name": "fileSavePic",
+        "cls": "TMenuItem",
+        "p": {
+         "Caption": "'Ulo'#382'it obr'#225'zek'",
+         "Enabled": "False",
+         "OnClick": "fileSavePicClick"
+        },
+        "c": []
+       },
+       {
+        "name": "fileExit",
+        "cls": "TMenuItem",
+        "p": {
+         "Caption": "'Ukon'#269'it'",
+         "OnClick": "fileExitClick"
+        },
+        "c": []
+       }
+      ]
+     },
+     {
+      "name": "menuHelp",
+      "cls": "TMenuItem",
+      "p": {
+       "Caption": "'N'#225'pov'#283'da'",
+       "ShortCut": "16470"
+      },
+      "c": [
+       {
+        "name": "helpGuide",
+        "cls": "TMenuItem",
+        "p": {
+         "Caption": "'Pr'#367'vodce'",
+         "OnClick": "helpGuideClick"
+        },
+        "c": []
+       },
+       {
+        "name": "helpAbout",
+        "cls": "TMenuItem",
+        "p": {
+         "Caption": "'O programu'",
+         "OnClick": "helpAboutClick"
+        },
+        "c": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "OpenPictureDialog1",
+    "cls": "TOpenPictureDialog",
+    "p": {
+     "Left": "488",
+     "Top": "16"
+    },
+    "c": []
+   },
+   {
+    "name": "SavePictureDialog1",
+    "cls": "TSavePictureDialog",
+    "p": {
+     "Filter": "'Bitmaps (*.bmp)|*.bmp'",
+     "Left": "520",
+     "Top": "16"
+    },
+    "c": []
+   },
+   {
+    "name": "OpenDialog1",
+    "cls": "TOpenDialog",
+    "p": {
+     "Left": "488",
+     "Top": "48"
+    },
+    "c": []
+   },
+   {
+    "name": "SaveDialog1",
+    "cls": "TSaveDialog",
+    "p": {
+     "Left": "520",
+     "Top": "48"
+    },
+    "c": []
+   }
+  ]
+ }
+}

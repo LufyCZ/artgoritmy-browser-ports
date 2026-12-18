@@ -1,0 +1,190 @@
+# Circuit Mozaic Generator
+
+## Status and source evidence
+
+The feature port is implemented and the Chromium interaction suite passes. Native end-to-end comparisons verify DAT round-trips and byte-identical BMP and JPEG exports across all 15 tile types. The calculated ellipse path matches all 1,995 measured contours and six additional GUI exports with geometries outside the lookup table. The native and browser comparison harnesses are described below.
+
+The program builds repeating circuit-like mosaics from a user-defined grid of 15 tile types. The original is a Unicode Delphi/VCL Windows application. There is no original Pascal source. The authoritative inputs were:
+
+- `_work/decompiled/geometricka-grafika/other/CircuitMozaic/forms/TFORM1.dfm` and `TFORM2.dfm`: controls, layout, captions, event names, ranges and initial component properties.
+- `all.c`: application routines `004eeccc`–`004f01a8`, VCL/RTL helpers, especially integer conversion, string lists, bitmaps, pens and grids.
+- Read-only static inspection of `CircuitMozaicGenerator.exe` using Python `struct` and `objdump -d -Mintel`: application event handlers omitted by Ghidra were recovered directly. `fields.txt` and `symbols.txt` are effectively empty in this recovery; VMT method/field tables in the executable supplied the missing mappings.
+- Bundled Czech PDF manual, read with `pdftotext -layout`, all nine `examples/*.dat`, and original `img/img00.bmp`–`img14.bmp`. `img15.bmp` exists but the original loads only indices 0 through 14.
+
+| Recovered source | Port |
+| --- | --- |
+| Unit1 / TForm1, `004efd18`–`004f0d88` | `port/Unit1.js`: state, initialization, handlers, pattern I/O, browser file dialogs and downloads |
+| Unit2 / TForm2, `004d8de8`–`004d928a` | `port/Unit2.js`: working pattern, cell/palette selection, resizing, OK/cancel |
+| Atlas generator `004eef48`, averaging `004eeccc`, mosaic copy `004ef89c` | `port/Graphics.js`: integer rasterization, pixel buffers, atlas, tiling |
+| Used VCL/RTL primitives | `port/Delphi.js`, `port/Graphics.js`: strict integer parsing, DelimitedText, text decoding, BMP codecs, stretching |
+| DFM form geometry | `index.html`, `port/style.css` |
+| Original directory enumeration via file dialogs | `port/manifest.json`, fetched bundled data and names saved in localStorage |
+
+Recovered TForm1 handlers: `Button1Click=004efd18`, `Button2Click=004efd38`, `FormCreate=004f0534`, `Button3Click=004f01bc`, `Button4Click=004f0304`, `Button7Click=004f03a0`, `Image5Click=004f0864`, `Image6Click=004f08cc`, `SpinEdit1Change=004f0934`, `SpinEdit2Change=004f0a20`, `SpinEdit3Change=004f0b0c`, `SpinEdit4Change=004f0bd4`, `SpinEdit5Change=004f0c9c`, `ComboBox1Change=004f0464`.
+
+## Feature checklist
+
+| Original feature/control | Status | Implementation |
+| --- | --- | --- |
+| Main form and scroll box | ✔ | 785×577 minimum client area; 174 px right panel; original group/control arrangement; title supplied by browser tab |
+| Načíst vzor ze souboru | ✔ | In-page Open lists the nine bundled examples, saved patterns and uploads, or DATs and subfolders in a selected folder. Typed name and Browse; no automatic preview. |
+| Uložit vzor do souboru | ✔ | Initially disabled; enabled after successful load or editor OK. CRLF, trailing spaces and original suffix handling, with direct folder saves or downloads and a localStorage copy. |
+| Definovat vzor / Upravit vzor | ✔ | Caption changes after successful load or editor OK; default empty 3×3 pattern |
+| Barva pozadí / Barva čar | ✔ | White/black swatch defaults, shared last accepted color, compact and expanded chooser, 48 basic colors, 16 custom slots, and linked RGB/HSL fields. Cancel leaves the swatch and saved palette untouched. |
+| Tloušťka čar | ✔ | Default 5; spin range 1–50 |
+| Tloušťka mezer / px | ✔ | Default 5; spin range 1–50 |
+| Počet čar | ✔ | Default 4; spin range 1–50 |
+| Počet sloupců / Počet řádků | ✔ | Defaults 5/5; spin ranges 1–100 |
+| Náhled | Partially | Original atlas construction, tile placement, clipping and 3×3 averaging. Verified the default artwork and wide geometry exports with calculated GDI contours |
+| Normální rozlišení / Vysoké rozlišení | ✔ | Exact order; normal selected initially; export multiplier 1/2 |
+| Export size label | ✔ | Initial `675 x 675`; original update timing, including stale labels, retained |
+| JPG / BMP export | ✔ | Direct folder saves and downloads use the original dimensions and suffix handling. BMP headers match Windows at both resolutions. The JPEG encoder uses the native quality-100 4:2:0 format and floating DCT. |
+| Vzor editor window | ✔ | Original 600×459 client arrangement with in-page title bar |
+| Editor Počet sloupců / Počet řádků | ✔ | Ranges 1–50, initialized from current pattern; pending hidden cells retained until OK. Spinner arrows clamp a clipped selection, while typing over the whole value transiently selects the first cell on the edited axis. |
+| DrawGrid1 | ✔ | 36 px cells plus 1 px grid lines, pointer, keyboard and wheel selection, whole-cell scrollbars, and an inverted dotted focus rectangle |
+| DrawGrid2 | ✔ | 15 original bitmap palette entries, 35 px cells plus grid line. Pointer selection, arrow keys, Home and End apply the palette entry to the last selected pattern cell. |
+| Ok | ✔ | Copies the working 50×50 array and dimensions; zeroes cells outside accepted dimensions |
+| Zrušit / close / Escape | ✔ | Discards working edits; original selection coordinates survive reopening |
+| File and exception messages | Partially | Original app text `Soubor neexistuje.` and RTL invalid-integer text; resource failures shown in a modal; unsafe native memory corruption represented by `Access violation` |
+| Help/About/menu/shortcuts/image import | N/A | Neither DFM has these controls; bundled PDF informed the implementation but no new Help UI was added |
+
+## Primitive semantics and retained quirks
+
+- **No RNG or floating-point art logic.** The application handlers use integer drawing coordinates; there is no application Random/Randomize call, so no substitute RNG or JS rounding is introduced.
+- **Numbers:** tile size is Delphi `div 2`: `((2*lineWidth+2*gap)*lines+2*gap) div 2`. Multiplications that affect state/dimensions use signed 32-bit wraparound. `StrToInt` accepts decimal and Delphi `$FF`, `xFF`, `0xFF` forms, leading ASCII spaces, signed values and 32-bit hexadecimal wraparound. It rejects trailing garbage and decimal overflow. VCL `TSpinEdit.GetValue` at `004cad60` catches conversion errors and returns MinValue; range clamping occurs on committed edits.
+- **Strings:** `DelimitedText` uses delimiter space, quote character `"`, doubled quotes and non-strict whitespace handling. Loading uses a 50×50 column-major integer array with a 50-element stride. Dimensions come from line count and the **last** row's token count; ragged rows are not normalized. A conversion exception leaves partially assigned cells and the previous dimensions, matching assignment order. UTF-8/UTF-16 BOMs and default Windows-1250 text are decoded. Numeric DAT output is ASCII-compatible, with a trailing space on every row and CRLF.
+- **Rasterization:** opaque Uint32 pixel buffers retain TColor's `$00BBGGRR` channels. Canvas displays the finished pixels. Rectangles exclude right/bottom, and axis-aligned one-pixel lines exclude their endpoint. Wider lines have round caps. Atlas ellipses use a fixed-point Bézier path, with round pen contacts for inside-frame strokes and a contracted path for null-pen erasers. Measured spans serve as test references.
+- **Atlas:** the original uses `CreatePenIndirect` style 6 (`PS_INSIDEFRAME`) and style 5 (`PS_NULL`) for its erase operations. The null-pen rectangle erases contract right and bottom by one additional source pixel, as specified by [Win32 Rectangle](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-rectangle). The same circle/line/erase sequence and explicit `-1`, `+1`, `+2` offsets are preserved. Tile rectangles are `0:(4,1), 1:(0,0), 2:(1,0), 3:(0,1), 4:(1,1), 5:(2,0), 6:(3,0), 7:(2,2), 8:(3,2), 9:(2,3), 10:(3,3), 11:(0,2), 12:(1,2), 13:(0,3), 14:(1,3)`, multiplied by tile size.
+- **Averaging:** generation rasterizes at `3*exportMultiplier`. `004eeccc` then averages exactly nine channel bytes using integer division. Its temporary 24-bit bitmap is one row/column larger than the source, but neither extra edge is sampled. `00457598` translates logical scanlines to physical DIB rows, so output row zero averages source rows **0,1,2** in logical top-down coordinates. The native preview exposed the former one-source-row displacement. Browser antialiasing is not substituted for this pass.
+- **Preview:** initial Image1 dimensions are `6*5*45 = 1350` in both directions. The preview bitmap keeps that fixed size, even after changing pattern dimensions or settings. Output beyond it is clipped, rather than fitting/scaling the mosaic into the viewport. The atlas bitmap's first allocated dimensions are also retained for subsequent copy clipping.
+- **UI timing:** loading/accepting a pattern does not regenerate the mosaic or update the size label. Numeric handlers update the label at multiplier 1 even if high resolution is selected. Only `ComboBox1Change` applies the selected export multiplier to the label.
+- **Editor targeting:** the VCL grid's resize-induced selection updates the palette target, not just the visible highlight. Typing over a dimension's full text briefly behaves as if that dimension fell to its minimum. Stepping with the arrows does not take this intermediate path. Opening a new editor still retains the previous palette target until a selection event, like the original.
+- **High-resolution export bug:** `DrawMosaic` restores the global tile size after temporarily doubling it. `Button2Click` nevertheless divides it by 2 again. A high-resolution export therefore permanently halves/truncates tile size until a line/gap/count change recomputes it. The displayed size label remains stale. This bug is retained.
+- **Errors:** no silent invalid-file acceptance or fallback to a different image format. Application/resource exceptions are presented in a modal. There are no native executable addresses to include in browser access violations.
+- **Palette BMPs:** 32-bit uncompressed BGR bitmap pixels are decoded directly, ignoring the reserved alpha byte as VCL does. The editor's 35→36 px icon enlargement preserves the first 35 rows and columns and repeats the last row and column. Export BMP is uncompressed bottom-up 32-bit BGRX with a zero reserved byte, as observed in the Windows reference.
+
+## Remaining differences and unresolved evidence
+
+1. **GDI rasterizer.** The production atlas calculates ellipse contours. The [wide-stroke replay](../../../../_work/test/CircuitMozaic/NATIVE-GDI.md#wide-stroke-extension) verifies the archived 243 erasers and 1,752 outlines, and the axial-line replay verifies all 2,400 probes for widths 1–300. The [extended geometry replay](../../../../_work/test/CircuitMozaic/NATIVE-GDI.md#extended-geometry-verification) verifies 640 more masks, including 424 absent from the old lookup, and 12 byte-identical Windows BMPs covering up to 50 rings. The browser requests no ellipse lookup files. Geometries outside these captures remain unverified.
+2. **JPEG:** CircuitMozaic uses the shared IJG/JFIF writer at quality 100 with its original [floating AA&N transform](https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/main/src/jfdctflt.c). The integer transform does not reproduce this Delphi application’s emitted coefficients. The native JPEG tests compare exact bytes both from the original BMP alone, isolating the encoder, and through the full browser GUI workflow. The [IJG notices](../../../_runtime/ijg/README.ijg) cover this code.
+3. **BMP device metadata:** both reference exports use 32-bit BI_RGB with a zero reserved byte. The port emits that format and matches both 54-byte headers exactly. Windows systems with different native device formats may produce different BMP metadata.
+4. **Browser platform UI:** native windows and file dialogs are replaced by HTML dialogs and browser file selection. The Windows color chooser uses HTML controls with the same tested color and palette behavior. Its chrome, focus painting, and untested gradient pointer positions are not certified pixel-exact. Shell navigation and OS shortcuts are not emulated. Tahoma is requested, with Arial/sans-serif fallback. Installed fonts and text metrics can differ. Files download instead of overwriting a chosen OS path, and saved DATs are mirrored in origin-local localStorage and merged with bundled names.
+5. **Resource limits:** the [large atlas replay](../../../../_work/test/CircuitMozaic/NATIVE-GDI.md#large-atlas-allocation-replay) verifies two Windows previews and three byte-identical BMP downloads. One normal and one high-resolution case previously exceeded the browser atlas limit. Large atlases use at most 4 MiB of supersampling scratch. The [large BMP replay](../../../../_work/test/CircuitMozaic/NATIVE-GDI.md#bmp-exports-above-the-bitmap-limit) checks three byte-identical normal and high-resolution exports above 256 MiB. BMP uses reusable row buffers and browser-managed Blob storage, with the format's 32-bit file-length limit. The [large JPEG replay](../../../../_work/test/CircuitMozaic/NATIVE-GDI.md#jpeg-exports-above-the-bitmap-limit) checks two byte-identical Windows downloads whose decoded bitmaps exceed 256 MiB. JPEG uses reusable pixel bands and browser-managed Blob storage, with a 65,500-pixel encoder limit on each axis. Original failure thresholds depend on Windows/GDI memory, while canvas limits also depend on the browser. Out-of-range array/tile inputs show `Access violation` instead of reproducing arbitrary native memory corruption or a process crash. Exact native exception addresses are inherently unavailable.
+6. **Extreme/transient editor states:** manually typing sizes outside the documented 1–50 bounds can make native unchecked array accesses unpredictable. The port rejects access beyond the fixed backing array. The main and editor numeric controls preserve the measured Windows drafts and focus-out rules. Additional Undo sequences and modal focus paths remain unpaired.
+
+The measured raster spans come from stock Windows GDI in the test session.
+
+## Verification
+
+Passed:
+
+```sh
+node _work/test/CircuitMozaic/core.test.mjs
+node --check ported/geometricka-grafika/other/CircuitMozaic/port/Graphics.js
+node --check ported/geometricka-grafika/other/CircuitMozaic/port/Unit1.js
+node --check ported/geometricka-grafika/other/CircuitMozaic/port/Unit2.js
+node --check _work/test/CircuitMozaic/browser.test.mjs
+```
+
+The assert-based Node tests independently check recovered defaults, integer/hex conversion, spin conversion fallback, quoted text parsing, BOM/cp1250 decoding, exact round trips of **all nine original DAT files**, last-row dimensions, partial-state failure, editor cancellation/acceptance/shrink behavior, TColor packing, rectangle and line bounds, ellipse bounds, hand-derived vertical-line pixels, bottom-up nine-sample truncation, repeated tile pixels, invalid tile errors, all **15 original BMP icons**, nearest-neighbor enlargement, 32-bit BMP round trips, export dimensions and the extra high-resolution tile-size division. These are algorithm checks, not a native rendering comparison. Node emits a module-type warning from the enclosing environment's package configuration; no files outside scope were changed to suppress it.
+
+With the preview server already running, the browser suite can be rerun with:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/CircuitMozaic/browser.test.mjs
+```
+
+The test checks the initial controls, editor, cancellation, save/reopen persistence, all bundled examples, local DAT upload, malformed-file exception text, parameter and color changes, BMP and JPEG downloads, dimensions, and the high-resolution bug. It fails on page, console, or HTTP errors.
+
+### End-to-end comparison follow-up
+
+With the existing local preview at `127.0.0.1:8765`, the Chromium suite passed with no console, page, or HTTP errors. In addition to the coverage above, it captures a fresh matching scenario with all 15 tile types in a 5×3 DAT, repeats 1×1, and default monochrome settings. It saves the DAT and exports normal BMP, normal JPEG, and high BMP in that order. The original does not offer SVG or XML export.
+
+The Windows counterpart is `_work/test/CircuitMozaic/native-capture.ps1`. Its deterministic captures can be checked with `python3 _work/test/CircuitMozaic/compare-native.py <capture-directory>` to compare DAT bytes, export dimensions/BMP bit depth, and decoded RGB error by tile. Platform screenshots are captured separately so differences in window chrome are not mistaken for artwork differences. The comparator separately reports artwork and client-area visual errors, and fails when the DAT round-trip, export dimensions, BMP headers, or exact straight-tile pixels regress. The native editor opened with the pattern grid focused, so the port now gives that grid focus and an active selection on open.
+
+The browser reproduces the default DAT and preview artwork exactly. It matches the original normal BMP/JPEG and high BMP byte for byte at 225×135 and 450×270, and does the same for two separately captured all-tile geometries (130×78/260×156 and 90×54/180×108). The monochrome and colored straight-tile scenario adds four more exact GUI downloads. The previous 876 normal BMP and 2,684 high BMP differing pixels are gone in these measured workflows. Native window furniture and uncaptured contour geometry are still not certified pixel-exact.
+
+The raw probes, reproduction instructions, and explicit remaining errors are documented in `_work/test/CircuitMozaic/NATIVE-GDI.md`. The current end-to-end comparison is `_work/test/CircuitMozaic/native/comparison.json`. Set `CIRCUIT_OUTPUT` to an external output directory when running `browser.test.mjs`, and pass that directory as `--web` to `compare-native.py` to avoid overwriting reference screenshots.
+
+The [paired grid-editing replay](../../../../_work/test/CircuitMozaic/native/editor-grid/README.md)
+compares typed resizing, spinner arrows, palette targeting, and reopening.
+All nine actual DAT downloads and the resulting 225×180 BMP are byte-identical.
+Before the fix, six DATs changed the wrong cell and the BMP differed at 2,240
+pixels.
+
+The [paired keyboard replay](../../../../_work/test/CircuitMozaic/native/editor-keyboard/README.md)
+matches 11 DAT downloads, one 225×180 BMP download, and 47 grid and palette
+pixel crops. It also matches the original Tab order, Home and End with and
+without Ctrl, Page Up and Page Down viewport positions, and palette keyboard
+selection. A 5×3 pattern also matches the entire grid viewport and palette row
+pixel for pixel, including the separators and the focused empty tile.
+
+The [paired pointer replay](../../../../_work/test/CircuitMozaic/native/editor-pointer/README.md)
+matches 22 grid snapshots, nine DATs, and one BMP export. Grid and palette
+selection now take effect on Left press and follow a held drag. It verifies
+releasing beyond the grid, repeat palette assignment, reopen targeting, and
+right-click focus. Edge timing and scrollbar styling can still differ.
+
+The [paired blank-area focus replay](../../../../_work/test/CircuitMozaic/native/editor-blank-focus/README.md)
+matches 14 grid crops, four DAT saves, and a 225 × 180 BMP. A left or right
+press beyond the cells focuses the pattern grid or palette and preserves its
+selection for the next arrow key.
+
+The [paired wheel replay](../../../../_work/test/CircuitMozaic/native/editor-wheel/README.md)
+matches 48 native grid crops and viewport origins, seven DATs, and two
+900 × 630 BMPs. Wheel events follow grid focus, accumulate to a half-notch,
+and reveal a row only when selection moves past the viewport edge.
+Wheel modifiers and device-specific trackpad rates remain unverified.
+
+The [paired scrollbar replay](../../../../_work/test/CircuitMozaic/native/editor-scrollbar/README.md)
+matches 22 grid crops and viewport origins, two DATs, and two 1800 × 1080 BMPs.
+Arrows and tracks pan by whole cells, thumb drags commit on release, and panning
+preserves the palette target. Native scrollbar painting and held-button timing
+are outside this capture.
+
+The [paired color-dialog replay](../../../../_work/test/CircuitMozaic/native/color-dialog/README.md)
+matches all 48 basic colors, the custom palette before and after Cancel and OK,
+and ten linked HSL/RGB field states. Two 225×135 exports of all 15 tiles,
+one BMP and one JPEG, match the original byte for byte.
+
+The [picker spectrum replay](../../../../_work/test/CircuitMozaic/native/color-spectrum/README.md)
+matches the interior spectrum, crosshair and lightness ramp at eleven original
+96 DPI states. It also checks sixteen HSL/RGB states, including plane and ramp
+drags, and byte-identical BMP and JPEG exports after choosing colors.
+
+The [paired Save dialog replay](../../../../_work/test/CircuitMozaic/native/save-dialog/README.md)
+matches 18 filenames and payloads, plus a DAT replacement and reopen.
+The port preserves the separate picker draft and final writer suffix for
+DAT, JPEG and BMP, including image filter changes and draft retention on
+Cancel. The folder replay matches the same DAT, JPEG and BMP bytes through
+local writes. A failed high-resolution disk write preserves the draft and
+the first-export dimensions for the retry. Absolute paths and full OS
+filename validation remain native shell behavior outside the browser.
+
+The [paired Open dialog replay](../../../../_work/test/CircuitMozaic/native/open-dialog/README.md)
+matches nine original DAT re-saves. It covers exact and case-insensitive
+names, quoted and non-DAT names, missing-file and malformed-file recovery,
+empty input files, and separate draft retention on Cancel. A missing file
+retains the original pattern, while a malformed one retains the original
+partial cell updates. With a folder selected, typed names address files
+inside that folder and its descendants. Without a selected folder, Open
+uses the built-in examples, uploads and browser-saved patterns.
+
+The [paired main numeric controls replay](../../../../_work/test/CircuitMozaic/native/main-spins/README.md)
+matches 26 size-label checkpoints, including raw text drafts, keyboard and
+pointer steps, and the original high-resolution label and tile-size changes.
+The first high, repeated high and restored normal BMPs are byte-identical
+to the original on Windows 11. Independent GDI captures match the entire
+averaged Windows atlas to the browser and reproduce the Wine-only
+54-pixel difference in the repeated high export.
+
+Pasting over an editor dimension briefly clamps the selected cell on that
+axis. The controls preserve hexadecimal, padded and invalid drafts, and an
+arrow steps from the Delphi getter's parsed value. Thirteen editor text states,
+five DAT saves and one BMP match the original. [Paired editor dimension replay](../../../../_work/test/CircuitMozaic/native/editor-dimensions/README.md)
+
+Replacing just the last digit of `15` briefly publishes a one-column width,
+so choosing a tile after typing or pasting `18` uses column one. Repeated Ctrl+Z
+toggles the last edit and selects the restored digit. Seventeen text and
+selection states, five DAT saves, and two BMP exports match Windows.
+[Paired partial dimension replay](../../../../_work/test/CircuitMozaic/native/editor-dimension-partials/README.md)

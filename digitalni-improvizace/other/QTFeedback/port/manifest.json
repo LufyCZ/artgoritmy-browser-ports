@@ -1,0 +1,34 @@
+{
+  "gradients": [
+    "clouds0.png",
+    "clouds1.png",
+    "clouds2.png",
+    "clouds3.png",
+    "clouds4.png",
+    "fullcolor.png",
+    "grayscale.png",
+    "green.png",
+    "metallic.png",
+    "pastells.png",
+    "redalpha.png",
+    "sky.png",
+    "sky0.png",
+    "sky1.png",
+    "sky2.png",
+    "sky3.png",
+    "sky4.png",
+    "sunrise.png"
+  ],
+  "heightmaps": [
+    "chess.gif",
+    "curtain0.gif",
+    "curtain1.gif",
+    "fragments0.gif",
+    "ring0.gif",
+    "scatter0.gif",
+    "sinus0.png"
+  ],
+  "screenshots": [
+    "0.jpg"
+  ]
+}

@@ -1,0 +1,359 @@
+# Pseudo Pollock Generator v1.0
+
+Static ES-module port of the Java 5 Swing application in
+`_work/extracted/digitalni-improvizace/other/PseudoPollock/src/src/cz/jirikur/ppg/`.
+It layers randomly scattered cubic Bezier strokes, saves its vector project as
+PPG, and exports SVG. The unchanged original JAR has been exercised in the
+catalog’s CheerpJ sandbox and on desktop Swing. See the verification results below.
+
+## Source mapping
+
+Every Java source has a corresponding module with the same name in `port/`:
+
+| Original | Port |
+| --- | --- |
+| `BCurve.java` | `BCurve.js`: float coordinates, color and BasicStroke validation |
+| `BCurveGenerator.java` | `BCurveGenerator.js`: coordinate and width generation |
+| `BCurveList.java` | `BCurveList.js`: ordered strokes, clear and density-based removal |
+| `Canvas.java` | `Canvas.js`: background and queued repaint |
+| `NavigationPanel.java` | `NavigationPanel.js`: bounding boxes and point labels |
+| `ColorToHexa.java` | `ColorToHexa.js`: lowercase padded RGB |
+| `PPGreader.java` | `PPGreader.js`: project input and its partial state mutations |
+| `PPGprinter.java` | `PPGprinter.js`: project output |
+| `SVGprinter.java` | `SVGprinter.js`: SVG output, including its original omissions |
+| `PPGFileFilter.java` | `PPGFileFilter.js`: extension and filter description |
+| `SVGFileFilter.java` | `SVGFileFilter.js`: extension and filter description |
+| `PseudoPollockGenerator.java` and `.form` | `PseudoPollockGenerator.js`, `index.html`, `style.css`: application state, 89 named event handlers and UI |
+
+The repeated event-handler bodies were mechanically translated, preserving their
+order, names, branches and event ordering. The one-off translator is
+`_work/test/PseudoPollock/translate.py`; generated files run directly and require
+no build step. File dialogs, color dialogs, component geometry and Exit have
+explicit browser adaptations. `Java.js` supplies Java numeric/RNG/color
+primitives; `Swing.js` supplies the small widget/model interface those handlers
+use; `Raster.js` supplies opaque aliased drawing. These are local to this tool.
+
+## Feature checklist
+
+| Item | Status and behavior |
+| --- | --- |
+| Menu keyboard and pointer | ✔ F10, Alt+F and Alt+H, arrow wrapping, item mnemonics, hover, and focus restoration. Menus open on press, switch on drag, and activate the item under the pointer on release. The [paired menu replay](../../../../_work/test/PseudoPollock/native-menu/README.md) matches 46 states, one PPG and two SVG exports after newline normalization. |
+| File → New... / Ctrl+N | ✔ New canvas; Width `400`, Height `300`, white color; OK and Cancel. Invalid integers become zero and update the field, negative dimensions become zero, new dimensions are appended to the size list and strokes are cleared. Dialog fields persist between openings. |
+| File → Open / Ctrl+O | ✔ Type a bundled or saved filename or select one from the list. Use the local file picker for host files. The PPG filter is selected initially and only filters the list. All six bundled PPG files are available. [Typed Open and recovery replay](../../../../_work/test/PseudoPollock/open-recovery-evidence/README.md#typed-open-filenames) |
+| File → Save / Ctrl+S | ✔ All Files, SVG (default) and PPG filters in Swing order. All Files selects PPG output; filename and extension rules; download plus a localStorage copy. Repeat saves prompt `The file already exists. Do you want to overwrite it?` with Yes, No, Cancel. Bundled paths participate in overwrite detection; local copies override them in the chooser. |
+| File → Preferences... | ✔ Max `2000`, disabled Min `-2000`; minimum Max is 1; Default sets 2000; OK resets coordinate sliders/spinners while keeping checkbox states; Cancel. Original warning text, including `wil`, is retained. |
+| File → Exit | ✔ Disposes the application UI by hiding it. Browser tab/process cannot be terminated by this page. |
+| Help → About | ✔ `Pseudo Pollock Generator v1.0`, `Jiří Kůr 2006`, white square. |
+| Splash | ✔ Appends the current density of strokes; tooltip `Start splashing`; Alt+S. |
+| Undo | ✔ Removes the current density from the end, including partial batches; clears if fewer remain; Alt+U. |
+| Clear | ✔ Clears all strokes; tooltip `Clear canvas`. Its C mnemonic conflicts with the later-registered custom button in the source. |
+| Canvas → Size | ✔ `400x300`, `650x420`, `640x480`, `1024x768`, in that order. Resizing retains strokes. The drawing desk is 654×424 with the original threshold-based scroll policies. |
+| Canvas → custom | ✔ Canvas size dialog, Width/Height initialized from the canvas, negative values clamped to zero, OK and Cancel. |
+| Canvas → Color | ✔ Changes the current canvas background and its swatch. |
+| Strokes → Color | ✔ Changes future strokes only. The chooser deliberately starts from the canvas swatch, as in the source. |
+| Strokes → Density | ✔ Linked horizontal slider/spinner; range 1–999, initial **50**, tooltips retained. |
+| Strokes → minWidth / maxWidth | ✔ Initial 1/1; min 0–50, max 1–50; crossing one adjusts the other through the original listeners. |
+| Probability distribution | ✔ Inverted slider, 0–99, initial 50. The `.` button sets 50. The source passes min/max into the generator in reversed order; endpoints therefore select max/min respectively. |
+| Drawing slider input | ✔ Mouse track clicks and held presses step according to Swing Metal. Arrow keys, Page Up/Down, Home/End, and inverted probability input match the original. [Paired drawing slider replay](../../../../_work/test/PseudoPollock/native-drawing-track/README.md) |
+| Navigation panel | ✔ 201×201 white panel within its 205×205 border; canvas outline, `[0,0]`, `s`, `c1`, `c2`, `e`; blue/random and red/fixed zero-area points, black fixed scatter boxes. The [paired navigation replay](../../../../_work/test/PseudoPollock/navigation-evidence/README.md) matches ten complete panels pixel for pixel on the pinned Linux Java 21 software renderer, including labels and the states above and below the font-size threshold. |
+| Color chooser | Swatches uses the original 31×9 Swing palette and 5×7 recent-color grid, verified against the running reference. Selection, preview, OK/Cancel/Reset and the Java 8 HSV, HSL, RGB and CMYK panels are implemented, including the plane, ramp, RGB hex, alpha in the live drawing and PPG save. See JRE-dependent chooser differences below. |
+| Nonmodal dialog keyboard | ✔ New Canvas, Canvas Size, and Preferences focus their first editor and wrap Tab through the Swing control order. Space activates focused buttons. Enter commits a spinner draft and leaves the dialog open. The [paired replay](../../../../_work/test/PseudoPollock/native-dialog-keys/README.md) matches 48 states and both PPG exports after newline normalization. |
+| Canvas dialog paste | The [paired Java 8 replay](../../../../_work/test/PseudoPollock/native-canvas-paste/README.md) matches 20 paste and Enter states, ten canvas or preference outcomes, and ten PPG saves after newline normalization. The single-line browser spinner displays spaces for the pasted breaks in its draft. |
+| Dialog window controls | ✔ New, Preferences, Canvas Size and About are nonmodal and can move by their title bars. The owner menu remains available when the main window has focus. File, color and message dialogs are modal. The [paired move replay](../../../../_work/test/PseudoPollock/native-dialog-move/README.md) checks two drags, concurrent dialogs and reopening at the moved position. |
+
+Each coordinate axis below has **all** the original controls: value spinner,
+delta spinner, two 140px vertical sliders, two initially selected Rand boxes,
+and an initially selected Scatter box. Both spinner/slider pairs initially show
+0 and are disabled by Rand. Value range initially −2000…2000, delta range
+0…4000; delta constrains the value slider's bounds using integer division.
+
+| Group | Axis | Original control prefixes | Status |
+| --- | --- | --- | --- |
+| Start point | X | `x1T`, `x1D`, `x1one` | ✔ |
+| Start point | Y | `y1T`, `y1D`, `y1one` | ✔ |
+| Control point 1 | X | `ctx1T`, `ctx1D`, `ctx1one` | ✔ |
+| Control point 1 | Y | `cty1T`, `cty1D`, `cty1one` | ✔ |
+| Control point 2 | X | `ctx2T`, `ctx2D`, `ctx2one` | ✔ |
+| Control point 2 | Y | `cty2T`, `cty2D`, `cty2one` | ✔ |
+| End point | X | `x2T`, `x2D`, `x2one` | ✔ |
+| End point | Y | `y2T`, `y2D`, `y2one` | ✔ |
+
+The original Scatter/Rand listener interaction is retained: turning Scatter
+off while delta Rand is selected clears Rand, whose listener **re-enables** the
+delta spinner and slider after Scatter disabled them. Navigation flags are
+updated by the same listeners, even when they no longer agree with checkbox
+state. No attempt is made to repair these bugs.
+
+## Primitive-level handling
+
+- **Random:** Java's 48-bit `java.util.Random` LCG uses BigInt, including signed
+  `nextInt()`, power-of-two bounds, overflow-based rejection and `nextFloat()`.
+  The two independently time-seeded generators remain separate. UI selection
+  order is x1, y1, x2, y2, ctx1, cty1, ctx2, cty2, with centre before delta.
+  Curve order is start, control 1, control 2, end, then width. All eight float
+  draws occur even for zero scatter. Intermediate width probabilities consume
+  100 floats and one bounded integer, including when both widths are equal;
+  probabilities 0/99 skip those draws.
+- **Float:** `Math.fround` is applied after every Java float operation in curve
+  generation and HSB conversion. Coordinate input is rounded to float, but
+  coordinate getters/export use widened double strings, while stroke width
+  uses float strings. Decimal/hexadecimal Float input is rounded directly from
+  a BigInt rational to float, avoiding JS double-rounding at halfway values.
+  NaN, Infinity, underflow, overflow, suffixes and signed zero are supported.
+  Float formatting implements legacy FloatingDecimal's integer fast path and
+  power-of-two stopping margin, rather than simply shortening a JS double.
+  All bundled projects re-export with byte-equivalent numeric text.
+- **Integers:** Java signed 32-bit additions/multiplications and model-overflow
+  checks are explicit. Integer division truncates toward zero. Integer input
+  rejects whitespace, fractions, partial matches and overflow, and accepts
+  Java 5 BMP decimal digit families. Preference overflow raises the equivalent
+  `java.lang.IllegalArgumentException: invalid range properties`.
+- **Widget events:** `setValue` suppresses unchanged-value events; replacement
+  slider models fire their change event. Extent-one models retain their Java
+  bounds. Item events fire when programmatic checkbox state actually changes.
+  Both deselection and selection events reach the combo's original listener.
+- **Color:** Opaque signed ARGB, `new Color(int)` ignoring input alpha,
+  lowercase hexadecimal padding, and float-based Java RGB↔HSB conversion.
+- **PPG parser:** Literal space splitting, removal of trailing empty tokens,
+  substring marker tests and the original mutation order. Bad numeric input
+  returns false and shows `Error! Illegal file format.` / `File format error`.
+  An empty stream and EOF during stroke reads still throw NullPointerException.
+  A blank first line instead produces the format error. A negative stroke width
+  still throws IllegalArgumentException (`negative width`). These are surfaced
+  in an Exception dialog. Old strokes can be cleared before failure, just as
+  in the source; successfully parsed temporary strokes are not installed until
+  the whole read succeeds. Opening does not update the canvas color swatch.
+  The [paired Open recovery replay](../../../../_work/test/PseudoPollock/open-recovery-evidence/README.md)
+  matches the native canvas, size selector and six saved projects through partial reads.
+  Browser file reads finish before the next queued canvas or Save action, and a
+  queued action waits for a failed Open's message to be acknowledged.
+- **Files:** Case-insensitive extension checks preserve names already carrying
+  the correct extension; otherwise the selected extension is appended, even
+  after a different suffix. Windows CRLF is preserved for PrintWriter println;
+  SVG paths retain their explicit LF. Export contents are ASCII, so browser
+  UTF-8 encoding does not change their bytes. SVG deliberately omits root
+  dimensions/viewBox and stroke-linecap, retaining the original SVG butt caps
+  despite the on-screen square caps.
+- **Pixels:** Artwork is rasterized into opaque RGBA and only blitted with
+  putImageData. The bitmap covers the visible scroll viewport, not the whole
+  document. Widths 0 through 1 use OpenJDK 8's fixed-point DrawPath cubic
+  stepping and clipped Bresenham lines. Wider strokes use the original
+  Pisces quarter-pixel normalization, square caps and miter joins, followed
+  by OpenJDK's nonzero aliased span fill. Float operations in the stroke
+  geometry are rounded to binary32 before the next operation. The Java stroker runs in generated
+  JavaScript and the C algorithms run in WebAssembly. Both runtime modules
+  are local, with [source and build instructions](port/3rdparty/java2d/README.md).
+
+## Remaining platform differences
+
+1. **Raster edge pixels:** The 2006 original used its installed JRE's
+   Java2D pipeline. The port now implements the OpenJDK 8 software stroke
+   path and still differs slightly from the live CheerpJ Java 8 runtime.
+   Against CheerpJ, bundled project 1 improved from 37,942 to 28 differing
+   pixels out of 273,000. The sparse deterministic fixture stayed pixel-exact
+   across 120,000 pixels. The previous mixed-width holdout improved from
+   311 to 9 out of 19,200, and a newly authored 24-curve project improved
+   from 786 to 140 out of 24,576. The new holdout and previous mixed-width
+   holdout match the desktop Java 8 software renderer pixel for pixel, as do
+   the bundled project and an independent 20-curve wide-stroke fixture.
+   For the 24-curve fixture, CheerpJ's RGB BufferedImage also matches the
+   desktop and port exactly. Its visible Swing surface differs at 140
+   pixels despite using the same Pisces renderer. Extreme coordinates and
+   different Java2D implementations remain unverified. These differences
+   do not change PPG coordinates or SVG output. The [thin-stroke replay](../../../../_work/test/PseudoPollock/native-thin-invalid/README.md)
+   matches the original visible canvas plus the PPG and SVG saves. It
+   covers the straight-line fallback for invalid Bézier controls and
+   omission of segments with invalid endpoints. The [wide-stroke replay](../../../../_work/test/PseudoPollock/native-wide-extreme/README.md)
+   matches the original Swing component on a software surface and both
+   saved files. The original visible X11 and XRender captures differ from
+   that surface when coordinates are nonfinite or extreme.
+   The [large drawing viewport replay](../../../../_work/test/PseudoPollock/LONG-DESK-PARITY.md#drawings-beyond-the-browser-scroll-extent)
+   matches eight software-rendered Swing crops on 50-million-pixel-wide
+   and 80-million-pixel-tall drawings. Both axes scale the browser scrollbar
+   when it reaches the CSS extent limit. Wheel movement still uses the
+   original document distance. The [scrollbar controls replay](../../../../_work/test/PseudoPollock/native-scrollbar/README.md)
+   matches 14 Metal arrow, track, and thumb positions, two exact software
+   viewport crops, and the edited PPG and SVG. Arrow steps still move one
+   document pixel when the thumb covers a compressed range.
+2. **Toolkit appearance:** HTML/CSS approximates Swing's window and widget
+   chrome at the source dimensions. Installed fonts and Java display pipelines can produce different navigation
+   label masks. Browser font metrics and dialog chrome also differ. The app delegates colors to
+   the installed JRE's generic chooser. The web port follows the Java 8
+   Swatches, HSV, HSL, RGB and CMYK tabs, with numeric controls, plane,
+   ramp, and hex input. Earlier Java versions supplied a different HSB
+   editor. The paired Java 8 replay checks all three selected colors,
+   software canvas pixels, and PPG and SVG saves. Native widget
+   geometry and look and feel remain different.
+   [Paired chooser evidence](../../../../_work/test/PseudoPollock/CHOOSER-PARITY.md)
+   The [paired diagram replay](../../../../_work/test/PseudoPollock/native-chooser-diagram/README.md)
+   verifies 40 exact color plane and ramp interiors, 20 numeric and preview
+   color states, a pixel-exact drawing, and matching PPG and SVG content
+   after line-ending normalization.
+   Both swatch grids support the original arrow keys, Home and End, Space to
+   select, Tab from the palette to Recent, and Enter to accept. Two original
+   PPG saves match after normalizing line endings.
+   [Paired keyboard evidence](../../../../_work/test/PseudoPollock/SWATCH-KEYBOARD-PARITY.md)
+   The [paired chooser navigation replay](../../../../_work/test/PseudoPollock/chooser-keys-evidence/README.md)
+   matches 56 Java 8 states across the canvas, stroke, and New Canvas
+   choosers. It covers model navigation, draft restoration, and the
+   default button, and verifies two canvases and three exact downloads.
+   Model number edits stay as drafts until commit. A valid Enter commits
+   without closing, clean Enter accepts, and leaving an invalid draft
+   restores the previous value.
+   [Paired numeric editor evidence](../../../../_work/test/PseudoPollock/COLOR-DRAFT-PARITY.md)
+   The [paired formatted-spinner replay](../../../../_work/test/PseudoPollock/color-number-evidence/README.md)
+   matches 13 more states, including Unicode digits, rejected pastes and
+   spinner arrow clicks, with the exact canvas and the matching PPG.
+   Clicking an RGB or HSL channel track steps toward the pointer.
+   Typed integers keep their exact displayed value rather than being
+   re-derived from the normalized float.
+   [Paired track evidence](../../../../_work/test/PseudoPollock/MODEL-TRACK-PARITY.md)
+   Browser access-key activation and reserved keyboard combinations are
+   platform controlled; Ctrl+N/O/S, menu mnemonics and main
+   action keys are handled when delivered to the page. Alt+C uses the later
+   custom registration for the source's Clear/custom mnemonic conflict.
+3. **File/process access:** Browsers cannot browse/write arbitrary working
+   directory paths or terminate their tab on request. The Open list exposes
+   bundled files and saved localStorage copies; local files use the browser
+   picker. Save downloads and updates localStorage, where overwrite checks
+   apply; existing external download-folder files cannot be queried. Save
+   focuses the filename and overwrite confirmation focuses Yes. Escape
+   returns to the retained filename without replacing the prior save.
+   [Paired Save focus evidence](../../../../_work/test/PseudoPollock/SAVE-FOCUS-PARITY.md)
+   The [paired file views replay](../../../../_work/test/PseudoPollock/native-file-views/README.md)
+   matches 18 Java 8 states, six PPG metadata rows, and PPG/SVG content
+   after newline normalization. Open and Save remember independent views
+   and sort orders. Archived metadata and newly saved file timestamps
+   remain available after reload.
+   The [relative path replay](../../../../_work/test/PseudoPollock/native-relative-paths/README.md)
+   matches five Java 8 file approvals and three exports after line-ending
+   normalization. Typed paths resolve dot components and repeated
+   separators within known virtual folders. Open and Save remember
+   independent folders, and an aliased SVG overwrite uses the existing
+   virtual path and the basename for the download.
+   The [project folder replay](../../../../_work/test/PseudoPollock/native-project-folders/README.md)
+   matches six Java 8 directory and wildcard states, the edited PPG
+   and the SVG saved after reopening it. Typing a folder or submitting
+   a path-qualified wildcard limits the chooser list to that folder.
+   The [paired overwrite keyboard replay](../../../../_work/test/PseudoPollock/overwrite-keys-evidence/README.md)
+   covers the default Yes action, Space on No and Cancel, modifier keys
+   and focus wrapping. Three accepted PPG replacements match after
+   newline normalization.
+   Save removes trailing ASCII spaces and tabs before extension handling and
+   retains the normalized draft on reopening. Chromium can sanitize leading
+   spaces in the suggested download name. The chooser and saved copy preserve
+   them. [Paired filename evidence](../../../../_work/test/PseudoPollock/native-save-filenames/README.md)
+   Open and Save apply temporary wildcard filters to bundled and locally saved
+   files. Save restores the previous format before choosing an encoder. The
+   paired replay verifies the retained Open draft and the resulting SVG and
+   PPG. [Wildcard chooser replay](../../../../_work/test/PseudoPollock/WILDCARD-CHOOSER-PARITY.md)
+   Both file lists wrap into six-row columns. The
+   [wrapped-list replay](../../../../_work/test/PseudoPollock/native-wrapped-list/README.md)
+   matches 18 original selection and focus states and the selected project
+   save after newline normalization.
+   The [paired Open list replay](../../../../_work/test/PseudoPollock/open-list-keys-evidence/README.md)
+   verifies 16 keyboard selection and filename states for a filtered
+   single-column list, plus the selected PPG after reopening and Save.
+   Exit hides the application. Storage failures show `IOException`.
+4. **Unseeded clock and repaint scheduling:** The Java 5 seed uniquifier and
+   nanosecond-derived seed are retained, but performance.now has the browser's
+   origin and clock resolution, so independent runs cannot share implicit
+   seeds. Seeded RNG sequences are exact. requestAnimationFrame coalesces
+   paints in place of Swing's repaint queue; browser scheduling can change
+   when a frame appears, without changing the stroke list or generated data.
+
+## Verification
+
+Run from the repository root:
+
+```sh
+node _work/test/PseudoPollock/core.test.mjs
+# Requires a server already running at BASE_URL (default http://localhost:8765/).
+node _work/test/PseudoPollock/browser.mjs
+# The paired test also loads the existing CheerpJ runtime.
+# PPG_ARTIFACTS can direct screenshots and downloads to another directory.
+PPG_ARTIFACTS=/tmp/pseudopollock-paired node _work/test/PseudoPollock/compare-browser.mjs
+# Replay the Chromium viewport against the retained desktop Java 8 captures.
+node _work/test/PseudoPollock/long-desk-browser.mjs
+```
+
+- **Passed:** 15 Node tests covering known Java RNG sequences and rejection,
+  numeric/float parsing and formatting (including subnormals and exact halfway
+  input), RGB/HSB, generator call order and float calculations, list/undo,
+  file suffixes and export text, PPG failure mutations/exceptions, software
+  pixel operations and an exact desktop OpenJDK 8 mixed-width raster, Swing model semantics, and every coordinate axis's actual
+  translated listeners, density/width bounds, Splash, Undo and preferences;
+  unique HTML control IDs, linked labels and inline-handler syntax.
+- **Passed:** All six bundled PPG files (1, 2, 3, 4, 5, 12) load and round-trip
+  their complete printed text. Total: 2,591 curves. Direct software rendering
+  of all six completed with every pixel opaque (roughly 11–160 ms each in this
+  environment). All `port/*.js` modules and the browser script pass Node syntax
+  checks. Test output is in `_work/test/PseudoPollock/node-test.log`.
+- **Passed, live web smoke:** initial settings, Splash/Undo/Clear, coordinate
+  and scatter controls, palette/Reset, RGB color, custom resize, bundled and
+  uploaded PPG, PPG/SVG downloads, malformed-file error, New, Preferences
+  and About. The script asserts no browser console errors or page exceptions.
+- **Passed, paired desktop Java/Chromium:** A 70,080px-wide and a 72,125px-tall
+  project both open and scroll instead of blanking the browser bitmap. Saved
+  PPG and SVG match. The four viewport crops match the native window at
+  36,863 of 36,864 pixels, and the remaining hairline pixel matches native
+  BufferedImage output. [Desktop long viewport evidence](../../../../_work/test/PseudoPollock/LONG-DESK-PARITY.md)
+- **Passed, paired desktop Java/Chromium:** Wheel and Shift-wheel match 15
+  viewport states across both-axis, wide, tall and small drawings. Reopening
+  retains each available offset. All 9,216 pixels in the scrolled artwork
+  crop match, and the PPG matches after normalizing line endings. Another
+  20 grouped-input states verify combined notches and page movement.
+  [Paired wheel evidence](../../../../_work/test/PseudoPollock/wheel-evidence/README.md)
+- **Passed, paired desktop Java/Chromium:** Grouped and fractional spinner
+  entries, Preferences Cancel/reopen/apply, arrow commits, and invalid input
+  match the US English Swing control. The four-stroke generated PPG matches
+  after normalizing line endings. [Formatted spinner evidence](../../../../_work/test/PseudoPollock/SPINNER-PARITY.md)
+- **Passed, paired desktop Java/Chromium:** Czech and Arabic number editors
+  follow the Java 8 locale profiles through 68 states. Preferences bounds,
+  resize, width and coordinate entry produce the same PPG and SVG
+  exports after line-ending normalization. [Localized spinner replay](../../../../_work/test/PseudoPollock/spinner-locale-evidence/README.md)
+- **Passed, paired Chromium/CheerpJ:** Open the bundled project in both
+  versions and compare the entire SVG export. Open and save a web-produced
+  PPG in Java, then reopen and resave the result in the web port. Compare
+  full PPG text (line endings normalized for the reference JVM). Run Splash
+  at density 50, change density to 7, and use Undo and Clear in both versions.
+  Verify the retained first curve and 43 generated curves, and compare the
+  full empty-canvas export after Clear. Select the same red swatch, disable
+  random centers and scatter on all eight axes, enter fixed coordinates,
+  generate seven strokes and compare the complete PPG export. Verify that
+  custom resize preserves the seven strokes and New clears them and resets
+  the background. Compare five decoded rasters against the running Java original.
+  The fixed-coordinate case is exact, with small documented CheerpJ raster
+  differences in the other cases. The previous and newly authored mixed-width
+  fixtures use actual project saves, and the new one also uses actual SVG
+  saves in both applications. See [the retained evidence](../../../../_work/test/PseudoPollock/RASTER-PARITY.md). Unseeded random coordinates are not expected
+  to match across launches because neither original nor port exposes a seed.
+  Initial-window, color chooser and artwork screenshots and both versions'
+  saved artifacts are in `_work/test/PseudoPollock/`. Preferences, About and
+  the malformed-file message were exercised in the web smoke test but not
+  rechecked in the paired run.
+
+### Translucent colors and project reload
+
+Three canvas states match the original Java 8 software raster pixel for
+pixel. Three PPG saves and one SVG match after line-ending normalization,
+including the original reader and SVG exporter losing opacity. Native X11
+surface differences are documented in the [alpha replay](../../../../_work/test/PseudoPollock/ALPHA-PARITY.md).
+
+### Localized canvas size and project integers
+
+The Java 8 original accepts Tamil zero, Myanmar Shan and other decimal
+digits in both New Canvas and PPG integer fields. The browser now uses the
+same UTF-16 digit repertoire. A localized 80×42 import retains its stroke,
+and a localized 60×54 New Canvas clears it. Both PPG saves match after
+normalizing line endings. See
+[`LOCALIZED-SIZE-PARITY.md`](../../../../_work/test/PseudoPollock/LOCALIZED-SIZE-PARITY.md).
+
+
+### Java 8 export decimals
+
+Chromium and desktop Java 8 produce matching PPG and SVG downloads for
+the wide-number holdout after normalizing line endings. The port now
+formats both widened coordinates and stroke widths using the legacy
+Java 8 rules. The numeric regression covers 203,584 binary32 encodings
+with both printer conversions. See the [paired replay](../../../../_work/test/PseudoPollock/NUMERIC-FORMAT-PARITY.md).

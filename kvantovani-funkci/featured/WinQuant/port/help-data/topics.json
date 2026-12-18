@@ -1,0 +1,713 @@
+{
+  "home": "JEUQFL",
+  "topics": {
+    "JEUQFL": {
+      "title": "Obsah",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Obsah</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Vítejte u programu WinQuant.</p>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px minmax(0,1fr)\"><span><u><strong>T</strong></u><u><strong>é</strong></u><u><strong>mata:</strong></u></span><span><a href=\"#help-JEUQGL\" data-topic=\"JEUQGL\"><span style=\"color:#008000\">O programu</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px minmax(0,1fr)\"><span></span><span><a href=\"#help-JEUQHL\" data-topic=\"JEUQHL\"><span style=\"color:#008000\">Z</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">klady pr</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">ce s programem</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px minmax(0,1fr)\"><span></span><span><a href=\"#help-CVX.O\" data-topic=\"CVX.O\"><span style=\"color:#008000\">Popis jednotliv</span><span style=\"color:#008000\">ý</span><span style=\"color:#008000\">ch ovl</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">dac</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\">ch prvk</span><span style=\"color:#008000\">ů</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-MM7WV4\" data-topic=\"MM7WV4\"><span style=\"color:#008000\">Karta Equation</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-MM7WW4\" data-topic=\"MM7WW4\"><span style=\"color:#008000\">Karta Display Parameters</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-CVY.O\" data-topic=\"CVY.O\"><span style=\"color:#008000\">Karta Colors</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px minmax(0,1fr)\"><span></span><span><em>P</em><em>ř</em><em>ehledy:</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-MM7XV4\" data-topic=\"MM7XV4\"><span style=\"color:#008000\">Efekty</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-MM7XW4\" data-topic=\"MM7XW4\"><span style=\"color:#008000\">Vzorky</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-MM7XX4\" data-topic=\"MM7XX4\"><span style=\"color:#008000\">Druhy interpolac</span><span style=\"color:#008000\">í</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px minmax(0,1fr)\"><span></span><span><a href=\"#help-JEUQNL\" data-topic=\"JEUQNL\"><span style=\"color:#008000\">Konstrukce funkc</span><span style=\"color:#008000\">í</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px minmax(0,1fr)\"><span></span><span><em>P</em><em>ř</em><em>ehledy:</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-JEUQJL\" data-topic=\"JEUQJL\"><span style=\"color:#008000\">Bin</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">rn</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> oper</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">tory</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-JEUQKL\" data-topic=\"JEUQKL\"><span style=\"color:#008000\">Un</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">rn</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> oper</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">tory</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-JEUQLL\" data-topic=\"JEUQLL\"><span style=\"color:#008000\">Nul</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">rn</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> oper</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">tory</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px minmax(0,1fr)\"><span></span><span><em>P</em><em>ř</em><em>í</em><em>klady:</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-CVXAO\" data-topic=\"CVXAO\"><span style=\"color:#008000\">Volba rozsahu zobrazen</span><span style=\"color:#008000\">í</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-CVYCO\" data-topic=\"CVYCO\"><span style=\"color:#008000\">Volba rozsahu hodnot</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-MM7XS4\" data-topic=\"MM7XS4\"><span style=\"color:#008000\">Volba velikos</span><span style=\"color:#008000\">ti obrazu</span></a></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:55.6667px 56px minmax(0,1fr)\"><span></span><span></span><span><a href=\"#help-CVYAO\" data-topic=\"CVYAO\"><span style=\"color:#008000\">Tvorba obarven</span><span style=\"color:#008000\">í</span></a></span></div>\n<p style=\"\">&nbsp;</p>"
+    },
+    "JEUQGL": {
+      "title": "O programu",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>O programu</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm0.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"text-align:center;\"><strong>WinQUANT v2.0 </strong><strong>©</strong><strong> Petr Str</strong><strong>á</strong><strong>nsk</strong><strong>ý</strong><strong> 2001</strong></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Program WinQUANT slouží k vykreslování obrazů dvojrozměrných funkcí. Důraz ovšem není kladen na přehledné matematické znázornění grafu funkce, ale spíše na možnost tvorby esteticky zajímavých obrazů. Proto program podporuje i mnoho způsobů obarvování dané funkce.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Výsledné obrazy (ukládané ve formátech BMP nebo JPEG) mohou být použity jak v oblasti užitkové (např. webové) grafiky, tak i jako samostatná výtvarná dílka, podobně jako fraktální grafika. Samotná nastavení jednotlivých obrazů lze ukládat a rozšiřovat v paměťově úsporných souborech záložek (přípona BMK).</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Program WinQUANT je tvořen soubory:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"margin-left:20px;\"><span style=\"font-family:monospace\">WinQuant.exe</span> - spustitelný soubor programu</p>\n<p style=\"margin-left:20px;\"><span style=\"font-family:monospace\">WinQuant.bmk</span> - ukázkový soubor záložek</p>\n<p style=\"margin-left:20px;\"><span style=\"font-family:monospace\">WinQuant.hlp</span> - soubor s nápovědou</p>\n<p style=\"margin-left:20px;\"><span style=\"font-family:monospace\">WinQuant.cnt</span> - soubor s obsahem nápovědy</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Tyto soubory mohou být šířeny volně, ovšem pohromadě a bez jakýchkoliv změn. Zdrojové soubory programu jsou též šiřitelné volně v odděleném archivním souboru. Části zdrojového kódu mohou být použity při tvorbě jiných programů, ovšem v takto vytvořených programech musí být vložen viditelný odkaz na program WinQUANT a jeho autora.</p>\n<p style=\"\">Program WinQUANT i jeho zdrojový kód smí být šířen pouze zdarma. Pokud bude program vložen na nějaké freewareové CD, pokuste se nejprve kontaktovat autora, aby se předešlo šíření neúplné nebo zastaralé verze. Autor také uvítá bezplatnou kopii takového CD :-)</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Přeji mnoho zdaru a úspěchů nejen při používaní programu WinQUANT.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"margin-left:15.6667px;\"><strong>Petr Str</strong><strong>á</strong><strong>nsk</strong><strong>ý</strong></p>\n<p style=\"margin-left:15.6667px;\">http://www.fi.muni.cz/~xstransk</p>\n<p style=\"margin-left:15.6667px;\">xstransk@fi.muni.cz</p>\n<p style=\"margin-left:15.6667px;\">aargh@email.cz</p>"
+    },
+    "JEUQGG": {
+      "title": "Principy funkce programu",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Principy funkce programu</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Po stisknutí tlačítka <strong>Display</strong> (potažmo <strong>Preview</strong>) provede program následující operace:</p>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:23.6667px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Proběhne analýza <a href=\"#help-JEUQNL\" data-topic=\"JEUQNL\"><span style=\"color:#008000\">funkce</span></a> zadané ovládací kartou <a href=\"#help-MM7WV4\" data-topic=\"MM7WV4\"><span style=\"color:#008000\">Equation</span></a>. Pokud bude odhalena nějaká syntaktická chyba, výpočet bude přerušen a bude vypsáno chybové hlášení.</span></div>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:23.6667px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Začne výpočet hodnot funkce v zadaném <a href=\"#help-12DQLH9\" data-topic=\"12DQLH9\"><span style=\"color:#008000\">rozsahu zobrazen</span><span style=\"color:#008000\">í</span></a>.</span></div>\n<p style=\"\"><strong>P</strong><strong>ř</strong><strong>í</strong><strong>klad:</strong> <a href=\"#help-CVXAO\" data-topic=\"CVXAO\"><span style=\"color:#008000\">Nastaven</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> rozsahu zobrazen</span><span style=\"color:#008000\">í</span></a></p>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:23.6667px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Vypočítané hodnoty jsou pomocí nastavení <a href=\"#help-CVY.O\" data-topic=\"CVY.O\"><span style=\"color:#008000\">obarven</span><span style=\"color:#008000\">í</span></a> a <a href=\"#help-P5CZR2\" data-topic=\"P5CZR2\"><span style=\"color:#008000\">rozsahu hodnot</span></a> převedeny na barvu následujícím způsobem:</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:7.66667px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span> Pokud je převáděná hodnota nižší než minimální hodnota (<strong>Value range - From</strong>), pak je použita barva pro minimální hodnotu, tj. obarvení z levého kraje obarvovacího pruhu.</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:7.66667px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Pokud je převáděná hodnota vyšší než maximální hodnota (<strong>Value range - To</strong>), pak je použito obarvení pro maximální hodnotu, tj. obarvení z pravého kraje obarvovacího pruhu.</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:7.66667px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Jinak je použita barva z té části pruhu, která odpovídá pozici dané hodnoty v intervalu &lt;minimální hodnota, maximální hodnota&gt;.</span></div>\n<p style=\"\"><strong>P</strong><strong>ř</strong><strong>í</strong><strong>klad:</strong> <a href=\"#help-CVYCO\" data-topic=\"CVYCO\"><span style=\"color:#008000\">Zp</span><span style=\"color:#008000\">ů</span><span style=\"color:#008000\">sob obarvov</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">n</span><span style=\"color:#008000\">í</span></a></p>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:23.6667px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Z takto vypočtených barev pro jednotlivé pixely je sestaven výsledný obraz o zadaných <a href=\"#help-_4EHD2\" data-topic=\"_4EHD2\"><span style=\"color:#008000\">rozm</span><span style=\"color:#008000\">ě</span><span style=\"color:#008000\">rech</span></a>.</span></div>\n<p style=\"\"><strong>P</strong><strong>ř</strong><strong>í</strong><strong>klad:</strong> <a href=\"#help-MM7XS4\" data-topic=\"MM7XS4\"><span style=\"color:#008000\">Nastaven</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> velikosti obrazu</span></a></p>"
+    },
+    "JEUQHL": {
+      "title": "Základy práce s programem",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Z</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>klady pr</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ce s programem</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Nejprve si přečtěte základní informace <a href=\"#help-JEUQGL\" data-topic=\"JEUQGL\"><span style=\"color:#008000\">o programu</span></a>.</p>\n<p style=\"\">Základní pracovní postupy:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>Pou</strong></u><u><strong>ž</strong></u><u><strong>í</strong></u><u><strong>v</strong></u><u><strong>á</strong></u><u><strong>n</strong></u><u><strong>í</strong></u><u><strong> soubor</strong></u><u><strong>ů</strong></u><u><strong> z</strong></u><u><strong>á</strong></u><u><strong>lo</strong></u><u><strong>ž</strong></u><u><strong>ek:</strong></u></p>\n<p style=\"margin-left:17.3333px;\"><strong>1.</strong> Zvolte položku v menu <strong>File</strong> | <strong>Open</strong>.</p>\n<p style=\"margin-left:17.3333px;\"><strong>2.</strong> Otevřete soubor záložek <span style=\"font-family:monospace\">WinQUANT.bmk</span> distribuovaný s vlastním programem.</p>\n<p style=\"margin-left:17.3333px;\"><strong>3.</strong> Na <a href=\"#help-CVX_O\" data-topic=\"CVX_O\"><span style=\"color:#008000\">li</span><span style=\"color:#008000\">š</span><span style=\"color:#008000\">t</span><span style=\"color:#008000\">ě</span><span style=\"color:#008000\"> z</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">lo</span><span style=\"color:#008000\">ž</span><span style=\"color:#008000\">ek</span></a> (pod hlavním menu) zvolte záložku, kterou chcete zobrazit.</p>\n<p style=\"margin-left:17.3333px;\"><strong>4.</strong> Stiskněte tlačítko <strong>Read bookmark</strong>. Tím se vybraná záložka načte jako aktuální.</p>\n<p style=\"margin-left:17.3333px;\"><strong>5.</strong> Stiskněte tlačítko <strong>Display</strong>. Záložka bude zobrazena.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>Tvorba z</strong></u><u><strong>á</strong></u><u><strong>lo</strong></u><u><strong>ž</strong></u><u><strong>ek:</strong></u></p>\n<p style=\"\">Tvorba záložek spočívá v nastavení hodnot na kartách <a href=\"#help-MM7WV4\" data-topic=\"MM7WV4\"><span style=\"color:#008000\"><strong>Equation</strong></span></a>, <a href=\"#help-MM7WW4\" data-topic=\"MM7WW4\"><span style=\"color:#008000\"><strong>Display parameters</strong></span></a> a <a href=\"#help-CVY.O\" data-topic=\"CVY.O\"><span style=\"color:#008000\"><strong>Colors</strong></span></a>. Následně je možné záložku zobrazit nebo zapsat do souboru. Se souborem se provádějí běžné operace Nový/Čtení/Zápis přístupné pomocí <a href=\"#help-CVXCO\" data-topic=\"CVXCO\"><span style=\"color:#008000\">menu</span></a> plus funkce <a href=\"#help-CVX0O\" data-topic=\"CVX0O\"><span style=\"color:#008000\">Bookmark Manager</span></a>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Více viz. <a href=\"#help-CVX.O\" data-topic=\"CVX.O\"><span style=\"color:#008000\">Ovl</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">dac</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> prvky</span></a>.</p>\n<p style=\"text-align:center;\">&nbsp;</p>"
+    },
+    "JEUQIL": {
+      "title": "Operátory",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Oper</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>tory</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Oper</em><em>á</em><em>tory</em> jsou předdefinované funkce, které lze použít při vytváření funkcí.</p>\n<p style=\"\"><em>Operandy</em> jsou vstupní hodnoty zpracovávané operátorem.</p>\n<p style=\"\">Operátory podporované programem WinQUANT se dělí do třech kategorií:</p>\n<p style=\"margin-left:7.66667px;\">&nbsp;</p>\n<p style=\"margin-left:8px;\"><a href=\"#help-JEUQJL\" data-topic=\"JEUQJL\"><span style=\"color:#008000\">Bin</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">rn</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> oper</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">tory</span></a> používají dva operandy; operátor je umístěn mezi operandy (např. <strong>1+2</strong>).</p>\n<p style=\"margin-left:8px;\"><a href=\"#help-JEUQKL\" data-topic=\"JEUQKL\"><span style=\"color:#008000\">Un</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">rn</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> oper</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">tory</span></a><span style=\"color:#800000\"><em> </em></span>používají jeden operand; operátor se píše prefixově před svůj operand (např. <span style=\"font-family:monospace\">sin 6</span>).</p>\n<p style=\"margin-left:8px;\"><a href=\"#help-JEUQLL\" data-topic=\"JEUQLL\"><span style=\"color:#008000\">Nul</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">rn</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> operatory</span></a> nepotřebují žádný operand (např. <strong>pi</strong>).</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>Pozn</strong></u><u><strong>á</strong></u><u><strong>mky:</strong></u></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Operátor <span style=\"font-family:monospace\"><strong>-</strong></span> může být použit unárním i binárním způsobem.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>U názvů operátorů skládajících se z písmen nezáleží na jejich velikosti (lze psát <strong>cos</strong>, <strong>Cos</strong>, <strong>cOS</strong>, ...). </span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Pokud je operandem složený výraz, musí být uzavřen do závorek (např. <strong>(x+y) hpt (x*y)</strong>).</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"operatory\">↗</button> Příbuzná témata</p>"
+    },
+    "JEUQJL": {
+      "title": "Binární operátory",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Bin</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>rn</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> oper</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>tory</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<table style=\"margin-left:16px\"><colgroup>\n<col style=\"width:109px\">\n<col></colgroup><thead><tr>\n<th scope=\"col\"><u><strong>Oper</strong></u><u><strong>á</strong></u><u><strong>tor</strong></u></th>\n<th scope=\"col\"><u><strong>Operace</strong></u></th>\n</tr></thead><tbody>\n<tr><td><strong>+</strong></td><td>Součet</td></tr>\n<tr><td><strong>-</strong></td><td>Rozdíl</td></tr>\n<tr><td><strong>*</strong></td><td>Součin</td></tr>\n<tr><td><strong>/</strong></td><td>Podíl</td></tr>\n<tr><td><strong>%</strong></td><td>Zbytek po dělení</td></tr>\n<tr><td><strong>^</strong></td><td>Mocnina</td></tr>\n<tr><td><strong>log</strong></td><td>Logaritmus</td></tr>\n<tr><td><strong>min</strong></td><td>Minimum</td></tr>\n<tr><td><strong>max</strong></td><td>Maximum</td></tr>\n<tr><td><strong>hpt</strong></td><td>Délka přepony</td></tr>\n<tr><td><strong>ang</strong></td><td>Úhel vektoru</td></tr>\n<tr><td><strong>randg</strong></td><td>Náhodné číslo generované s Gaussovým rozložením pravděpodobnosti</td></tr>\n</tbody></table>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>Pozn</strong></u><u><strong>á</strong></u><u><strong>mky:</strong></u></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Výsledek operátorů <strong>/</strong>, <strong>%</strong>, <strong>^</strong> a <strong>log</strong> nemusí být vždy definován (viz.níže).</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Podíl (syntax <strong>A/B</strong>) - B nesmí být rovno 0.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Zbytek po dělení (syntax <strong>A%B</strong>) - výsledek operace je shodný s výsledkem výpočtu výrazu<em> A-Trunc(A/B)*B</em>. B nesmí být rovno 0.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Mocnina (syntax<span style=\"font-family:monospace\"> </span><strong>B^E</strong>) umocňuje základ B exponentem E. Pro desetinné exponenty E, základ musí být větší nebo rovnen 0. Pokud je základ roven 0, exponent nesmí být záporný.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Logaritmus (syntax <strong>N log X</strong>) vrací logaritmus X o základu N. X musí být větší než 0. Základ N musí být větší nebo roven 1.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Délka přepony (hypotenuse) (syntax <strong>A hpt B</strong>) vrací délku přepony v trojúhelníku. Operandy udávají délky odvěsen. Jinými slovy operátor <strong>hpt</strong> je ekvivalentní s výpočtem <em>sqrt(A*A + B*B).</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Úhel vektoru (syntax <strong>O ang A</strong>) vrací velikost nepravého úhlu v pravoúhlém trojúhelníku.Operandy jsou délky odvěsen - operand O udává délku strany protilehlé, operand A strany přilehlé. Použitá formule je:</span></div>\n<p style=\"text-align:center;\"><em><strong>ang</strong></em><em> := ArcTan(O / A) + Pi / 2</em></p>\n<p style=\"text-align:center;\"><em>if A &lt; 0 then ang := ang + Pi</em></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>RandG (syntax <strong>M randg D</strong>) generuje pseudonáhodné číslo s Gaussovým rozložením pravděpodobnosti s očekávanou odchylkou D od základu M. <strong>Randg</strong> je ekvivalentní s <em>M + q * D</em>, kde <em>q</em> je náhodné číslo generované s gaussovým rozložením.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Ostatní operátory mají reálné operandy i výsledky.</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"operatory\">↗</button> Příbuzná témata</p>",
+      "next": "JEUQKL"
+    },
+    "JEUQKL": {
+      "title": "Unární operátory",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Un</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>rn</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> oper</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>tory</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<table style=\"margin-left:15.6667px\"><colgroup>\n<col style=\"width:108px\">\n<col style=\"width:176px\">\n<col style=\"width:152px\">\n<col></colgroup><thead><tr>\n<th scope=\"col\"><u><strong>Oper</strong></u><u><strong>á</strong></u><u><strong>tor</strong></u></th>\n<th scope=\"col\"><u><strong>Operace</strong></u></th>\n<th scope=\"col\"><u><strong>Operand</strong></u></th>\n<th scope=\"col\"><u><strong>V</strong></u><u><strong>ý</strong></u><u><strong>sledek</strong></u></th>\n</tr></thead><tbody>\n<tr><td><strong>-</strong></td><td>Opačná hodnota</td><td>reálný</td><td>reálný</td></tr>\n<tr><td><strong>abs</strong></td><td>Absolutní hodnota</td><td>reálný</td><td>nezáporný</td></tr>\n<tr><td><strong>acos</strong></td><td>Inverzní kosinus</td><td>&lt;-1; 1&gt;</td><td>&lt;0; Pi&gt;</td></tr>\n<tr><td><strong>acosh</strong></td><td>Inverzní hyperbolický kosinus</td><td>reálný</td><td>reálný</td></tr>\n<tr><td><strong>asin</strong></td><td>Inverzní sinus</td><td>&lt;-1; 1&gt;</td><td>&lt;-Pi/2; Pi/2&gt;</td></tr>\n<tr><td><strong>asinh</strong></td><td>Inverzní hyperbolický sinus</td><td>reálný</td><td>reálný</td></tr>\n<tr><td><strong>atan</strong></td><td>Inverzní tangent</td><td>reálný</td><td>reálný</td></tr>\n<tr><td><strong>atanh</strong></td><td>Inverzní hyperbolický tangent</td><td>(-1; 1)</td><td>reálný</td></tr>\n<tr><td><strong>cos</strong></td><td>Kosinus</td><td>reálný</td><td>&lt;-1; 1&gt;</td></tr>\n<tr><td><strong>cosh</strong></td><td>Hyperbolický kosinus</td><td>reálný</td><td>reálný</td></tr>\n<tr><td><strong>cotan</strong></td><td>Kotangent</td><td>reálný - {­k*pi}</td><td>reálný</td></tr>\n<tr><td><strong>exp</strong></td><td>Exponenciál</td><td>reálný</td><td>kladný reálný</td></tr>\n<tr><td><strong>frac</strong></td><td>Desetinná část</td><td>reálný</td><td>&lt;0; 1)</td></tr>\n<tr><td><strong>ln</strong></td><td>Přirozený logaritmus</td><td>kladný reálný</td><td>reálný</td></tr>\n<tr><td><strong>round</strong></td><td>Zaokrouhlení</td><td>reálný</td><td>celočíselný</td></tr>\n<tr><td><strong>sgn</strong></td><td>Znaménko</td><td>reálný</td><td>{­-1; 1}</td></tr>\n<tr><td><strong>sin</strong></td><td>Sinus</td><td>reálný</td><td>&lt;-1; 1&gt;</td></tr>\n<tr><td><strong>sinh</strong></td><td>Hyperbolický sinus</td><td>reálný</td><td>realný</td></tr>\n<tr><td><strong>sqr</strong></td><td>Druhá mocnina</td><td>reálný</td><td>nezáporný</td></tr>\n<tr><td><strong>sqrt</strong></td><td>Druhá odmocnina</td><td>nezáporný</td><td>nezáporný</td></tr>\n<tr><td><strong>tan</strong></td><td>Tangent</td><td>reálný - {­(2*k+1)*pi/2}</td><td>reálný</td></tr>\n<tr><td><strong>tanh</strong></td><td>Hyperbolický tangent</td><td>reálný</td><td>reálný</td></tr>\n<tr><td><strong>trunc</strong></td><td>Zaokrouhlení dolů</td><td>reálný</td><td>celočíselný</td></tr>\n</tbody></table>\n<p style=\"margin-left:15.6667px;\">&nbsp;</p>\n<p style=\"\"><u><strong>Pozn</strong></u><u><strong>á</strong></u><u><strong>mka:</strong></u></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Funkce <strong>acosh</strong>, <strong>asinh</strong>, <strong>atanh</strong>, <strong>cotan</strong>, <strong>ln</strong>, <strong>sqrt</strong>, <strong>tan</strong> mohou pro některé vstupy vracet nedefinovaný výsledek.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\"><strong>·</strong></span></span><span><strong>Sgn</strong> vrací -1 pro čísla záporná, pro ostatní čísla dává 1 (tedy i pro nulu).</span></div>\n<p style=\"margin-left:15.6667px;\">&nbsp;</p>\n<p style=\"margin-left:15.6667px;\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"operatory\">↗</button> Příbuzná témata</p>",
+      "prev": "JEUQJL",
+      "next": "JEUQLL"
+    },
+    "JEUQLL": {
+      "title": "Nulární operátory",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Nul</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>rn</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> oper</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>tory</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<table style=\"margin-left:15.6667px\"><colgroup>\n<col style=\"width:108px\">\n<col style=\"width:138.667px\">\n<col></colgroup><thead><tr>\n<th scope=\"col\"><u><strong>Oper</strong></u><u><strong>á</strong></u><u><strong>tor</strong></u></th>\n<th scope=\"col\"><u><strong>Operace</strong></u></th>\n<th scope=\"col\"><u><strong>V</strong></u><u><strong>ý</strong></u><u><strong>sledek</strong></u></th>\n</tr></thead><tbody>\n<tr><td><strong>rnd</strong></td><td>Náhodné číslo</td><td>&lt;0; 1)</td></tr>\n<tr><td><strong>rndsgn</strong></td><td>Náhodné znaménko</td><td>{­-1; 1}</td></tr>\n<tr><td><strong>pi</strong></td><td>Pi</td><td>3.1415926535897932385</td></tr>\n</tbody></table>\n<p style=\"margin-left:15.6667px;\">&nbsp;</p>\n<p style=\"\"><u><strong>Pozn</strong></u><u><strong>á</strong></u><u><strong>mka:</strong></u></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\">·</span></span><span>Výsledek nulárních operátorů je vždy definován.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:10.3333px minmax(0,1fr)\"><span><span style=\"font-size:9pt;font-family:serif\"><strong>·</strong></span></span><span><strong>Rndsgn</strong> generuje buď -1 nebo 1 každé s pravděpodobností 50%.</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"operatory\">↗</button> Příbuzná témata</p>",
+      "prev": "JEUQKL"
+    },
+    "JEUQML": {
+      "title": "Pořadí vyhodnocování operátorů",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Po</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ř</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ad</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> vyhodnocov</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>n</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> oper</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>tor</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ů</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Ve složených funkcích určují následující pravidla pořadí, v jakém budou operátory vyhodnocovány.</p>\n<p style=\"\">Pořadí lze upravovat pomocí závorek, nejvnitřnější výrazy budou vyhodnocovány nejdříve. Následně je výraz v závorce nahrazen svou výslednou hodnotou a použit jako jednoduchý operand.</p>\n<p style=\"\">U operátorů, které jsou závorkově na stejné úrovni platí následující:</p>\n<p style=\"\">&nbsp;</p>\n<table style=\"margin-left:8px\"><colgroup>\n<col style=\"width:235.667px\">\n<col></colgroup><thead><tr>\n<th scope=\"col\"><u><strong>Oper</strong></u><u><strong>á</strong></u><u><strong>tory</strong></u></th>\n<th scope=\"col\"><u><strong>Priorita</strong></u></th>\n</tr></thead><tbody>\n<tr><td>Všechny unární operátory</td><td>první (nejvyšší)</td></tr>\n<tr><td><strong>^</strong></td><td>druhá</td></tr>\n<tr><td><strong>*</strong>, <strong>/</strong>, <strong>%</strong></td><td>třetí</td></tr>\n<tr><td><strong>+</strong>, <strong>-</strong></td><td>čtvrtá</td></tr>\n<tr><td><strong>hpt</strong>, <strong>ang</strong>, <strong>min</strong>, <strong>max</strong>, <strong>log</strong>, <strong>randg</strong></td><td>pátá (nejnižší)</td></tr>\n</tbody></table>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Operátor s vyšší priritou bude vyhodnocen dříve než operátor s prioritou nižší. Operátory se shodnou prioritou se vyhodnocují zleva.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"operatory\">↗</button> Příbuzná témata</p>"
+    },
+    "JEUQNL": {
+      "title": "Equation (Funkce)",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#008000\"><strong>Equation</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> (Funkce)</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Funkce (equation)</em> je v programu WinQUANT chápána jako vyhodnotitelný matematický výraz, který vrací číselnou hodnotu. Tato hodnota je následně převedena na barvu a použita k sestavení výsledného obrazu.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Funkce se budují za použití čísel, proměnných, závorek a operátorů. Tyto prvky mohou být odděleny libovolným množstvím mezer.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Č</em><em>í</em><em>sla</em> jsou zapisována jako posloupnost číslic bez mezer, která může být předcházena operátorem - u záporných čísel. U kladných čísel <u>nen</u><u>í</u><u> podporov</u><u>á</u><u>n</u> unární operátor <strong>+</strong>, tj. není povolen zápis <strong>+6</strong>.<em> </em>Nejsou podporována čísla mimo rozsah 1.5 x 10^–45 .. 3.4 x 10^38. Reálná čísla se konstruují pomocí desetinné tečky, popřípadě jiného symbolu stanoveného v nastavení Windows. Znak <strong>e</strong> (resp. <strong>E</strong>) má význam &quot;...krát deset umocněno na ...&quot;. Tedy zápis <strong>7E</strong><strong>–</strong><strong>2</strong> znamená <em>7 x 10^</em><em>–</em><em>2</em>, a v případě <strong>12.26e+6</strong> a <strong>12.25e6</strong> oboje značí <em>12.25 x 10^6</em>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Prom</em><em>ě</em><em>nnou</em> jsou chápány znaky <strong>x</strong> a <strong>y</strong> (nebo též <strong>X</strong> a <strong>Y</strong>, na velikosti znaků nezáleží), na jejichž místa jsou v průběhu výpočtu dosazovány horizontální, resp. vertikální souřadnice právě zobrazovaného bodu.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Oper</em><em>á</em><em>torem</em> chápeme posloupnost písmen (bez mezer), více viz. <a href=\"#help-JEUQIL\" data-topic=\"JEUQIL\"><span style=\"color:#008000\">oper</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">tory</span></a>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Z</em><em>á</em><em>vorkami</em> rozumíme znaky <strong>(</strong> a <strong>)</strong>, používají se ke změnám v <a href=\"#help-JEUQML\" data-topic=\"JEUQML\"><span style=\"color:#008000\">po</span><span style=\"color:#008000\">ř</span><span style=\"color:#008000\">ad</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> vyhodnocov</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">n</span><span style=\"color:#008000\">í</span></a> operátorů.</p>\n<p style=\"\">&nbsp;</p>"
+    },
+    "CVXCO": {
+      "title": "Hlavní menu",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Hlavn</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> menu</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Volba <strong>File</strong><em> (Soubor):</em></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>New</strong><em> (Nov</em><em>ý</em><em>)</em> - vytvoří nový soubor záložek (bookmarks). Aktivní, právě používaná záložka zůstane zachována.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>Open</strong><em> (Otev</em><em>ř</em><em>i)</em> - otevře již existující soubor záložek. Právě aktivní záložka zůstane zachována.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>Save</strong><em> (Ulo</em><em>ž</em><em>)</em> - uloží soubor záložek na disk ve formátu (*.bmk). Pokud ještě nebylo určeno jméno souboru, budete na něj dotázáni.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>Save as</strong><em> (Ulo</em><em>ž</em><em> jako)</em> <em><strong>..</strong></em> - uloží soubor záložek na disk a automaticky bude požadovat jméno souboru. </span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>Bookmark manager</strong><em> (Spr</em><em>á</em><em>vce z</em><em>á</em><em>lo</em><em>ž</em><em>ek)</em> - otevře okno <a href=\"#help-CVX0O\" data-topic=\"CVX0O\"><span style=\"color:#008000\">Spr</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">vce z</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">lo</span><span style=\"color:#008000\">ž</span><span style=\"color:#008000\">ek</span></a>.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>Exit</strong><em> (Konec)</em> - ukončí program.</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Volba <strong>Help</strong><em> (N</em><em>á</em><em>pov</em><em>ě</em><em>da):</em></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>Contents</strong><em> (Obsah)</em> - otevře obsah nápovědy.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>About</strong><em> (O programu)</em> - zobrazí základní informace o programu WinQUANT.</span></div>"
+    },
+    "CVX0O": {
+      "title": "Bookmark manager (Správce záložek)",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#008000\"><strong>Bookmark manager</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> (Spr</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>vce z</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>lo</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ž</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ek)</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Menu <strong>File </strong>| <strong>Bookmark Manager.</strong></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Funkce Správce záložek pomáhají při upravování Vašeho souboru záložek do vhodného stavu.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Ve střední části pod nadpisem se nachází seznam všech záložek právě otevřeného souboru (pokud nějaký je). Tlačítka nalevo zprostředkovávají operace, jež je možno se záložkami provádět.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><img src=\"port/help-data/bm1.png\" alt=\"Ilustrace z nápovědy\"><img src=\"port/help-data/bm2.png\" alt=\"Ilustrace z nápovědy\">- pohyb záložky v souboru. Umožňuje zvolit si vlastní pořadí záložek bez ohledu na pořadí, v jakém byly záložky do souboru vkládány.</p>\n<p style=\"\"><strong>Delete</strong> <em>(Sma</em><em>ž</em><em>)</em> - vymaže záložku.</p>\n<p style=\"\"><strong>Copy</strong> <em>(Kop</em><em>í</em><em>ruj) </em>- vytvoří kopii vybrané záložky a vloží ji do souboru pod zadaným jménem.</p>\n<p style=\"\"><strong>Rename</strong> <em>(P</em><em>ř</em><em>ejmenuj)</em> - přejmenuje záložku.</p>\n<p style=\"\"><strong>Sort</strong> <em>(Set</em><em>ř</em><em>i</em><em>ď</em><em>)</em> - abecedně setřídí seznam.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Vpravo lze pomocí tlačítka <strong>Load import file</strong> načíst další soubor záložek, umožňující následující operace:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em><strong>&lt;</strong></em> - zkopíruje zvolenou záložku z importovacího souboru do souboru hlavního.</p>\n<p style=\"\"><em><strong>&lt;&lt;</strong></em> - zkopíruje všechny záložky.</p>"
+    },
+    "MM7WS4": {
+      "title": "Image (Výsledný obraz)",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#008000\"><strong>Image</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> (V</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ý</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>sledn</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ý</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> obraz)</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">V tomto okně se zobrazí výsledný obraz vytvořený při posledním výpočtu. Pokud je obraz větší než jsou rozměry okna, lze pomocí postranních rolovacích lišt posunout výřez na zvolenou část obrazu.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Menu tohoto okna vám poskytuje následující možnosti:</p>\n<p style=\"\"><strong>Save image</strong> <em>(Ulo</em><em>ž</em><em> obraz)</em> - uloží současný obraz do souboru jednoho ze dvou formátů - bitmap nebo JPEG.</p>\n<p style=\"\"><strong>Preferences</strong> <em>(P</em><em>ř</em><em>edvolby)</em> - umožňuje změnu komprese pro ukládání ve formátu JPEG. Vyšší komprese znamená menší velikost souboru, ale zároveň i menší kvalitu obrazu.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Pokud právě probíhá výpočet, je volba <strong>Save image</strong> nahrazena volbou:</p>\n<p style=\"\"><strong>Abort</strong> <em>(P</em><em>ř</em><em>eru</em><em>š</em><em>)</em> - ukončí probíhající výpočet a zobrazí dosud vypočítanou část obrazu.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Průběh výpočtu je zobrazován na spodní liště, po skončení zde můžete najít údaje o minimální a maximální vypočtené hodnotě.</p>"
+    },
+    "CVX.O": {
+      "title": "Ovládací prvky",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Ovl</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>dac</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> prvky</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Hlavní okno se rozděluje na několik částí:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><a href=\"#help-CVXCO\" data-topic=\"CVXCO\"><span style=\"color:#008000\">Hlavn</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> menu</span></a> - práce se soubory, přístup ke správci záložek a další.</p>\n<p style=\"\"><a href=\"#help-CVX_O\" data-topic=\"CVX_O\"><span style=\"color:#008000\">Li</span><span style=\"color:#008000\">š</span><span style=\"color:#008000\">ta z</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">lo</span><span style=\"color:#008000\">ž</span><span style=\"color:#008000\">ek</span></a> - načítání a zápis záložek.</p>\n<p style=\"\"><a href=\"#help-MM7WV4\" data-topic=\"MM7WV4\"><span style=\"color:#008000\">Karta Equation</span></a> <em>(Funkce)</em> - zápis funkce určené k výpočtu.</p>\n<p style=\"\"><a href=\"#help-MM7WW4\" data-topic=\"MM7WW4\"><span style=\"color:#008000\">Karta Display parameters</span></a> <em>(Parametry zobrazen</em><em>í</em><em>)</em></p>\n<p style=\"margin-left:137.333px;\"> - vymezení zobrazovaného výřezu, rozsahu hodnot a rozlišení.</p>\n<p style=\"\"><a href=\"#help-CVY.O\" data-topic=\"CVY.O\"><span style=\"color:#008000\">Karta Colors</span></a> <em>(Barvy)</em> - způsob obarvení.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>Tla</strong></u><u><strong>č</strong></u><u><strong>í</strong></u><u><strong>tka:</strong></u></p>\n<p style=\"\"><strong>Preview</strong> <em>(N</em><em>á</em><em>hled)</em> - zobrazí náhled aktivní záložky (81 x 81 bodů). Obraz vypočtený tlačítkem <strong>Display</strong> nemusí mít stejný poměr stran, takže se tvar funkce může jevit jako svisle nebo vodorovně deformovaný.</p>\n<p style=\"\"><strong>Display</strong> <em>(Zobraz)</em> - otevře okno pro <a href=\"#help-MM7WS4\" data-topic=\"MM7WS4\"><span style=\"color:#008000\">v</span><span style=\"color:#008000\">ý</span><span style=\"color:#008000\">sledn</span><span style=\"color:#008000\">ý</span><span style=\"color:#008000\"> obraz</span></a> a spustí výpočet.</p>\n<p style=\"\"><strong>Exit</strong> <em>(Konec)</em> - ukončí program.</p>"
+    },
+    "CVX_O": {
+      "title": "Lišta záložek",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Li</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>š</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ta z</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>lo</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ž</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ek</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Lišta záložek se nachází na horní části okna pod hlavním menu.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Seznam záložek - obsahuje seznam všech záložek z otevřeného souboru. Výběr záložky provedete kliknutím v seznamu nebo přímo zadáním jejího názvu do editovacího pole.</p>\n<p style=\"\">Tlačítko <strong>Read bookmark</strong> <em>(Na</em><em>č</em><em>ti z</em><em>á</em><em>lo</em><em>ž</em><em>ku)</em> - vybranou záložku načte jako aktuální.</p>\n<p style=\"\">Tlačítko <strong>Write bookmark</strong> <em>(Ulo</em><em>ž</em><em> z</em><em>á</em><em>lo</em><em>ž</em><em>ku)</em> - uloží záložku do seznamu. Pokud již záložka zadaného jména existuje, bude přepsána, jinak bude vytvořena nová.</p>\n<p style=\"\">&nbsp;</p>"
+    },
+    "MM7WV4": {
+      "title": "Karta Equation (Funkce)",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Karta </strong></span><span style=\"font-size:16pt;color:#008000\"><strong>Equation</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> (Funkce)</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Tato skupina ovládacích prvků slouží k zadání vypočítávané funkce. Zápis je možno provádět dvěma způsoby: přímým zápisem nebo pomocí tlačítek. Způsob zápisu vyberete pomoci přepínače <strong>Input type</strong> <em>(Druh vstupu)</em>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>Direct keyboard input</strong></u> <em>(Vstup p</em><em>ř</em><em>í</em><em>mo z kl</em><em>á</em><em>vesnice)</em></p>\n<p style=\"\">Funkce je zadávána pomocí klávesnice přímo do vstupního pole. Během psaní nejsou prováděny syntaktické kontroly, případné chyby budou oznámeny až během analýzy, tj. až uživatel stiskne tlačítko <strong>Display</strong> nebo <strong>Preview</strong>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>Calculator-like input</strong></u> <em>(&quot;Kalkul</em><em>a</em><em>č</em><em>kov</em><em>ý</em><em> vstup&quot;)</em></p>\n<p style=\"\">Při zapnutí tohoto módu budou zpřístupněna tlačítka pod vstupním polem, zároveň bude vymazáno vstupní pole a znemožněn přímý zápis do něj. Funkční tlačítka zapisují příslušnou číslici nebo operátor do vstupního pole s okamžitou kontrolou syntaxe. Pokud se uživatel pokusí zadat nepřípustný symbol, nebude zápis povolen, aby se předešlo sytaktickým chybám. Speciální tlačítko <strong>Delete</strong> smaže poslední zadaný symbol, <strong>Clear</strong> vymaže celý výraz.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>buzn</strong></u><u><strong>é</strong></u><u><strong> t</strong></u><u><strong>é</strong></u><u><strong>ma:</strong></u> <a href=\"#help-JEUQNL\" data-topic=\"JEUQNL\"><span style=\"color:#008000\">Syntaktick</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\"> pravidla pro psan</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> funkc</span><span style=\"color:#008000\">í</span></a></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"karty\">↗</button> Další příbuzná témata</p>",
+      "next": "MM7WW4"
+    },
+    "MM7WW4": {
+      "title": "Karta Display parameters (Parametry zobrazení)",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Karta </strong></span><span style=\"font-size:16pt;color:#008000\"><strong>Display parameters</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> (Parametry zobrazen</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>)</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Parametry se dělí na tři skupiny - <strong>Display range</strong> <em>(Rozsah zobrazen</em><em>í</em><em>)</em></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:195.667px minmax(0,1fr)\"><span></span><span><strong>Value range</strong> <em>(Rozsah hodnot)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:199.667px minmax(0,1fr)\"><span></span><span><strong>Image size</strong> <em>(Velikost obrazu)</em>.</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><span id=\"help-12DQLH9\"></span>Pomocí <em>rozsahu zobrazen</em><em>í</em> se určuje pomyslný výřez z grafu funkce, který se vykreslí ve výsledném obrazu (viz. příklad). Rozsah zobrazení je udán čtyřmi parametry:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"margin-left:17px;\"><strong>Display range:</strong></p>\n<p style=\"margin-left:16px;\"><strong>X-axis</strong> <em>(Osa X)</em> - <strong>From</strong> <em>(Od)</em> - ohraničení zleva.</p>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:99.6667px minmax(0,1fr)\"><span></span><span><strong>To</strong> <em>(Do)</em> - ohraničení zprava.</span></div>\n<p style=\"margin-left:16px;\"><strong>Y-axis</strong> <em>(Osa Y)</em> - <strong>From</strong> <em>(Od)</em> - ohraničení zdola.</p>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:99.6667px minmax(0,1fr)\"><span></span><span><strong>To</strong> <em>(Do)</em> - ohraničení shora.</span></div>\n<p style=\"margin-left:17px;\">&nbsp;</p>\n<p style=\"margin-left:16px;\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>buzn</strong></u><u><strong>é</strong></u><u><strong> t</strong></u><u><strong>é</strong></u><u><strong>ma:</strong></u> <a href=\"#help-MM7WX4\" data-topic=\"MM7WX4\"><span style=\"color:#008000\">Ovl</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">dac</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> prvky Display range</span></a></p>\n<p style=\"margin-left:16px;\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>klad:</strong></u> <a href=\"#help-CVXAO\" data-topic=\"CVXAO\"><span style=\"color:#008000\">Nastaven</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> rozsahu zobrazen</span><span style=\"color:#008000\">í</span></a></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><span id=\"help-P5CZR2\"></span><em>Rozsah hodnot</em> určuje minimální a maximální hodnotu. Hodnoty vyšší než hodnota minimální a menší než hodnota maximální budou převedeny na barvy podle nastaveného obarvení (viz. příklad).</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"margin-left:17px;\"><strong>Value range:</strong></p>\n<p style=\"margin-left:16px;\"><strong>From</strong> <em>(Od)</em>: Minimální hodnota. Všechny hodnoty menší než tato budou převedeny na barvu stejně jako tato hodnota, tj. podle obarvení na levém kraji obarvovacího pruhu.</p>\n<p style=\"margin-left:16px;\"><strong>To</strong> <em>(Do)</em>: Maximální hodnota. Větší hodnoty budou převedeny na barvu stejně jako tato, tj. podle obarvení na pravém kraji obarvovacího pruhu.</p>\n<p style=\"margin-left:17px;\">&nbsp;</p>\n<p style=\"margin-left:16px;\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>buzn</strong></u><u><strong>é</strong></u><u><strong> t</strong></u><u><strong>é</strong></u><u><strong>ma:</strong></u> <a href=\"#help-CVXBO\" data-topic=\"CVXBO\"><span style=\"color:#008000\">Ovl</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">dac</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> prvky Display range</span></a></p>\n<p style=\"margin-left:16px;\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>klad:</strong></u> <a href=\"#help-CVYCO\" data-topic=\"CVYCO\"><span style=\"color:#008000\">Nastaven</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> rozsahu hodnot</span></a></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><span id=\"help-_4EHD2\"></span><em>Velikost obrazu</em> určuje rozlišení výsledné bitmapy. Pokud toto rozlišení neodpovídá rozsahům zobrazení, bude výsledek &quot;roztažen&quot; na zadané rozměry obrázku. Toto může vést k nechtěným deformacím (kruhy na elipsy apod.), čemuž lze předejít pomocí funkce <strong>Adapt display range</strong> (viz. Ovládací prvky Image size).</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"margin-left:17px;\"><strong>Image size:</strong></p>\n<p style=\"margin-left:16px;\"><strong>Horizontal</strong> <em>(Vodorovn</em><em>ě</em><em>)</em>: Horizontální rozlišení obrazu v pixelech.</p>\n<p style=\"margin-left:16px;\"><strong>Vertical</strong> <em>(Svisle)</em>: Vertikální rozlišení obrazu v pixelech.</p>\n<p style=\"margin-left:17px;\">&nbsp;</p>\n<p style=\"margin-left:16px;\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>buzn</strong></u><u><strong>é</strong></u><u><strong> t</strong></u><u><strong>é</strong></u><u><strong>ma:</strong></u> <a href=\"#help-CVY0O\" data-topic=\"CVY0O\"><span style=\"color:#008000\">Ovl</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">dac</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> prvky Image size</span></a></p>\n<p style=\"margin-left:16px;\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>klad:</strong></u> <a href=\"#help-MM7XS4\" data-topic=\"MM7XS4\"><span style=\"color:#008000\">Nastaven</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> velikosti obrazu</span></a></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"karty\">↗</button> Další příbuzná témata</p>",
+      "prev": "MM7WV4",
+      "next": "CVY.O"
+    },
+    "MM7WX4": {
+      "title": "Ovládací prvky rozsahu zobrazení",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Ovl</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>dac</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> prvky rozsahu zobrazen</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Veškerá zvětšení za použití tlačítek se provádějí s koeficientem uvedeným v poli <strong>Zoom ratio</strong>, posuny naopak s parametrem <strong>Step</strong>. Implicitní hodnoty (dvojnásobná změna velikosti, posun o <em>10%</em>) lze obnovit tlačítkem <strong>Default</strong>.</p>\n<p style=\"text-align:center;\">&nbsp;</p>\n<p style=\"\"><strong>Display range</strong> <em>(Rozsah zobrazen</em><em>í</em><em>):</em></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm1.png\" alt=\"Ilustrace z nápovědy\"><img src=\"port/help-data/bm3.png\" alt=\"Ilustrace z nápovědy\"><img src=\"port/help-data/bm2.png\" alt=\"Ilustrace z nápovědy\"><img src=\"port/help-data/bm4.png\" alt=\"Ilustrace z nápovědy\"> - posun intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm5.png\" alt=\"Ilustrace z nápovědy\"> - vycentrování intervalu (střed na bod [0,0]).</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm6.png\" alt=\"Ilustrace z nápovědy\"> - zmenšení intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm7.png\" alt=\"Ilustrace z nápovědy\"> - zvětšení intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:65px minmax(0,1fr)\"><span></span><span>Podskupina <strong>X-axis</strong> <em>(Osa X)</em>, <strong>Y-axis</strong> <em>(Osa Y)</em>:</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span><strong>From</strong> <em>(Od)</em>, <strong>To</strong> <em>(Do)</em> - udává rozsah <a href=\"#help-12DQLH9\" data-topic=\"12DQLH9\"><span style=\"color:#008000\">intervalu zobrazen</span><span style=\"color:#008000\">í</span></a> na dané ose.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm8.png\" alt=\"Ilustrace z nápovědy\"><img src=\"port/help-data/bm9.png\" alt=\"Ilustrace z nápovědy\"> - zrcadlové obrácení intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm6.png\" alt=\"Ilustrace z nápovědy\"> - prodloužení intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm7.png\" alt=\"Ilustrace z nápovědy\"> - zkrácení intervalu.</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"karty\">↗</button> Příbuzná témata</p>",
+      "next": "CVXBO"
+    },
+    "CVXAO": {
+      "title": "Příklad k nastavení rozsahu zobrazení",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>P</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ř</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>klad k nastaven</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> rozsahu zobrazen</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Pokud zadáte hodnoty odpovídající položek karty <strong>Display parameters</strong> následovně:</p>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"margin-left:17.3333px;grid-template-columns:98.3333px minmax(0,1fr)\"><span><strong>X-axis</strong> - <strong>From</strong>:</span><span>-10</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:51.6667px 48px minmax(0,1fr)\"><span></span><span><strong>To</strong>:</span><span>6</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:17.3333px;grid-template-columns:98.3333px minmax(0,1fr)\"><span><strong>Y-axis</strong> - <strong>From</strong>:</span><span>-3.5</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:51.6667px 48px minmax(0,1fr)\"><span></span><span><strong>To</strong>:</span><span>5</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">bude mít zobrazovaný výřez z grafu funkce následující rozměry a polohu:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm10.png\" alt=\"Ilustrace z nápovědy\"></p>"
+    },
+    "CVXBO": {
+      "title": "Ovládací prvky rozsahu hodnot",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Ovl</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>dac</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> prvky rozsahu hodnot</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Veškerá zvětšení za použití tlačítek se provádějí s koeficientem uvedeným v poli <strong>Zoom ratio</strong>, posuny naopak s parametrem <strong>Step</strong>. Implicitní hodnoty (dvojnásobná změna velikosti, posun o <em>10%</em>) lze obnovit tlačítkem <strong>Default</strong>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Value range</strong> <em>(Rozsah hodnot):</em></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><strong>From</strong> <em>(Od)</em>, <strong>To</strong> <em>(Do)</em> - udává interval <a href=\"#help-P5CZR2\" data-topic=\"P5CZR2\"><span style=\"color:#008000\">rozsahu hodnot</span></a>.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm3.png\" alt=\"Ilustrace z nápovědy\"><img src=\"port/help-data/bm4.png\" alt=\"Ilustrace z nápovědy\"> - posun intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm6.png\" alt=\"Ilustrace z nápovědy\"> - zmenšení intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><img src=\"port/help-data/bm7.png\" alt=\"Ilustrace z nápovědy\"> - zvětšení intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><strong>Get range from last image</strong> <em>(Pou</em><em>ž</em><em>ij rozsahy z posledn</em><em>í</em><em>ho vypo</em><em>č</em><em>ten</em><em>é</em><em>ho obrazu)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span>- nastaví <strong>Value range</strong> na minimální a maximální hodnotu z posledního provedeného výpočtu. Tyto hodnoty jsou zobrazeny na dolní liště okna s <a href=\"#help-MM7WS4\" data-topic=\"MM7WS4\"><span style=\"color:#008000\">v</span><span style=\"color:#008000\">ý</span><span style=\"color:#008000\">sledn</span><span style=\"color:#008000\">ý</span><span style=\"color:#008000\">m obrazem</span></a>.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><strong>Get range from last preview</strong> <em>(Pou</em><em>ž</em><em>ij rozsahy z posledn</em><em>í</em><em>ho vypo</em><em>č</em><em>ten</em><em>é</em><em>ho n</em><em>á</em><em>hledu)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:133px minmax(0,1fr)\"><span></span><span>- nastaví <strong>Value range</strong> na minimální a maximální hodnotu z posledního výpočteného <a href=\"#help-CVX.O\" data-topic=\"CVX.O\"><span style=\"color:#008000\">n</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">hledu</span></a>.</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"karty\">↗</button> Příbuzná témata</p>",
+      "prev": "MM7WX4",
+      "next": "CVY0O"
+    },
+    "CVYCO": {
+      "title": "Příklad k rozsahu hodnot a obarvování",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>P</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ř</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>kla</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>d k rozsahu hodnot a obarvov</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>n</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Pokud bude obarvení nastaveno takto:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm11.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">a rozsah hodnot bude nastaven na</p>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:71.6667px minmax(0,1fr)\"><span><strong>From</strong>:</span><span>-6.5</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:75.6667px minmax(0,1fr)\"><span><strong>To</strong>:</span><span>3.5</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">pak budou všechny hodnoty menší než -6.5 obarveny tyrkysově, zatímco hodnoty větší než 3.5 budou převedeny na barvu žlutou. Hodnota -4 odpovídá barvě černé, protože se nachází na 25% vzdálenosti z -6.5 do 3.5. Hodnota -1.5 bude transformována na červenou (50%).</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm12.png\" alt=\"Ilustrace z nápovědy\"></p>"
+    },
+    "CVY0O": {
+      "title": "Ovládací prvky velikosti obrazu",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Ovl</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>á</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>dac</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> prvky velikosti obrazu</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Image size</strong> <em>(Velikost obr</em><em>á</em><em>zku)</em>:</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><strong>Horizontal </strong><em>(Vodorovn</em><em>á</em><em>)</em> - vodorovné <a href=\"#help-_4EHD2\" data-topic=\"_4EHD2\"><span style=\"color:#008000\">rozli</span><span style=\"color:#008000\">š</span><span style=\"color:#008000\">en</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> obrazu</span></a>.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><strong>Vertical </strong><em>(Svisl</em><em>á</em><em>)</em> - svislé <a href=\"#help-_4EHD2\" data-topic=\"_4EHD2\"><span style=\"color:#008000\">rozli</span><span style=\"color:#008000\">š</span><span style=\"color:#008000\">en</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\"> obrazu</span></a>.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><strong>Predefined resolutions</strong> <em>(P</em><em>ř</em><em>eddefinovan</em><em>á</em><em> rozli</em><em>š</em><em>en</em><em>í</em><em>)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span><em> </em>- nastaví horizontální a vertikální rozlišení na zvolenou hodnotu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span><strong>Adapt display range</strong> <em>(P</em><em>ř</em><em>izp</em><em>ů</em><em>sob rozsah zobrazen</em><em>í</em><em>)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span><em> </em>- změní velikost zobrazovaného výřezu tak, aby byl poměr stran výřezu shodný s poměrem stran velikosti obrázku, takže obrázek nebude deformovaný (viz. <a href=\"#help-MM7XS4\" data-topic=\"MM7XS4\"><span style=\"color:#008000\">p</span><span style=\"color:#008000\">ř</span><span style=\"color:#008000\">í</span><span style=\"color:#008000\">klad</span></a>).</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"karty\">↗</button> Příbuzná témata</p>",
+      "prev": "CVXBO"
+    },
+    "MM7XS4": {
+      "title": "Příklad k nastavení velikosti obrazu",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>P</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ř</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>klad k nastaven</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> velikosti obrazu</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Jestliže zvolíte funkci <strong>round (x hpt y)</strong>, rozlišení <em>160x200</em>, zobrazovaný výřez a rozsah hodnot na:</p>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"margin-left:17.3333px;grid-template-columns:98.3333px minmax(0,1fr)\"><span><strong>X-axis</strong> - <strong>From</strong>:</span><span>-1</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:51.6667px 52px minmax(0,1fr)\"><span></span><span><strong>To</strong>:</span><span>1</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:17.3333px;grid-template-columns:98.3333px minmax(0,1fr)\"><span><strong>Y-axis</strong> - <strong>From</strong>:</span><span>-1</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:51.6667px 52px minmax(0,1fr)\"><span></span><span><strong>To</strong>:</span><span>1</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:139.667px minmax(0,1fr)\"><span><strong>Value range</strong> - <strong>From</strong>:</span><span>0</span></div>\n<div class=\"help-tab-row\" style=\"margin-left:16px;grid-template-columns:89px 52px minmax(0,1fr)\"><span></span><span><strong>To</strong>:</span><span>1</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">a obarvení jednoduché z červené do černé, pak bude mít objekt ve výsledném obrazu tvar elipsy (ač je ve skutečnosti kruhový - viz. preview), jelikož byl přizpůsoben na rozlišení obrazu:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm13.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Po stisknutí tlačítka <strong>Adapt display range</strong> budou rozměry výřezu přizpůsobeny rozlišení obrazu a obraz již nebude deformován:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm14.png\" alt=\"Ilustrace z nápovědy\"></p>"
+    },
+    "CVY.O": {
+      "title": "Karta Colors (Obarvení)",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Karta </strong></span><span style=\"font-size:16pt;color:#008000\"><strong>Colors</strong></span><span style=\"font-size:16pt;color:#000080\"><strong> (Obarven</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>)</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm11.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"text-align:center;\"><span style=\"font-size:8pt\">Obarvovac</span><span style=\"font-size:8pt\">í</span><span style=\"font-size:8pt\"> pruh</span></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Obarven</em><em>í</em> se používá k převodu výsledků výpočtu na barvy, z nichž je vytvořen výsledný obrázek.</p>\n<p style=\"margin-left:15.6667px;\">&nbsp;</p>\n<p style=\"\"><u><strong>Popis ovl</strong></u><u><strong>á</strong></u><u><strong>dac</strong></u><u><strong>í</strong></u><u><strong>ch prvk</strong></u><u><strong>ů</strong></u><u><strong>:</strong></u></p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Jezdec <strong>Select interval</strong> <em>(Zvol interval)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span>- Volba aktivního intervalu. Aktivní interval je označen graficky na obarvovacím pruhu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Skupina <strong>Range From</strong> <em>(</em><em>Š</em><em>i</em><em>ř</em><em>ka od)</em> <strong>to</strong> <em>(do)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span>- Začátek a konec intervalu v procentech vzhledem k šířce obarvovacího pruhu. Hraniční hodnoty 0 a 100% nelze měnit. Při změně šířky se mění i velikosti sousedních intervalů, zcela překryté intervaly se vymazávají.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Update</strong> <em>(Obnov)</em> - překreslí obarvovací pruh.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Set equal lengths</strong> <em>(Nastav shodn</em><em>é</em><em> d</em><em>é</em><em>lky)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span>- Všem intervalům nastaví shodné délky rozpočtené podle počtu intervalů.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Left / Right color</strong> <em>(Lev</em><em>á</em><em> / Prav</em><em>á</em><em> barva)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span>- Určuje levou a pravou barvu použitou při obarvování aktuálního intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>NaN color</strong> <em>(Barva pro nedefinovan</em><em>é</em><em> hodnoty)</em></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:131.667px minmax(0,1fr)\"><span></span><span>- Nastavení této barvy nezávisí na intervalech. Používá se pro obarvení bodů, ve kterých nemá <a href=\"#help-JEUQNL\" data-topic=\"JEUQNL\"><span style=\"color:#008000\">funkce</span></a> definován výsledek (např. <strong>ln -1</strong>, více viz. výsledné hodnoty <a href=\"#help-JEUQIL\" data-topic=\"JEUQIL\"><span style=\"color:#008000\">oper</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">tor</span><span style=\"color:#008000\">ů</span></a>).</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Lišta s <em>nastaven</em><em>í</em><em>m efektu</em> - určuje <a href=\"#help-MM7XV4\" data-topic=\"MM7XV4\"><span style=\"color:#008000\">efekt</span></a> (způsob obarvení) pro aktuální interval.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Lišta s <em>nastaven</em><em>í</em><em>m interpolace</em> - určuje druh <a href=\"#help-MM7XX4\" data-topic=\"MM7XX4\"><span style=\"color:#008000\">interpolace</span></a> pro aktuální interval.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Lišta s <em>parametry efe</em><em>kt</em><em>ů</em> - umožňuje upravovat paramery vybraného efektu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Split</strong> <em>(Rozd</em><em>ě</em><em>l)</em> - rozdělí aktuální interval na dvě shodné části.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Remove</strong> <em>(Odstra</em><em>ň</em><em>)</em> - odstraní aktuální interval a na jeho místo rozšíří interval sousední.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Swap colors</strong> <em>(Vym</em><em>ě</em><em>ň</em><em> barvy)</em> - vymění levou a pravou barvu aktuálního intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Copy</strong> <em>(Kop</em><em>í</em><em>ruj)</em> - zapamatuje si nastavení barev a efektů aktuálního intervalu.</span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:63.6667px minmax(0,1fr)\"><span></span><span>Tlačítko <strong>Paste</strong> <em>(Vlo</em><em>ž</em><em>)</em> - nastaví barvy v aktuálním intervalu podle posledního zapamatovaného intervalu.</span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>klad:</strong></u> <a href=\"#help-CVYAO\" data-topic=\"CVYAO\"><span style=\"color:#008000\">Tvorba obarven</span><span style=\"color:#008000\">í</span></a></p>\n<p style=\"\"><u><strong>P</strong></u><u><strong>ř</strong></u><u><strong>í</strong></u><u><strong>klad:</strong></u> <a href=\"#help-CVYCO\" data-topic=\"CVYCO\"><span style=\"color:#008000\">Zp</span><span style=\"color:#008000\">ů</span><span style=\"color:#008000\">sob obarvov</span><span style=\"color:#008000\">á</span><span style=\"color:#008000\">n</span><span style=\"color:#008000\">í</span></a>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"karty\">↗</button> Příbuzná témata</p>",
+      "prev": "MM7WW4"
+    },
+    "MM7XV4": {
+      "title": "Efekty",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Efekty</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Efekty</em> udávají předpis, podle kterého pomocí levé a pravé barvy vyplněn daný interval. U některých efektů je možné na sousední liště měnit další parametry.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Solid interpolation</strong> <em>(Plynul</em><em>ý</em><em> p</em><em>ř</em><em>echod)</em></p>\n<p style=\"\">Plynulý přechod přes jednotlivé odstíny z levé barvy na pravou.</p>\n<p style=\"\"><em>Parametry:</em> žádné</p>\n<p style=\"\"><img src=\"port/help-data/bm15.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Random interpolation</strong> <em>(N</em><em>á</em><em>hodn</em><em>ý</em><em> p</em><em>ř</em><em>echod)</em></p>\n<p style=\"\">Barva bodů se vybírá náhodně. Pravděpodobnost výskytu bodu levé barvy se směrem doprava snižuje, naopak pravděpodobnost výskytu pravé barvu se zvyšuje.</p>\n<p style=\"\"><em>Parametry:</em> žádné</p>\n<p style=\"\"><img src=\"port/help-data/bm16.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Pattern</strong> <em>(Vzorek)</em></p>\n<p style=\"\">Interval je vyplněn dvoubarevným vzorkem.</p>\n<p style=\"\"><em>Parametry:</em> <em>Druh vzorku</em> - viz. <a href=\"#help-MM7XW4\" data-topic=\"MM7XW4\"><span style=\"color:#008000\">druhy vzork</span><span style=\"color:#008000\">ů</span></a>.</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:67.6667px minmax(0,1fr)\"><span></span><span><strong>Invert</strong> <em>(Inverze)</em> - invertuje vzorek (změní levou barvu za pravou a naopak). Používá se, když vzorek ze dvou sousedních intervalů &quot;nepasuje&quot; dohromady.</span></div>\n<p style=\"\"><img src=\"port/help-data/bm17.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Pattern inversion</strong> <em>(Inverze vzorku)</em></p>\n<p style=\"\">Způsobí plynulý přechod ze zvoleného vzorku na jeho invertovanou podobu.</p>\n<p style=\"\"><em>Parametry:</em> viz. <strong>Pattern</strong></p>\n<p style=\"\"><img src=\"port/help-data/bm18.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Left color to pattern</strong> <em>(Lev</em><em>á</em><em> barva na vzorek)</em></p>\n<p style=\"\">Plynulý přechod z levé barvy na vzorek.</p>\n<p style=\"\"><em>Parametry:</em> viz. <strong>Pattern</strong></p>\n<p style=\"\"><img src=\"port/help-data/bm19.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Pattern to right color</strong> <em>(Vzorek na pravou barvu)</em></p>\n<p style=\"\">Plynulý přechod ze vzorku na pravou barvu.</p>\n<p style=\"\"><em>Parametry:</em> viz. <strong>Pattern</strong></p>\n<p style=\"\"><img src=\"port/help-data/bm20.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Levelling</strong> <em>(Vrstevnice)</em></p>\n<p style=\"\">Propojení bodů s přibližně shodnou výslednou hodnotou.</p>\n<p style=\"\"><em>Parametry:</em> <strong>Parameter</strong> - přípustná tolerance při porovnávání shodnosti hodnot.</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:66.3333px minmax(0,1fr)\"><span></span><span><strong>Invert</strong> - inverze barev.</span></div>\n<p style=\"\"><img src=\"port/help-data/bm21.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Left color to levelling</strong> <em>(Lev</em><em>á</em><em> barva na vrstevnice)</em></p>\n<p style=\"\">Přechod z levé barvy na vrstevnice.</p>\n<p style=\"\"><em>Parametry:</em> viz. <strong>Levelling</strong></p>\n<p style=\"\"><img src=\"port/help-data/bm22.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Levelling to right color</strong> <em>(Vrstevnice na pravou barvu)</em></p>\n<p style=\"\">Přechod z vrstevnic na pravou barvu.</p>\n<p style=\"\"><em>Parametry:</em> viz. <strong>Levelling</strong></p>\n<p style=\"\"><img src=\"port/help-data/bm23.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Random Fill</strong> <em>(N</em><em>á</em><em>hodn</em><em>á</em><em> v</em><em>ý</em><em>pl</em><em>ň</em><em>)</em></p>\n<p style=\"\">Parametrem stanovené množství bodů v intervalu je vyplněno levou barvou, zbytek barvou pravou.</p>\n<p style=\"\"><em>Parametry:</em> <strong>Parameter</strong> - procentuální zastoupení levé barvy v intervalu.</p>\n<p style=\"\"><img src=\"port/help-data/bm24.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"prehledy\">↗</button> Příbuzná témata</p>",
+      "next": "MM7XW4"
+    },
+    "MM7XW4": {
+      "title": "Vzorky",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Vzorky</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>75% gray</strong> <em>(75% </em><em>š</em><em>ed</em><em>á</em><em>)</em> -</span><span><img src=\"port/help-data/bm25.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>50% gray</strong> <em>(50% </em><em>š</em><em>ed</em><em>á</em><em>)</em> -</span><span><img src=\"port/help-data/bm26.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>25% gray</strong> <em>(25% </em><em>š</em><em>ed</em><em>á</em><em>)</em> -</span><span><img src=\"port/help-data/bm27.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>Grid</strong> <em>(M</em><em>ř</em><em>í</em><em>ž</em><em>ka)</em> -</span><span><img src=\"port/help-data/bm28.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>Squares</strong> <em>(</em><em>Š</em><em>achovnice)</em> -</span><span><img src=\"port/help-data/bm29.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>Horizontal lines</strong> <em>(Vodorovn</em><em>é</em><em> </em><em>č</em><em>á</em><em>ry)</em> -</span><span><img src=\"port/help-data/bm30.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>Vertical lines</strong> <em>(Svisl</em><em>é</em><em> </em><em>č</em><em>á</em><em>ry)</em> -</span><span><img src=\"port/help-data/bm31.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<div class=\"help-tab-row\" style=\"grid-template-columns:211.667px minmax(0,1fr)\"><span><strong>Diagonal lines</strong> <em>(</em><em>Š</em><em>ikm</em><em>é</em><em> </em><em>č</em><em>á</em><em>ry)</em> -</span><span><img src=\"port/help-data/bm32.png\" alt=\"Ilustrace z nápovědy\"></span></div>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"prehledy\">↗</button> Příbuzná témata</p>",
+      "prev": "MM7XV4",
+      "next": "MM7XX4"
+    },
+    "MM7XX4": {
+      "title": "Interpolace",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>Interpolace</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><em>Druh interpolace</em> určuje, jakým způsobem budou prováděny přechody barev (vzorků, vrstevnic). Nastavení interpolace nemá vliv na <a href=\"#help-MM7XV4\" data-topic=\"MM7XV4\"><span style=\"color:#008000\">efekty</span></a> <strong>Pattern</strong> a <strong> Levelling</strong> (jelikož u nich nedochází k žádnému přechodu).</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Square interpolation</strong> - Interpolace po parabole; střední barva je v 70.71% intervalu.</p>\n<p style=\"margin-left:18.3333px;\"><img src=\"port/help-data/bm33.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Linear interpolation</strong> - Rovnoměrná lineární interpolace; střední barva je v 50% intervalu.</p>\n<p style=\"margin-left:18.3333px;\"><img src=\"port/help-data/bm34.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\"><strong>Square root interpolation</strong> - Interpolace po inverzní parabole; střední barva je v 25% intervalu.</p>\n<p style=\"margin-left:18.3333px;\"><img src=\"port/help-data/bm35.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"margin-left:18.3333px;\">&nbsp;</p>\n<p style=\"margin-left:18.3333px;\">&nbsp;</p>\n<p style=\"\"><button class=\"help-related\" type=\"button\" aria-label=\"Příbuzná témata\" data-related=\"prehledy\">↗</button> Příbuzná témata</p>",
+      "prev": "MM7XW4"
+    },
+    "CVYAO": {
+      "title": "Příklad tvorby obarvení",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#000080\"><strong>P</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>ř</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>klad tvorby obarven</strong></span><span style=\"font-size:16pt;color:#000080\"><strong>í</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Spusťte program, zanechte všude implicitní nastavení a klikněte na kartu <strong>Colors</strong>.</p>\n<p style=\"\">Následujte tento postup:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"margin-left:17.3333px;\"><strong>1.</strong> Klikněte na tlačítko <strong>Split</strong>.</p>\n<p style=\"margin-left:17.3333px;\"><strong>2.</strong> Pomocí běžce <strong>Select interval</strong> vyberte druhý interval.</p>\n<p style=\"margin-left:17.3333px;\"><strong>3.</strong> Stiskněte <strong>Swap color</strong>.</p>\n<p style=\"margin-left:17.3333px;\"><strong>4.</strong> Zvolte efekt <strong>Solid interpolation</strong>, pravou barvu černou, levou barvu ponechejte žlutou.</p>\n<p style=\"margin-left:17.3333px;\"><strong>5.</strong> Vyberte první interval, opět dejte <strong>Split</strong>.</p>\n<p style=\"margin-left:17.3333px;\"><strong>6.</strong> U současného prvního intervalu nastavte efekt <strong>Left color to pattern</strong>.</p>\n<p style=\"margin-left:17.3333px;\"><strong>7.</strong> U intervalu druhého vyberte efekt <strong>Pattern to right color</strong>.</p>\n<p style=\"margin-left:17.3333px;\"><strong>8.</strong> Za vzorek u prvních dvou intervalů vyberte <strong>Grid</strong>.</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Nyní by měl obarvovací pruh vypadat následovně:</p>\n<p style=\"\">&nbsp;</p>\n<p style=\"text-align:center;\"><img src=\"port/help-data/bm36.png\" alt=\"Ilustrace z nápovědy\"></p>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">Pokračujte v experimentování a seznamování se s ovládacími prvky.</p>"
+    },
+    "JRXL26": {
+      "title": "Secret",
+      "html": "<h2 style=\"\"><span style=\"font-size:16pt;color:#800000\"><strong>Secret topic</strong></span></h2>\n<p style=\"\">&nbsp;</p>\n<p style=\"\">CONGRATULATIONS: You have found a secret topic. Very nice … Btw have you found WinQUANT‘s secret window?</p>"
+    }
+  },
+  "anchors": {
+    "12DQLH9": "MM7WW4",
+    "P5CZR2": "MM7WW4",
+    "_4EHD2": "MM7WW4"
+  },
+  "contexts": {
+    "110": "CVX0O",
+    "120": "MM7WS4",
+    "130": "CVX.O",
+    "140": "CVX_O",
+    "150": "MM7WV4",
+    "160": "MM7WW4",
+    "170": "MM7WX4",
+    "180": "CVXAO",
+    "190": "CVXBO",
+    "100": "CVXCO",
+    "210": "CVY0O",
+    "220": "MM7XS4",
+    "230": "CVY.O",
+    "250": "MM7XV4",
+    "260": "MM7XW4",
+    "270": "MM7XX4",
+    "280": "CVYAO",
+    "200": "CVYCO",
+    "10": "JEUQFL",
+    "25": "JEUQGG",
+    "20": "JEUQGL",
+    "30": "JEUQHL",
+    "40": "JEUQIL",
+    "50": "JEUQJL",
+    "60": "JEUQKL",
+    "70": "JEUQLL",
+    "80": "JEUQML",
+    "90": "JEUQNL"
+  },
+  "contents": [
+    {
+      "level": 1,
+      "label": "Stručný obsah",
+      "topic": "JEUQFL"
+    },
+    {
+      "level": 1,
+      "label": "O programu",
+      "topic": "JEUQGL"
+    },
+    {
+      "level": 1,
+      "label": "Principy funkce programu",
+      "topic": "JEUQGG"
+    },
+    {
+      "level": 1,
+      "label": "Základy práce s programem",
+      "topic": "JEUQHL"
+    },
+    {
+      "level": 1,
+      "label": "Přehled ovládacích prvků",
+      "topic": "CVX.O"
+    },
+    {
+      "level": 1,
+      "label": "Hlavní okno",
+      "topic": null
+    },
+    {
+      "level": 2,
+      "label": "Hlavní menu",
+      "topic": "CVXCO"
+    },
+    {
+      "level": 2,
+      "label": "Lišta záložek",
+      "topic": "CVX_O"
+    },
+    {
+      "level": 2,
+      "label": "Karta Equation (Funkce)",
+      "topic": "MM7WV4"
+    },
+    {
+      "level": 2,
+      "label": "Karta Display parameters (Parametry zobrazení)",
+      "topic": "MM7WW4"
+    },
+    {
+      "level": 2,
+      "label": "Ovládací prvky Display parameters",
+      "topic": null
+    },
+    {
+      "level": 3,
+      "label": "Ovládací prvky rozsahu zobrazení",
+      "topic": "MM7WX4"
+    },
+    {
+      "level": 3,
+      "label": "Ovládací prvky rozsahu hodnot",
+      "topic": "CVXBO"
+    },
+    {
+      "level": 3,
+      "label": "Ovládací prvky velikosti obrazu",
+      "topic": "CVY0O"
+    },
+    {
+      "level": 1,
+      "label": "Karta Colors (Obarvení)",
+      "topic": "CVY.O"
+    },
+    {
+      "level": 1,
+      "label": "Další okna",
+      "topic": null
+    },
+    {
+      "level": 2,
+      "label": "Image (Výsledný obraz)",
+      "topic": "MM7WS4"
+    },
+    {
+      "level": 2,
+      "label": "Bookmark manager (Správce záložek)",
+      "topic": "CVX0O"
+    },
+    {
+      "level": 1,
+      "label": "Konstrukce funkcí",
+      "topic": null
+    },
+    {
+      "level": 2,
+      "label": "Equation (Funkce)",
+      "topic": "JEUQNL"
+    },
+    {
+      "level": 2,
+      "label": "Operátory",
+      "topic": "JEUQIL"
+    },
+    {
+      "level": 2,
+      "label": "Pořadí vyhodnocování operátorů",
+      "topic": "JEUQML"
+    },
+    {
+      "level": 1,
+      "label": "Přehledy",
+      "topic": null
+    },
+    {
+      "level": 2,
+      "label": "Binární operátory",
+      "topic": "JEUQJL"
+    },
+    {
+      "level": 2,
+      "label": "Unární operátory",
+      "topic": "JEUQKL"
+    },
+    {
+      "level": 2,
+      "label": "Nulární operátory",
+      "topic": "JEUQLL"
+    },
+    {
+      "level": 2,
+      "label": "Efekty",
+      "topic": "MM7XV4"
+    },
+    {
+      "level": 2,
+      "label": "Vzorky",
+      "topic": "MM7XW4"
+    },
+    {
+      "level": 2,
+      "label": "Interpolace",
+      "topic": "MM7XX4"
+    },
+    {
+      "level": 1,
+      "label": "Příklady",
+      "topic": null
+    },
+    {
+      "level": 2,
+      "label": "Příklad k nastavení rozsahu zobrazení",
+      "topic": "CVXAO"
+    },
+    {
+      "level": 2,
+      "label": "Příklad k rozsahu hodnot a obarvování",
+      "topic": "CVYCO"
+    },
+    {
+      "level": 2,
+      "label": "Příklad k nastavení velikosti obrazu",
+      "topic": "MM7XS4"
+    },
+    {
+      "level": 2,
+      "label": "Příklad tvorby obarvení",
+      "topic": "CVYAO"
+    }
+  ],
+  "keywords": {
+    "25% gray": [
+      "MM7XW4"
+    ],
+    "50% gray": [
+      "MM7XW4"
+    ],
+    "75% gray": [
+      "MM7XW4"
+    ],
+    "Abort": [
+      "MM7WS4"
+    ],
+    "About": [
+      "CVXCO"
+    ],
+    "Adapt display range": [
+      "CVY0O"
+    ],
+    "Barvy": [
+      "CVY.O"
+    ],
+    "Binární operátory": [
+      "JEUQJL"
+    ],
+    "Bookmark manager": [
+      "CVX0O"
+    ],
+    "Calculator-like input": [
+      "MM7WV4"
+    ],
+    "Colors": [
+      "CVY.O"
+    ],
+    "Copy, Bookmark manager": [
+      "CVX0O"
+    ],
+    "Čísla": [
+      "JEUQNL"
+    ],
+    "Default, rozsah hodnot": [
+      "CVXBO"
+    ],
+    "Default,rozsah zobrazení": [
+      "MM7WX4"
+    ],
+    "Delete": [
+      "CVX0O"
+    ],
+    "Diagonal lines": [
+      "MM7XW4"
+    ],
+    "Direct keyboard input": [
+      "MM7WV4"
+    ],
+    "Display": [
+      "CVX.O"
+    ],
+    "Display parameters": [
+      "MM7WW4"
+    ],
+    "Display range": [
+      "MM7WW4"
+    ],
+    "Display range, příklad": [
+      "CVXAO"
+    ],
+    "Display range,ovládací prvky": [
+      "MM7WX4"
+    ],
+    "Efekty": [
+      "MM7XV4"
+    ],
+    "Equation": [
+      "JEUQNL"
+    ],
+    "Equation, ovládací karta": [
+      "MM7WV4"
+    ],
+    "Exit": [
+      "CVXCO",
+      "CVX.O"
+    ],
+    "File": [
+      "CVXCO"
+    ],
+    "Funkce": [
+      "MM7WV4",
+      "JEUQNL"
+    ],
+    "Get range from last image": [
+      "CVXBO"
+    ],
+    "Get range from last preview": [
+      "CVXBO"
+    ],
+    "Grid": [
+      "MM7XW4"
+    ],
+    "Help": [
+      "CVXCO"
+    ],
+    "Hlavní menu": [
+      "CVXCO"
+    ],
+    "Horizontal lines": [
+      "MM7XW4"
+    ],
+    "Image": [
+      "MM7WS4"
+    ],
+    "Image size": [
+      "MM7WW4"
+    ],
+    "Image size, ovládací prvky": [
+      "CVY0O"
+    ],
+    "Image size, příklad": [
+      "MM7XS4"
+    ],
+    "Input type": [
+      "MM7WV4"
+    ],
+    "Interpolace": [
+      "MM7XX4"
+    ],
+    "Invert": [
+      "MM7XV4"
+    ],
+    "Karty, colors": [
+      "CVY.O"
+    ],
+    "Karty, display parameters": [
+      "MM7WW4"
+    ],
+    "Karty, equation": [
+      "MM7WV4"
+    ],
+    "Left color to levelling": [
+      "MM7XV4"
+    ],
+    "Left color to patern": [
+      "MM7XV4"
+    ],
+    "Levelling": [
+      "MM7XV4"
+    ],
+    "Levelling to right color": [
+      "MM7XV4"
+    ],
+    "Linear interpolation": [
+      "MM7XX4"
+    ],
+    "Lišta záložek": [
+      "CVX_O"
+    ],
+    "Load import file": [
+      "CVX0O"
+    ],
+    "Maximal value": [
+      "MM7WS4"
+    ],
+    "Maximální hodnota": [
+      "MM7WS4"
+    ],
+    "Menu": [
+      "CVXCO"
+    ],
+    "Minimal value": [
+      "MM7WS4"
+    ],
+    "Minimální hodnota": [
+      "MM7WS4"
+    ],
+    "New": [
+      "CVXCO"
+    ],
+    "Nulární operátory": [
+      "JEUQLL"
+    ],
+    "Obarvení": [
+      "CVY.O"
+    ],
+    "Obarvení, příklady": [
+      "CVYAO",
+      "CVYCO"
+    ],
+    "Open": [
+      "CVXCO"
+    ],
+    "Operátory": [
+      "JEUQIL"
+    ],
+    "Operátory, vyhodnocování": [
+      "JEUQML"
+    ],
+    "Ovládací prvky": [
+      "CVX.O"
+    ],
+    "Parametry zobrazení": [
+      "MM7WW4"
+    ],
+    "Pattern inversion": [
+      "MM7XV4"
+    ],
+    "Pattern to right color": [
+      "MM7XV4"
+    ],
+    "Pattern, efekty": [
+      "MM7XV4"
+    ],
+    "Pattern, vzorky": [
+      "MM7XW4"
+    ],
+    "Predefined resolution": [
+      "CVY0O"
+    ],
+    "Preferences": [
+      "MM7WS4"
+    ],
+    "Preview": [
+      "CVX.O"
+    ],
+    "Proměnná": [
+      "JEUQNL"
+    ],
+    "Random fill": [
+      "MM7XV4"
+    ],
+    "Random interpolation": [
+      "MM7XV4"
+    ],
+    "Range, display range": [
+      "MM7WW4"
+    ],
+    "Range, value range": [
+      "MM7WW4"
+    ],
+    "Read bookmark": [
+      "CVX_O"
+    ],
+    "Rename": [
+      "CVX0O"
+    ],
+    "Rozlišení obrazu": [
+      "MM7WW4"
+    ],
+    "Rozlišení obrazu, ovládací prvky": [
+      "CVY0O"
+    ],
+    "Rozlišení obrazu, příklad": [
+      "MM7XS4"
+    ],
+    "Rozsah hodnot": [
+      "MM7WW4"
+    ],
+    "Rozsah hodnot, příklad": [
+      "CVYCO"
+    ],
+    "Rozsah hodnot,ovládací prvky": [
+      "CVXBO"
+    ],
+    "Rozsah zobrazení": [
+      "MM7WW4"
+    ],
+    "Rozsah zobrazení, příklad": [
+      "CVXAO"
+    ],
+    "Rozsah zobrazení,ovládací prvky": [
+      "MM7WX4"
+    ],
+    "Save": [
+      "CVXCO"
+    ],
+    "Save as...": [
+      "CVXCO"
+    ],
+    "Save image": [
+      "MM7WS4"
+    ],
+    "Solid interpolation": [
+      "MM7XV4"
+    ],
+    "Sort": [
+      "CVX0O"
+    ],
+    "Správce záložek": [
+      "CVX0O"
+    ],
+    "Square interpolation": [
+      "MM7XX4"
+    ],
+    "Square root interpolation": [
+      "MM7XX4"
+    ],
+    "Squares": [
+      "MM7XW4"
+    ],
+    "Step,rozsah hodnot": [
+      "CVXBO"
+    ],
+    "Step,rozsah zobrazení": [
+      "MM7WX4"
+    ],
+    "Syntax funkcí": [
+      "JEUQNL"
+    ],
+    "Unární operátory": [
+      "JEUQKL"
+    ],
+    "Value range": [
+      "MM7WW4"
+    ],
+    "Value range, příklad": [
+      "CVYCO"
+    ],
+    "Value range,ovládací prvky": [
+      "CVXBO"
+    ],
+    "Velikost obrazu": [
+      "MM7WW4"
+    ],
+    "Velikost obrazu, ovládací prvky": [
+      "CVY0O"
+    ],
+    "Velikost obrazu, příklad": [
+      "MM7XS4"
+    ],
+    "Vertical lines": [
+      "MM7XW4"
+    ],
+    "Výsledný obraz": [
+      "MM7WS4"
+    ],
+    "Vzorky": [
+      "MM7XW4"
+    ],
+    "Write bookmark": [
+      "CVX_O"
+    ],
+    "Zoom ratio,rozsah hodnot": [
+      "CVXBO"
+    ],
+    "Zoom ratio,rozsah zobrazení": [
+      "MM7WX4"
+    ]
+  },
+  "associates": {
+    "karty": [
+      "MM7WW4",
+      "MM7WX4",
+      "CVY.O",
+      "MM7WV4",
+      "CVXBO",
+      "CVY0O"
+    ],
+    "operatory": [
+      "JEUQJL",
+      "JEUQKL",
+      "JEUQML",
+      "JEUQLL",
+      "JEUQIL"
+    ],
+    "prehledy": [
+      "MM7XV4",
+      "MM7XW4",
+      "MM7XX4"
+    ]
+  }
+}

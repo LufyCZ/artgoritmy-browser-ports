@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit Mozaic Generator</title><link rel="icon" href="data:,"><link rel="stylesheet" href="port/style.css"></head>
+<body>
+<main id="Form1" aria-label="Circuit Mozaic Generator">
+  <div id="ScrollBox1"><canvas id="Image1" width="1350" height="1350" aria-label="Náhled mozaiky"></canvas></div>
+  <aside id="Panel1">
+    <fieldset id="GroupBox2"><legend>Vzor</legend>
+      <button id="Button3">Načíst vzor ze souboru</button>
+      <button id="Button7" disabled>Uložit vzor do souboru</button>
+      <button id="Button4">Definovat vzor</button>
+    </fieldset>
+    <fieldset id="GroupBox3"><legend>Nastavení mozaiky</legend>
+      <label class="row" style="top:24px" for="Image5">Barva pozadí</label><button id="Image5" type="button" class="colorSwatch" data-color="#ffffff" aria-label="Barva pozadí" style="top:25px;background:#ffffff"></button>
+      <label class="row" style="top:50px" for="Image6">Barva čar</label><button id="Image6" type="button" class="colorSwatch" data-color="#000000" aria-label="Barva čar" style="top:48px;background:#000000"></button>
+      <button id="Button1">Náhled</button>
+      <label class="row" style="top:78px" for="SpinEdit1">Tloušťka čar</label><input id="SpinEdit1" type="text" role="spinbutton" inputmode="decimal" min="1" max="50" value="5" style="top:75px"><span class="unit" style="top:78px">px</span>
+      <label class="row" style="top:134px" for="SpinEdit2">Počet čar</label><input id="SpinEdit2" type="text" role="spinbutton" inputmode="decimal" min="1" max="50" value="4" style="top:131px">
+      <label class="row" style="top:162px" for="SpinEdit3">Počet sloupců</label><input id="SpinEdit3" type="text" role="spinbutton" inputmode="decimal" min="1" max="100" value="5" style="top:159px">
+      <label class="row" style="top:190px" for="SpinEdit4">Počet řádků</label><input id="SpinEdit4" type="text" role="spinbutton" inputmode="decimal" min="1" max="100" value="5" style="top:187px">
+      <label class="row" style="top:106px" for="SpinEdit5">Tloušťka mezer</label><input id="SpinEdit5" type="text" role="spinbutton" inputmode="decimal" min="1" max="50" value="5" style="top:103px"><span class="unit" style="top:106px">px</span>
+    </fieldset>
+    <fieldset id="GroupBox1"><legend>Export</legend>
+      <select id="ComboBox1" aria-label="Rozlišení"><option>Normální rozlišení</option><option>Vysoké rozlišení</option></select>
+      <output id="Label9">675 x 675</output><button id="Button2">Export</button>
+    </fieldset>
+  </aside>
+</main>
+<dialog id="Form2" aria-labelledby="editorTitle">
+  <header class="titlebar"><span id="editorTitle">Vzor</span><button class="close" aria-label="Zavřít">×</button></header>
+  <div class="editor-controls">
+    <label for="Form2SpinEdit1">Počet sloupců</label><input id="Form2SpinEdit1" type="text" inputmode="numeric" role="spinbutton" min="1" max="50" value="3">
+    <label for="Form2SpinEdit2">Počet řádků</label><input id="Form2SpinEdit2" type="text" inputmode="numeric" role="spinbutton" min="1" max="50" value="3">
+    <button id="Form2Button1">Ok</button><button id="Form2Button2">Zrušit</button>
+  </div>
+  <div id="gridFrame">
+    <div id="gridViewport"><div id="DrawGrid1" role="grid" aria-label="Vzor"></div></div>
+    <div class="gridScrollbar" data-axis="horizontal" role="scrollbar" aria-label="Posun sloupců" aria-controls="DrawGrid1" aria-orientation="horizontal" aria-valuemin="0" hidden>
+      <span class="gridScrollArrow" data-step="-1"></span><span class="gridScrollTrack"><span class="gridScrollThumb"></span></span><span class="gridScrollArrow" data-step="1"></span>
+    </div>
+    <div class="gridScrollbar" data-axis="vertical" role="scrollbar" aria-label="Posun řádků" aria-controls="DrawGrid1" aria-orientation="vertical" aria-valuemin="0" hidden>
+      <span class="gridScrollArrow" data-step="-1"></span><span class="gridScrollTrack"><span class="gridScrollThumb"></span></span><span class="gridScrollArrow" data-step="1"></span>
+    </div>
+  </div>
+  <div id="Panel2"><div id="DrawGrid2" role="grid" aria-label="Části vzoru"></div></div>
+</dialog>
+<dialog id="OpenDialog" aria-labelledby="openTitle">
+  <header class="titlebar"><span id="openTitle">Open</span><button class="close" aria-label="Zavřít">×</button></header>
+  <div class="folder-controls" hidden><output aria-label="Location"></output><button type="button" data-choose-folder>Choose folder…</button><button type="button" data-reset-folder>Use examples and uploads</button></div>
+  <select id="files" size="9" aria-label="Soubory"></select>
+  <label class="file-label" for="openFilename">File name:</label><input id="openFilename" type="text">
+  <div class="file-controls"><button id="browse">Procházet…</button><button id="openFile">Open</button><button class="close">Cancel</button></div>
+  <p>Data files (*.dat)</p><input id="OpenDialog1" type="file" hidden>
+</dialog>
+<dialog id="SaveDialog" aria-labelledby="saveTitle">
+  <header class="titlebar"><span id="saveTitle">Save As</span><button class="close" aria-label="Zavřít">×</button></header>
+  <div class="folder-controls" hidden><output aria-label="Location"></output><button type="button" data-choose-folder>Choose folder…</button><button type="button" data-reset-folder>Use downloads</button></div>
+  <label class="file-label" for="filename">File name:</label><input id="filename" type="text">
+  <label class="file-label" for="filetype">Save as type:</label><select id="filetype"></select>
+  <div class="file-controls"><button id="saveFile">Save</button><button class="close">Cancel</button></div>
+</dialog>
+<template id="ColorDialogTemplate">
+  <dialog class="circuitColorPopup" aria-labelledby="colorTitle">
+    <header class="titlebar"><span id="colorTitle"></span><button class="close" type="button" aria-label="Zavřít">×</button></header>
+    <footer></footer>
+  </dialog>
+</template>
+<dialog id="MessageDialog" aria-labelledby="messageTitle">
+  <header class="titlebar"><span id="messageTitle">Circuit Mozaic Generator</span><button class="close" aria-label="Zavřít">×</button></header>
+  <p id="message"></p><button class="close" autofocus>OK</button>
+</dialog>
+<script type="module" src="port/Unit1.js"></script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MoireMaker</title><link rel="icon" href="data:,"><link rel="stylesheet" href="port/style.css"></head>
+<body><main id="mainWindow" aria-label="MoireMaker" tabindex="-1">
+<nav id="menuPanel" aria-label="Menu"><details id="fileMenu"><summary tabindex="-1">File</summary><div class="menu" role="menu"><button id="loadParams" role="menuitem">Load params <span>Ctrl+O</span></button><button id="saveParams" role="menuitem">Save params <span>Ctrl+S</span></button><button id="exportBitmap" role="menuitem">Export bitmap <span>Ctrl+E</span></button><button id="exitMBtn" role="menuitem">Exit <span>Alt+X</span></button></div></details><details id="helpMenu"><summary tabindex="-1">Help</summary><div class="menu" role="menu"><button id="aboutMoireMaker" role="menuitem">About MoireMaker <span>F1</span></button></div></details></nav>
+<label class="caption" style="top:29px" for="zoomTB">View zoom:</label>
+<div id="zoomCombo">
+  <input id="zoomTB" value="100 %" autocomplete="off" role="combobox" aria-controls="zooms" aria-expanded="false" aria-autocomplete="none">
+  <button type="button" id="zoomArrow" tabindex="-1" aria-label="Zoom presets" aria-controls="zooms">▾</button>
+  <div id="zooms" role="listbox" aria-label="Zoom presets" hidden></div>
+</div>
+<b class="caption" style="top:69px">Top left corner:</b>
+<div class="number" style="top:85px" data-field="yMin" data-min="-65535" data-max="65535" data-places="0"><input id="yMinTB" aria-label="Top left corner Y" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase top left Y">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease top left Y">▾</button></div></div>
+<div class="number" style="top:111px" data-field="xMin" data-min="-65535" data-max="65535" data-places="0"><input id="xMinTB" aria-label="Top left corner X" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase top left X">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease top left X">▾</button></div></div>
+<b class="caption" style="top:134px">Bottom right corner:</b>
+<div class="number" style="top:150px" data-field="yMax" data-min="-65535" data-max="65535" data-places="0"><input id="yMaxTB" aria-label="Bottom right corner Y" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase bottom right Y">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease bottom right Y">▾</button></div></div>
+<div class="number" style="top:176px" data-field="xMax" data-min="-65535" data-max="65535" data-places="0"><input id="xMaxTB" aria-label="Bottom right corner X" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase bottom right X">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease bottom right X">▾</button></div></div>
+<label class="caption" style="top:199px" for="colorPaleteCombo">Colormap:</label><select id="colorPaleteCombo" style="top:215px"></select>
+<label class="caption" style="top:239px" for="functionCombo">Function:</label><select id="functionCombo" style="top:255px"></select>
+<label class="caption" style="top:279px" for="aditiveCoef">Aditive coef:</label><div class="number" style="top:295px" data-field="aditive1" data-min="-255" data-max="255" data-places="3"><input id="aditiveCoef" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase first aditive coefficient">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease first aditive coefficient">▾</button></div></div>
+<label class="caption" style="top:318px" for="multiplicativeCoef">Multiplicative coef:</label><div class="number" style="top:334px" data-field="multiplicative1" data-min="-20" data-max="20" data-places="3"><input id="multiplicativeCoef" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase first multiplicative coefficient">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease first multiplicative coefficient">▾</button></div></div>
+<label id="multiLabel"><input id="functionCB" type="checkbox">Multi-image</label><input id="functionTB" type="range" min="0" max="100" step="1" value="0" style="top:383px" aria-label="Multi-image blend">
+<label class="caption" style="top:412px" for="function2Combo">Function:</label><select id="function2Combo" style="top:428px"></select>
+<label class="caption" style="top:452px;left:15px" for="aditive2">Aditive coef:</label><div class="number" style="top:468px" data-field="aditive2" data-min="-255" data-max="255" data-places="3"><input id="aditive2" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase second aditive coefficient">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease second aditive coefficient">▾</button></div></div>
+<label class="caption" style="top:491px;left:15px" for="multiplicative2">Multiplicative coef:</label><div class="number" style="top:507px" data-field="multiplicative2" data-min="-20" data-max="20" data-places="3"><input id="multiplicative2" role="spinbutton"><div><button type="button" tabindex="-1" data-step="1" aria-label="Increase second multiplicative coefficient">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Decrease second multiplicative coefficient">▾</button></div></div>
+<section id="displayPanel" aria-label="Image"><div id="bitmapSurface"><canvas id="bitmap" width="1200" height="1200" aria-label="Generated Moire"></canvas></div></section>
+<div id="horizontalImageScrollbar" class="image-scrollbar" role="scrollbar" aria-label="Image horizontal scroll" aria-controls="displayPanel" aria-orientation="horizontal" aria-valuemin="0" hidden>
+  <span class="scroll-arrow" aria-hidden="true">◂</span><span class="scroll-track"><span class="scroll-thumb"></span></span><span class="scroll-arrow" aria-hidden="true">▸</span>
+</div>
+<div id="verticalImageScrollbar" class="image-scrollbar vertical" role="scrollbar" aria-label="Image vertical scroll" aria-controls="displayPanel" aria-orientation="vertical" aria-valuemin="0" hidden>
+  <span class="scroll-arrow" aria-hidden="true">▴</span><span class="scroll-track"><span class="scroll-thumb"></span></span><span class="scroll-arrow" aria-hidden="true">▾</span>
+</div>
+<div id="imageScrollCorner" aria-hidden="true" hidden></div>
+<button id="previewBtn" class="renderButton">Preview</button><button id="renberBTN" class="renderButton">Render</button><button id="stopBtn" class="renderButton" disabled>Stop</button><progress id="progressBar" max="100" value="0" aria-label="Rendering progress"></progress>
+<div id="numericMenu" class="menu" role="menu" aria-label="Edit number" hidden>
+  <button type="button" role="menuitem" tabindex="-1">Undo</button>
+  <hr>
+  <button type="button" role="menuitem" tabindex="-1">Cut</button>
+  <button type="button" role="menuitem" tabindex="-1">Copy</button>
+  <button type="button" role="menuitem" tabindex="-1">Paste</button>
+  <button type="button" role="menuitem" tabindex="-1">Delete</button>
+  <hr>
+  <button type="button" role="menuitem" tabindex="-1">Select All</button>
+</div>
+</main>
+<dialog id="messageBox" aria-labelledby="messageTitle"><div class="title"><span id="messageTitle"></span></div><p id="messageText"></p><form method="dialog"><button autofocus>OK</button></form></dialog>
+<dialog id="fileDialog" aria-labelledby="fileTitle"><div class="title" id="fileTitle"></div><form id="fileForm"><div id="openFiles"><select id="fileList" size="8" aria-label="MoireMaker Files (*.mmr)"></select><input id="openFileDialog" type="file" accept=".mmr,.MMR" aria-label="Open MoireMaker Parameters File"></div><label id="nameLabel">File name: <input id="fileName" autocomplete="off"></label><p id="filterText">MoireMaker Files (*.mmr)</p><div class="dialogButtons"><button id="fileOK" type="submit">Open</button><button id="fileCancel" type="button">Cancel</button></div></form></dialog>
+<dialog id="aboutWindow" aria-labelledby="aboutTitle"><div class="title"><span id="aboutTitle">aboutWindow</span><button class="close" aria-label="Close aboutWindow">×</button></div><div id="aboutContent"></div></dialog>
+<script type="module" src="port/main.js"></script></body></html>

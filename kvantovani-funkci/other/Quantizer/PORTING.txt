@@ -1,0 +1,1303 @@
+# Quantizer
+
+Implemented as a static ES-module page. Chromium verification passes, including all 15 bundled presets and both export flows. A paired replay also ran the original Windows executable under Wine. Tested parity and the remaining differences are summarized below. Strict parity limitations are listed below. Nothing in `app/`, the extracted sources, shared runtime, or other tools was changed. No original executable, script, or build file was run directly on the host. No dependencies were installed.
+
+## Original and source mapping
+
+Quantizer 1.0, by Thomas Polasek, is a C++14 gtkmm 3 application using desktop OpenGL 3.3, GLM, Cairo/Pixman and ImageMagick. It quantizes the result of user-supplied GLSL expressions into a chosen color gradient and exports still images and animated GIFs.
+
+All source inspection used `_work/extracted/kvantovani-funkci/other/Quantizer/repo/src/`, its `include/`, and the distributed Glade/shader/example files. The existing entry page was only a native-executable placeholder, not a functional port.
+
+| Original | Translation |
+| --- | --- |
+| `main.cpp`, `Application.cpp`, `ApplicationWindow.cpp` | `port/Application.js`, `index.html` |
+| `WorkArea.cpp`, `WorkArea.h` | `port/WorkArea.js`; config constants/KeyFile adapter in `port/Config.js`; exact `DEFAULT_CFG` text in `port/default.cfg` |
+| `WorkArea.glade`, `HelpWindow.glade`, `HelpWindow.cpp` | `port/Glade.js` reads the original files through `fetch('app/…')`; help is a nonmodal dialog |
+| `MenuBar.cpp`, menu XML in `MenuBar.h` | `port/MenuBar.js`, `port/Dialogs.js` |
+| `Style.h` | `port/Style.css`, retaining the 16pt serif function input and red error text |
+| `GLSLSrcSplatter.cpp` | `port/GLSLSrcSplatter.js`, including the original stateful Orbit substitution |
+| `GLSLProgram.h` | `port/GLSLProgram.js`; WebGL type adaptation in `port/GLSLCompat.js`, desktop macro expansion in `port/GLSLPreprocessor.js`, and sampler/builtin adaptation in `port/GLSLSrcSplatter.js` |
+| `Projection.cpp`, `Plane.cpp`, `ColorSampler.cpp` | matching `port/Projection.js`, `port/Plane.js`, `port/ColorSampler.js` |
+| `ColorChooser.cpp` | `port/ColorChooser.js` |
+| `TextLog.cpp`, `TextLog.h` | `WorkArea.log`, retaining the original `[ERR]:` prefixes |
+| ImageMagick calls in `WorkArea.cpp` | framebuffer logic in `port/WorkArea.js`, encoders in `port/ImageExport.js`, high-color GIF octree in `port/GifQuantize.js` |
+| `examples/` | fetched from `app/examples/`; all 15 `.cfg` paths in `port/manifest.json` |
+| `StatusBar.cpp` | not instantiated: the original application's status-bar construction is commented out |
+
+## Feature checklist
+
+“Ported” means implemented. The verification section distinguishes browser checks, desktop shader comparisons, and original-application checks.
+
+| Menu/control/operation | Status and details |
+| --- | --- |
+| File → Reset Config | ✔ Reloads the last loaded configuration; saving does not change that configuration |
+| File → Default Settings | ✔ Exact source default configuration, also resets the remembered configuration |
+| File → Load Config… | ✔ Bundled examples, saved browser configurations, and a local `.cfg` file chooser; original title/filter/action labels |
+| File → Save Config… | ✔ GLib KeyFile layout/escaping; Windows CRLF in downloads plus localStorage persistence; overwrite confirmation for browser-saved files |
+| Configuration filename bug | ✔ `name.cfg` becomes `name.cfg.cfg`, because the source compares `getExtension` with `".cfg"` |
+| File → Export Image… | Partially: JPG/JPEG/JPE/JPS/PJPEG, JP2/J2K/J2C/JPC/JPM, PNG/PNG00/PNG8/PNG24/PNG32/PNG48/PNG64, JNG/MNG, GIF/GIF87, BMP/BMP2/BMP3/DIB, PBM/PGM/PPM/PNM/PAM/PFM, TGA/ICB/VDA/VST, TIFF/TIF/TIFF64/PTIF, WebP, ICO/ICON/CUR, XPM/PM/PICON, PCX/DCX, SUN/RAS, SGI, HDR, HRZ, DPX, CIN, DDS/DXT1/DXT5, AAI, AVS, MTV, VIFF/XV, VIPS, PDF/AI/EPDF/PDFA, PSD/PSB, PS/EPS/EPSF/EPI/EPSI/PS2/EPS2/PS3/EPS3, EPT/EPT2/EPT3, MIFF, TXT, SPARSE-COLOR, ART, MONO, OTB, RGF, WBMP, XBM, FITS/FTS, IPL, MAT, VICAR, MAP, PCL, SIXEL/SIX, PALM, PDB, CIP, BRF/UBRL/UBRL6/ISOBRL/ISOBRL6, PICT/PCT, UIL, FAX/G3/G4, GROUP4, CAL/CALS, JSON, PCD/PCDS, HTML/HTM/SHTML, INFO, MPC, SVG/SVGZ/MSVG, H/MAGICK/LOGO, and raw RGB/RGBA/RGBO/BGR/BGRA/BGRO/GRAY/YUV/UYVY/PAL/YCbCr/YCbCrA/CMYK/CMYKA/R/G/B/A/O; missing extension appends `.jpg`; other codecs produce a visible error |
+| File → Export Animation… | ✔ Animated GIF, exact warning text, frame count, time sequence, two-centisecond minimum delay, infinite looping and `.gif` suffix rule; paired high-color GIF verification below |
+| File → Quit | ✔ Stops animation and hides the application; a web page cannot terminate its browser process |
+| Help → About | ✔ Same name, version, comments, authors, email and repository URL; native About chrome is represented in-page |
+| File/Help mnemonics | ✔ Alt+F / Alt+H; source has no additional command accelerators |
+| Drawing plane, divider, function input, log | ✔ Original arrangement, resizable vertical division, timeline above input, readonly 90px log, 200ms input debounce |
+| Function input Help | ✔ All original Glade help text, including typos; nonmodal, Close button, no duplicate help window |
+| Color filter | ✔ Linear / Nearest; modifies both texture filtering and gradient/simple drawing as in source |
+| Color Start / End | ✔ Shared spinner/slider adjustments; −100…100, 0.05 spinner step, two display decimals, one scale rounding decimal |
+| Gradient marks | ✔ Add, edit, drag, right/middle delete, 10px hit radius, 10px drag deadzone, 0.8-height position, 2px contrast border; original stale contrast after editing is retained |
+| Color chooser | ✔ RGB and alpha values; gradient/texture ignores alpha as in the original; native 36-swatch palette; custom picker presentation differs |
+| Coordinate Type | ✔ Cartesian / Polar / literal original Circular Inversion label and tooltips |
+| Polar Additional | ✔ X periods / Y periods; revealed only in Polar mode |
+| Circular Additional | ✔ Radius / Inversion; revealed only in Circular mode |
+| Window space | ✔ Left / Right / Top / Bottom; −100…100, 0.05 steps, two display decimals |
+| Cursor X / Y | ✔ Same limits/steps; plane button press and button motion update the shared values |
+| Ctrl dragging / wheel | ✔ Relative cursor movement, cancellation on leaving the drawing plane, a second button press during a drag, and wheel input leaving the cursor in place |
+| Random Seed / Generate | ✔ 0…100, 0.05 steps, double UI value/float GPU value; exact deterministic default-engine sequence |
+| Temporal Animate | ✔ Fixed-step timer with truncated `1000/fps` milliseconds |
+| Temporal Start / End | ✔ −100…100, step 1, two decimals; updates the shared Current/time-line range |
+| Temporal Current / timeline | ✔ Shared adjustment; changing the timeline stops animation, editing Current alone does not |
+| Temporal Type | ✔ Linear / Periodic; strict overshoot test and repeated endpoint on reversal |
+| Temporal Period / FPS | ✔ 0…60 / 0…300, step 1, two decimals; changing an active animation restarts it |
+| Function Mode | ✔ Simple / Orbit / Advanced; original compiler insertion points and visible compilation errors |
+| Export Resolution | ✔ All 17 original values, in original order, default 1920x1080; unknown config resolution falls back to that default |
+| Export Supersampling | ✔ 1…8, integer steps; RGBA16F framebuffer, GL_LINEAR resolve, selected output dimensions |
+| Error reporting | ✔ Own application messages preserved; shader errors appear in the red input/log; file/export/context failures in a visible dialog |
+| Image import | Not present in the original; local file testing concerns configuration files, not invented image-input features |
+
+Controls, grouping, titles, tooltips, adjustment bounds/steps and stock Help text are taken from the distributed Glade files instead of being separately paraphrased. All asset URLs are relative.
+
+## Primitive semantics and preserved quirks
+
+- **CPU RNG:** the supplied MinGW/libstdc++ `std::default_random_engine` is the default-seeded `minstd_rand0`: `state = state * 16807 mod 2147483647`, initial state 1. `uniform_real_distribution<double>` uses two draws through `generate_canonical<double,53>`. First seeds are exactly `13.153778773876065`, `45.86501320232198`, `21.895918621247894`. Seed generation does not use `Math.random()` or the clock.
+- **GPU RNG/noise:** `rand(float)`, `rand(vec2)`, `rand2`, `noise`, seven-layer `fbm`, `turb`, and `ridge` are the original shader text, including constants and call order. They run as highp GLSL, not JS trigonometry approximations.
+- **Float precision:** GLM projection, coordinate conversion, function mapping and every animation operation use `Math.fround` at the original float operation boundaries. UI/config doubles remain doubles. Division by zero is not replaced with a different formula.
+- **Projection:** the aspect multiplier and original negative Y scale are preserved. It is not a conventional corrected Cartesian projection.
+- **GLSL:** desktop macros are expanded before adapting types, with object/function macros, nested expansion, aliases, continuations, multiline arguments, conditional branches, `#undef`, `#line`, `__LINE__`, `__FILE__`, and desktop `__VERSION__`/profile values. Inactive branches cannot pollute the type environment. A scoped type parser tracks scalar/vector/matrix declarations, arrays, distinct nested struct types and fields, function signatures and overloads, and loop-local variables. It inserts integer-to-float constructors only where required, retaining integer division before conversion. Return statements retain desktop's exact-type requirement. Decimal/exponent/leading-dot `f`/`F` suffixes are removed.
+- **1D samplers:** conversion follows sampler argument types, including function parameters and parenthesized samplers, rather than matching the name `colorS`. One-row 2D texture helpers cover ordinary, projected, bias, LOD, gradient, offset, fetch, and size overloads. Offset calls stay inline to preserve compile-time-constant offsets; projection helpers evaluate their argument once. Sampler precision is highp. `gl_PrimitiveID` is carried by a flat varying calculated from the original plane's `gl_VertexID / 3`. Legacy `noise1`–`noise4` return zero, matching the tested Mesa desktop implementation; their results are driver-defined and cannot establish parity with every historical driver. The tool's own `noise`, `rand`, `fbm`, `turb`, and `ridge` formulas are unchanged.
+- **Color pixels:** own RGBA byte buffers avoid canvas premultiplication. Solid fills convert through 16-bit Cairo channels and their high byte. Gradient stops have 16.16 positions, use pixel centers and PAD edges, and follow the bundled Pixman float32 interpolation. Simple rectangles retain the source's midpoint-as-width bug, subpixel coverage and source-over blending. An empty color list leaves the existing texture untouched.
+- **Texture allocation bug:** `TextureWidth` changes the drawing span, but the original Cairo surface remains 256 pixels wide. The port also retains that surface rather than reallocating it. Repeated `textureSurface()` calls redraw on its previous pixels because the original never clears `mRecalcTexture`.
+- **Sort order:** mark sorting follows libstdc++ introsort/insertion/heap behavior rather than relying on JS stable sort for equal positions.
+- **Mouse wiring bug:** both `buttonPress` and `buttonRelease` are connected to the press signal in C++; the first returns true. The release callback therefore does not clear the Ctrl-drag flag. Ordinary pointer release does not clear it here either. Motion only applies while a button is pressed.
+- **Orbit parsing bugs:** retained leading newlines, a trailing blank orbit's compile error, and stale orbit definitions after changing a multi-line orbit into a single-line orbit. The WebGL adapter encodes the template's positive-infinity initial distance as `uintBitsToFloat(0x7f800000u)`. Chromium/ANGLE emits a divide-by-zero warning if it compiles the original `1.0 / 0.0` spelling, and the original program rejects all nonempty shader info logs. This targeted adaptation preserves the sentinel and strict log handling without suppressing warnings from user-authored sources.
+- **Config:** escaped newlines/backslashes/leading spaces, semicolon color lists, strict numeric parsing and signed-32-bit integer limits; missing groups/keys and invalid values produce a message. Double serialization uses 17 significant digits; color positions use the C++ stream's six significant digits. Loading remains sequential, so a malformed configuration can leave earlier fields changed, as in the source.
+- **Animation:** float increments, strict `>`/`<` end tests, reset vs reversal, duplicated reversal endpoint, frame count truncation and `max(trunc(abs(animAdvance)),2)` GIF delay are retained. The delay is not “corrected” to `100/fps`.
+- **Export orientation:** framebuffer rows are not flipped. The original `glGetTexImage` bottom row becomes ImageMagick's top row; exports here preserve that apparent vertical reversal relative to the viewport.
+- **Export buffers:** RGBA16F render and resolve targets, original supersampling factor, GL_LINEAR blit, then unsigned-byte conversion. Resources are released using WebGL handles; the C++ double-delete/leaked-FBO bookkeeping is not reproduced as a browser memory leak.
+
+## Remaining differences and limits
+
+1. **Browser/native UI boundary.** Native GTK window chrome, font metrics, the custom HSV editor and file dialogs are represented using HTML controls/dialogs. The paired editor exercises high-precision RGB entry, hue/alpha scales, the saturation/value plane and custom swatches. Native theme and popup geometry still differ. Files download rather than writing arbitrary host paths. Browser-saved configurations live in localStorage and are merged with bundled files. Quit hides this page. A native window-close process lifecycle cannot be reproduced by a static page. These differences follow browser security and available widgets.
+2. **Desktop GLSL compatibility remains incompletely established.** The 15 supplied examples and 85 shader regressions compile, link, and give identical RGB pixels in same-driver desktop/GLES comparisons. The suite covers macro-generated expressions, struct fields, array elements, lexical scope, function arguments and output conversions, 1D texture overloads, rectangular matrix expressions, loop conditions, and vector threshold functions. Arbitrary desktop-only sampler targets and extensions remain unsupported, and WebGL imposes its own resource and validation limits. Rejected shaders use the red-input and log error flow. Diagnostic wording depends on the browser and driver. The port checks program link status with the WebGL program API.
+3. **GPU/platform differences.** Actual GPU transcendental precision, sin-based noise, rasterizer interpolation, NaNs/undefined GLSL results, available framebuffer sizes and antialiasing depend on the GPU/driver. The port requests highp and preserves formulas, but cannot force a browser to use the historical Windows GPU. Timer scheduling/granularity and background throttling are controlled by the browser. Invalid zero-period/FPS animation states that lead to C++ undefined casts or failure produce `Unable to use the OpenGL context!` rather than hanging a browser.
+4. **Cairo/Pixman rounding.** Native-library comparisons now match every tested gradient and rectangle, including the unusual `TextureWidth=17` midpoint. The live 256-wide and 169-wide cases below also match every decoded pixel in the original application's unfiltered texture exports. Other Cairo/Pixman drawing paths and GPU-filtering differences are not covered by that result. Preview marker circles use Canvas antialiasing, which can differ from Cairo; they do not feed rendered-image pixels.
+5. **ImageMagick codecs and quantization.** The bundled native ImageMagick DLL cannot run in a static JS page. The listed formats are implemented in the browser. Formats without a browser implementation are visibly rejected, including some that the original can export. PNG, JPEG, TIFF and WebP match the archived encoders in the paired cases below. GIF uses the ImageMagick 7.0.6-7-derived color tree and direct color assignment for high-color frames, with alpha classified jointly with RGB for transparent input. The opaque and transparent GIF fixtures below match at the file-byte level. Arbitrary input and platform-specific shader math remain outside that result. Frame dimensions, ordering, loop, delay and full-color source pixels are preserved. GIF generation can occupy the main thread, matching the original warning about unresponsiveness.
+
+The [paired drawing-plane replay](../../../../_work/test/Quantizer/native-reference/plane-pointer/README.md)
+matches ten original configuration saves and the final BMP byte for byte.
+It covers absolute and relative movement, wheel input, multiple pressed
+buttons, and movement into and out of the plane.
+
+## Verification
+
+Executed locally:
+
+```sh
+python3 _work/test/Quantizer/cairo-reference.py
+node _work/test/Quantizer/core.mjs
+python3 _work/test/Quantizer/codecs-check.py
+python3 _work/test/Quantizer/egl-check.py
+python3 _work/test/Quantizer/egl-check.py --desktop
+```
+
+- **39 Node checks passed:** hand-derived RNG values, projection, float32 mapping, animation edge cases and delay, strict config parsing and serialization, Orbit's stateful quirks, equal-key sorting, alpha/color conversion, desktop integer promotions, sampler adaptation, LZW code growth/dictionary resets, quantizer bounds, and 26 independently generated Cairo fixtures. All 26 Cairo fixtures now compare byte-for-byte, including the 17-pixel gradient.
+- **Independent codec decoding:** installed Pillow decoded generated BMP, PPM, TGA, TIFF and a two-frame GIF; assertions checked dimensions, RGB order, row orientation, GIF 20ms delay and infinite looping. This runs only our test scripts and installed libraries, never original application code as an executable.
+- **Native headless EGL fallback:** all 15 assembled WebGL/ESSL shaders compiled and rendered with Mesa GLES. The original, unmodified GLSL 330 shader formulas were separately assembled with the same presets and rendered through Mesa desktop OpenGL. Every paired full-resolution render was byte-identical (`gles_difference_bbox: null` for all 15 in `_work/test/Quantizer/desktop-results.json`). These are shader tests, not execution of the original application/build.
+- **Supplied reference images:** rendered at the supplied reference image dimensions using configuration parameters; wrote `_work/test/Quantizer/reference-comparison.png`, individual `*-egl.png`/`*-desktop.png`, and numeric results. CheckerBoard, InvertedRose, 4Voronoi and Organism are close to the supplied compressed references. Some reference colors/time phases differ substantially (notably Spiral/Hypnosis and the fractal bands); the same discrepancy occurs with original GLSL on the same driver, so the source formulas were not altered to match those snapshots. No claim of byte-identical historical JPG/GIF output is made.
+
+## Browser failure follow-up
+
+- **Observed failure: PORT.** `_work/test/sweep/Quantizer_browser.mjs.log` times out checking `#coord_polar` because a later settings box intercepts pointer events. The orchestrator's saved `browser-default.png` shows all settings sections collapsing and overlapping. The selector names match the original Glade IDs. `Glade.render` incorrectly mapped GTK `expand=True` to `flex: 1 1 0`, discarding natural sizes inside the scrollable settings viewport. It now uses `1 0 auto`, retaining each child's requisition and allowing the viewport to scroll. Normal Playwright clicks/checks remain; no forced interaction or relaxed assertion was added.
+- **Test contract correction.** The test hard-coded port 29473 and read an argv override. It now uses `process.env.BASE_URL || 'http://localhost:8765/'`, resolves the tool URL with `new URL`, and resolves fixtures relative to `new URL('.', import.meta.url)`. It starts no server. The prior fixture path was valid but is normalized to the shorter script-relative path. Console errors and page errors still cause nonzero failure. The test also compiles and draws all 64 regression sources through the actual `GLSLProgram` entry point.
+- **Local browser status.** Re-ran `node _work/test/Quantizer/browser.mjs` from the repository root after the changes. Chromium exits before navigation with `sandbox_host_linux.cc:41 … shutdown: Operation not permitted`. No server was started and no new browser screenshot or browser pass is claimed. Existing browser-default/browser-mandelbrot screenshots came from the orchestrator's earlier run.
+
+Follow-up verification, executed from the repository root:
+
+```sh
+node _work/test/Quantizer/core.mjs
+node _work/test/Quantizer/shader-compat.mjs
+python3 _work/test/Quantizer/codecs-check.py
+python3 _work/test/Quantizer/egl-check.py
+python3 _work/test/Quantizer/egl-check.py --desktop
+python3 _work/test/Quantizer/egl-check.py --compat
+python3 _work/test/Quantizer/egl-check.py --compat --desktop
+node --check _work/test/Quantizer/browser.mjs
+node _work/test/Quantizer/browser.mjs
+```
+
+The 39 core checks, additional preprocessor/translation assertions, five independent codec decodes, and 79 desktop/GLES render comparisons pass. The desktop comparison now asserts pixel equality instead of merely reporting a difference. The 64 regression cases cover macro variants, source line semantics, conditional arithmetic, shadowed/nested structs, arrays, integer and vector promotions, function signatures/overloads, loop scope, all tested 1D sampler operations, derivatives, legacy noise, and primitive IDs. Logs and comparison images are under `_work/test/Quantizer/`. The last command fails at Chromium launch for the sandbox reason above.
+
+With the server already running, the orchestrator should run:
+
+```sh
+cd /home/lufy/VUT/VIN/VIN-p1
+node _work/test/Quantizer/browser.mjs
+```
+
+Set `BASE_URL` only if that existing server has a different origin/root. Browser layout, interaction, ANGLE validation, and export acceptance await that rerun. The remaining arbitrary-desktop-GLSL limitation above is explicit; this follow-up does not claim complete strict parity.
+
+## Sweep 2 browser failure follow-up
+
+- **Observed failure: TEST.** `_work/test/sweep2/Quantizer_browser.mjs.log` reports `2 !== 3` at the mark-count assertion immediately after Select. Original `repo/src/ColorChooser.cpp::mouseRelease` calls `getColor`, whose `dialog.run()` blocks until the selection returns, and then appends the mark. The port preserves this order with `await chooseColor()`. Its HTML dialog resolves on the asynchronous `close` event, so the Playwright click can finish before that continuation appends the mark. The click at `(100,10)` selects the gradient rather than an existing mark; CheckerBoard correctly starts with two marks.
+- **Change.** `browser.mjs` now waits for the third mark before the existing strict count assertion. Both add/delete assertions, all shader and export checks, and failure on console errors/page errors remain. Port behavior is unchanged. The test still uses `process.env.BASE_URL || 'http://localhost:8765/'`, script-relative fixtures, and an already-running server.
+- **Focused verification.** An inline Node check exercised the actual `ColorChooser.mousePress`/`mouseRelease` methods with a deferred color selection: the immediate count assertion reproduced `2 !== 3`; awaiting selection produced a third red mark at float32 position `100/256`, and right-clicking that mark restored two. This isolates the asynchronous completion from browser layout/GPU behavior.
+- **Re-run results.** From the repository root, `node _work/test/Quantizer/core.mjs` passed all 39 checks; `node _work/test/Quantizer/shader-compat.mjs` passed and prepared all 64 cases; `node --check _work/test/Quantizer/browser.mjs` passed. `node _work/test/Quantizer/browser.mjs` was attempted before and after the fix, but Chromium failed before navigation with `sandbox_host_linux.cc:41 ... shutdown: Operation not permitted`. No server was spawned and no browser pass or new screenshots are claimed. The orchestrator must rerun the browser test outside this sandbox; the previously documented rendering/codec limitations remain.
+
+## Latest Chromium and OpenGL results
+
+The next sweep passed the settings and color interaction tests but failed to compile `examples/orbit/Butterflies.cfg` in Chromium. The same browser test reproduced the failure against the local preview. The in-app log showed ANGLE's constant-folding warning for the Orbit template's infinity initializer. With the targeted adapter change above, the same browser scenario passes and no compiler warnings are filtered out.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/browser.mjs
+python3 _work/test/Quantizer/codecs-check.py --browser
+```
+
+- Chromium/ANGLE passed startup, controls, shader compilation and error reporting, all 15 bundled configurations, all 64 compatibility shaders, saved config reload, PNG export and animated GIF export.
+- Pillow independently decoded the actual downloads. The 200 × 200 PNG matches the source-derived checkerboard pixel-for-pixel. All four 200 × 200 GIF frames also matched their expected pixels from the original periodic time sequence of 0, 0.5, 1, 1. Each frame has the original 20 ms delay and the GIF loops indefinitely.
+- Reran the 39 Node checks, shader compatibility preparation, and the Mesa desktop OpenGL/GLES matrix. All 79 render pairs remained byte-identical with unmodified desktop shader sources. These results validate the translated shaders on Mesa and exercise the browser end to end. They do not compare the original Windows application UI or its ImageMagick export output.
+
+
+## Original Windows executable comparison
+
+The original shipped `Quantizer.exe` and its bundled GTK/ImageMagick libraries
+ran from a temporary copy under Wine 9, Xvfb, and Mesa llvmpipe. The Windows
+RDP attempt did not provide an OpenGL context to Quantizer. The
+[Windows WGL follow-up](../../../../_work/test/Quantizer/native-reference/windows-wgl/README.md)
+created a separate Mesa OpenGL 4.6 context on the VM and isolated the
+remaining issue to the archived GTK drawing area. The paired browser replay used
+Chromium/ANGLE with SwiftShader, the same config inputs, and the actual
+application chooser and export actions. Fixture provenance and exact parameter
+changes are in `_work/test/Quantizer/native-input/README.md`. Original
+application exports and numeric results are in
+`_work/test/Quantizer/native-reference/`.
+
+| Workflow | Measured result |
+| --- | --- |
+| CheckerBoard config load and Save Config | Native and browser files match byte-for-byte, including CRLF. The port converts LF to CRLF only when creating the download. Internal serialization/localStorage are unchanged, and the loader accepts both. |
+| CheckerBoard PNG | All 40,000 decoded RGBA pixels identical. The original byte difference was closed by the PNG encoder work below. |
+| Mandelbrot PNG, 2× supersampling | 37,084 of 40,000 RGBA pixels identical. Per-channel mean absolute error R/G/B is 0.026/0.043/0.012, and the maximum is 3/2/5 out of 255. Alpha is identical. |
+| Moving checker GIF | All 240,000 decoded RGBA pixels match across all six frames, including frame order and the repeated endpoint. Both files have 20 ms frames, 200 × 200 dimensions, and infinite looping. |
+| BeatingHeart PNG and GIF | PNG at preview time 0.50 differs by R/G/B mean absolute errors of 15.25/19.06/34.78. GIF dimensions, frame count, delays and infinite loop match. Frame 1 color errors are similar to the PNG, at 15.27/18.97/34.60. |
+
+The same-runtime still-to-first-GIF-frame color change is much smaller for
+BeatingHeart. Native R/G/B means are 0.32/0.77/1.40, and Chromium's are
+0.035/0.012/0.034. Most of the observed discrepancy therefore precedes GIF
+quantization. The shader's seven-layer noise uses the fractional result of
+multiplying a sine by 43758.5453, which amplifies differences in GPU arithmetic.
+The original and translated formulas remain unchanged, and the same-driver
+Mesa comparisons match. The Wine and browser runs do not reproduce the same
+GPU implementation. The GIF encoders also differ, as described above.
+
+The original restores the prior animation state's render time after export,
+even if the Current adjustment still displays a different time. An initial
+native still export captured that stale state. The reference PNG uses the
+intended time, forced through Current edits to 0.60 and back to 0.50. The port
+already restored the stale state in the same way, so that behavior was kept.
+
+The full Chromium regression suite and independent file decoding passed again
+after the CRLF fix. The replay also exercises invalid shader input in the
+browser. This sample covers end-to-end file workflows in both executables.
+It does not establish parity for arbitrary shaders or ImageMagick delegates.
+
+
+## High-color GIF parity
+
+The Wine replay loaded two independent Advanced GLSL configurations using integer
+fragment coordinates and no trigonometric built-ins. The original shipped
+`Quantizer.exe` and `libMagickCore-7.Q16HDRI-3.dll` wrote each fixture through
+File → Export Image. Chromium wrote the same four exports through its public
+load/export dialogs. Both PNGs matched all 40,000 decoded pixels before and
+after the GIF change, isolating the previous discrepancy to palette reduction.
+
+| Shader | Source colors | GIF palette colors | Pixels different from original, before → after |
+| --- | ---: | ---: | ---: |
+| `color-sweep` | 40,000 | 221 | 39,875 → 0 |
+| `warm-sweep` (holdout) | 25,000 | 253 | 39,710 → 0 |
+
+The new browser files also match both full native palette tables. The reduction
+uses the bundled version's adaptive RGB octree, opaque-alpha error term, and
+Q16 HDRI palette rounding. The native output in both cases matches direct
+nearest-color assignment within the occupied sibling subtree, not Riemersma
+error diffusion. Existing low-color GIFs retain their lossless palette path. The follow-up below
+verifies the GIF container bytes as well as native high-color animation.
+
+Run with a server rooted at `ported/`:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/native-replay.mjs /tmp/quantizer-browser-replay
+python3 _work/test/Quantizer/compare-gif-octree.py /tmp/quantizer-browser-replay
+```
+
+The snapshots are in `_work/test/Quantizer/native-reference/` and the input
+configurations are in `_work/test/Quantizer/native-input/`. The upstream
+[ImageMagick 7.0.6-7 source archive](https://src.rrz.uni-hamburg.de/object/f891bfa11246d3a028f7232f4b84bb48-8550924-1502544600/ImageMagick-7.0.6-7.tar.xz)
+provides the octree classification and reduction in `MagickCore/quantize.c`.
+The original ImageMagick license accompanies the translated code.
+
+
+## High-color animation and exact GIF containers
+
+The unchanged Wine original and Chromium both exported two fresh animated
+GLSL inputs from File → Export Animation. The six-frame spectral sweep
+exercises wraparound and the duplicated reversal endpoint. A three-frame
+holdout changes the arithmetic, switches to a non-square size, and halves
+the period. Both animate every channel without driver-sensitive transcendentals.
+
+| Download | Dimensions and frames | Native and browser file size |
+| --- | --- | ---: |
+| `spectral-motion.gif` | 200 × 200, 6 frames | 58,612 bytes |
+| `bands-motion.gif` (holdout) | 320 × 200, 3 frames | 42,357 bytes |
+| `checker-motion.gif` (existing low-color regression) | 200 × 200, 6 frames | 10,894 bytes |
+
+All three files match byte-for-byte, with 20 ms frames and infinite looping.
+The old browser spectral sweep already matched every frame palette, but 177
+of its 240,000 decoded pixels selected a different color. Native comparisons
+operate in Q16 before rounding output to bytes. Using Q16 for closest-color
+assignment removes those differences. The encoder now also writes the first
+frame's global palette, local tables only when colors differ from that table,
+the loop extension after the first graphics control extension, and native
+254-byte LZW sub-blocks. The two high-color still GIFs above also match byte
+for byte. This does not imply shader parity for the driver-sensitive
+BeatingHeart preset.
+
+After running `native-replay.mjs` as shown above, verify the animation downloads:
+
+```sh
+python3 _work/test/Quantizer/compare-gif-animation.py /tmp/quantizer-browser-replay
+```
+
+
+## Transparent shader exports
+
+An Advanced shader can write arbitrary fragment alpha. PNG now encodes the
+straight RGBA framebuffer directly, avoiding
+Canvas 2D's premultiply/unpremultiply conversion and preserving RGB even
+where alpha is zero. GIF thresholds alpha at 128 and reserves a transparent
+black palette index without replacing opaque black. The high-color
+follow-up below verifies the same native conversion with animated masks and
+actual palette reduction.
+
+The unchanged Wine application and Chromium both loaded two arithmetic-only
+fragment shaders and exported each through File → Export Image. The panels
+fixture assigns alpha 0, 64, 128, 192 and 255 to the same RGB color. The
+independent islands holdout varies all four channels over a two-dimensional
+grid. Each image contains 40,000 pixels.
+
+| Fixture | PNG pixels different, before → after | GIF pixels different, before → after |
+| --- | ---: | ---: |
+| `alpha-panels` | 32,000 → 0 | 16,000 → 0 |
+| `alpha-islands` (holdout) | 22,500 → 0 | 20,000 → 0 |
+
+Both GIFs are byte-identical to the native downloads. Both PNGs matched in
+all four decoded channels during that pass and now also match byte for byte
+(see PNG export below). Compare the four downloads with:
+
+```sh
+python3 _work/test/Quantizer/compare-transparency.py /tmp/quantizer-browser-replay
+```
+
+
+## High-color still and animated GIF transparency
+
+For more than 256 colors, the earlier browser encoder reserved one slot and
+reduced only opaque pixels into the other 255. ImageMagick instead classifies
+premultiplied RGB and binary alpha together in a four-dimensional color tree.
+Transparent source pixels share one associated-alpha path regardless of hidden
+RGB. Their pixel counts and quantization error influence the same pruning order
+as opaque colors. The browser now reproduces those operations, compares
+candidate colors in associated Q16 coordinates, and writes the index of the
+most transparent palette entry in the GIF graphics control extension.
+
+The unchanged Wine original and Chromium loaded three fresh arithmetic
+shaders and exported the same stills or animations through the native and web
+dialogs. The 320 × 200 threshold holdout varies all RGB channels beneath a
+rectangular mask and uses **127 and 128** on opposite sides of the alpha cutoff.
+
+| Native/Chromium GIF | Frames | Pixels different before → after |
+| --- | ---: | ---: |
+| `alpha-spectrum-still.gif`, 200 × 200 | 1 | 334 → 0 |
+| `alpha-spectrum.gif`, moving diagonal bands | 6 | 3,393 → 0 |
+| `alpha-waves-still.gif`, 320 × 200 | 1 | 0 → 0 |
+| `alpha-waves.gif`, moving block mask | 3 | 0 → 0 |
+| `alpha-threshold.gif`, 320 × 200 cutoff holdout | 1 | 874 → 0 |
+
+All five new browser downloads match their complete native GIF byte streams.
+The animated files retain 20 ms frames and infinite looping. Existing exact
+opaque GIFs and low-color transparent stills also pass unchanged. No general
+GPU/shader byte-equivalence claim is made.
+
+After running `native-replay.mjs`, verify the additional downloads:
+
+```sh
+python3 _work/test/Quantizer/compare-high-color-alpha-gif.py /tmp/quantizer-browser-replay
+```
+
+## Spin-button edits and shader preview timing
+
+The unchanged GTK original keeps typed spin-button text separate from the
+shared adjustment until Enter or focus loss. The previous browser port
+applied each keystroke immediately, so the preview changed under the user's
+cursor and edits to animation controls could restart the timer mid-entry.
+The browser now commits on Enter or blur, or before applying a spinner step.
+Sliders still update live. Merely focusing or leaving a formatted spin field
+does not overwrite a higher-precision underlying value.
+
+Both applications loaded `spin-commit.cfg`, a constant shader with the
+black-to-white palette. Wine captured the native window during each edit.
+Chromium drove the same spin controls and captured the actual WebGL preview.
+
+| Action | Native and corrected Chromium gray | Previous Chromium gray |
+| --- | ---: | ---: |
+| Load the initial configuration | 128 | 128 |
+| Type 0.75 into Start without leaving the field | 128 | 0 |
+| Press Enter in Start | 0 | 0 |
+| Reload, then type 0.75 into End without leaving the field | 128 | 170 |
+| Tab out of End (independent commit path) | 170 | 170 |
+
+With a preview server rooted at `ported/`:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/spin-commit-browser.mjs /tmp/quantizer-spin-browser
+python3 _work/test/Quantizer/compare-spin-commit.py /tmp/quantizer-spin-browser
+```
+
+## Wheel controls
+
+GTK uses one adjustment page increment for a wheel notch over a scale,
+not the arrow-key step. The previous browser let the wheel event pass
+through without changing the scale. The browser now consumes it over the
+slider, applies the page increment, and clamps and rounds using the scale's
+existing bounds and display precision. Wheel deltas from different devices
+are normalized from the DOM's pixel, line, or page units. [GTK range source](https://raw.githubusercontent.com/GNOME/gtk/3.20.10/gtk/gtkrange.c).
+
+The unchanged Wine app and Chromium ran the same three wheel operations.
+Each result was checked through actual config saves. The first two also
+compare the rendered shader preview.
+
+| One wheel-up notch | Native and corrected Chromium | Previous Chromium |
+| --- | --- | --- |
+| Timeline with current time 0.5 and range −2…2 | Time −2, preview RGB 0 | Time 0.5, preview RGB 160 |
+| Color Start with the constant-shader holdout | Start −1, preview RGB 192 | Start 0, preview RGB 128 |
+| Timeline already at −2 with animation running | Time stays −2 and animation pauses | Time stays −2 but animation keeps running |
+
+The endpoint test uses a slow timer so there is no race with the first
+frame. GTK sends the manual range action before applying a possibly
+unchanged value. The browser likewise pauses on the wheel gesture itself,
+not only when the adjustment emits a changed value.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/wheel-controls-browser.mjs /tmp/quantizer-wheel-browser
+python3 _work/test/Quantizer/compare-wheel-controls.py /tmp/quantizer-wheel-browser
+```
+
+## Editing temporal bounds without seeking
+
+When animation is off, GTK's adjustment-bound setters do not write the
+Current value. The timeline's displayed thumb can reach an edge while
+Current and the rendered shader still report a time outside the newly
+edited range. The previous browser forcibly clamped Current on every
+bound edit, performing an unintended seek and saving a different time.
+The port now leaves Current alone until a value is explicitly applied or
+animation restarts. [GTK adjustment source](https://raw.githubusercontent.com/GNOME/gtk/3.20.10/gtk/gtkadjustment.c).
+
+Both applications loaded `time-bounds.cfg` and drove the actual numeric
+controls, then saved through File → Save Config. A constant-in-space
+`t / 2.0` shader makes the visible preview a direct measurement of Current.
+
+| Action | Native and corrected Chromium | Previous Chromium |
+| --- | --- | --- |
+| With Current 0.75, lower End to 0.25 | Current 0.75, RGB 96 | Current 0.25, RGB 32 |
+| Then set Current explicitly to 0.25 | Current 0.25, RGB 32 | Current 0.25, RGB 32 |
+| Reload, then raise Start to 1.50 (independent holdout) | Current 0.75, RGB 96 | Current 1.50, RGB 192 |
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/time-bounds-browser.mjs /tmp/quantizer-time-bounds-browser
+python3 _work/test/Quantizer/compare-time-bounds.py /tmp/quantizer-time-bounds-browser
+```
+
+
+## Gradient editor palette
+
+The unchanged GTK chooser exposes 27 colored swatches and nine grays before
+the custom editor. The previous browser dialog exposed only its custom color
+input, so there was no direct way to select those familiar swatches. The
+browser now shows the same families, shades, RGB values, and selection state.
+Swatches display their actual colors rather than the shared gray button
+background. Clicking selects a swatch, Select or double-click commits it, and Enter or
+Space first selects a focused swatch and activates it if already selected.
+Cancel returns without changing the gradient. [GTK default palette and
+chooser source](https://raw.githubusercontent.com/GNOME/gtk/3.20.10/gtk/gtkcolorchooserwidget.c).
+
+Fresh unchanged Wine captures used the actual palette to add Light Scarlet Red
+at position 0.5, then used a separate reload and edited the existing black
+mark to Sky Blue. Both Chromium paths use the real browser gradient and dialog
+controls before saving and capturing their WebGL preview.
+
+| Workflow | Saved RGB for the mark | Matching preview RGB |
+| --- | --- | --- |
+| Add Light Scarlet Red at 0.5 | (239, 41, 41) | (239, 42, 42) |
+| Edit the first mark to Sky Blue | (52, 101, 164) | (154, 178, 210) |
+
+The saved color lists and other settings match, excluding two native cursor
+coordinates affected by mouse movement during the capture. Custom-color history and the paired GTK-style HSV editor are described below.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/color-palette-browser.mjs /tmp/quantizer-color-palette-browser
+python3 _work/test/Quantizer/compare-color-palette.py /tmp/quantizer-color-palette-browser
+```
+
+
+## Custom gradient colors and Cancel
+
+The GTK chooser makes an accepted custom color available in later chooser
+dialogs and keeps it across application restarts. The previous browser
+chooser discarded that history. It now remembers the selected swatch and up
+to eight custom RGBA colors in origin-local browser storage. A custom swatch
+can be reused for another mark without re-entering RGB or alpha. Confirming
+the same color does not add a duplicate. Canceling a newly entered custom
+draft changes neither the gradient nor custom history. [GTK chooser persistence source](https://raw.githubusercontent.com/GNOME/gtk/3.20.10/gtk/gtkcolorchooserwidget.c).
+
+The unchanged Wine application added `#145C96` as a midpoint mark, then
+reused the saved swatch to edit a different mark. A new native process still
+offered that swatch. In a separate cancellation case, typing `#B45B27` and
+canceling left the original two-stop gray gradient and did not add the
+draft to the next chooser. Chromium replicated these actions through the
+real dialogs, including a page reload before selecting the history swatch.
+
+| Workflow | Native preview RGB | Chromium preview RGB |
+| --- | --- | --- |
+| Add `#145C96` at 0.5 | (21, 93, 150) | (21, 93, 150) |
+| Reuse it for the first mark | (138, 174, 203) | (138, 174, 203) |
+| Cancel independent `#B45B27` draft | (128, 128, 128) | (128, 128, 128) |
+
+All three actual configuration saves match byte-for-byte. All three preview RGB samples also match after rounding filtered palette samples in native byte-space. The browser stores custom history in the user's profile, not Windows GTK settings.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/custom-history-browser.mjs /tmp/quantizer-custom-history-browser
+python3 _work/test/Quantizer/compare-custom-history.py /tmp/quantizer-custom-history-browser
+```
+
+
+## Gradient interpolation after dragging a stop
+
+The unchanged Wine application bundles Pixman 0.34.0. Its opaque linear
+gradient path truncates the first fixed-point sample and subsequent
+cumulative offsets separately, then evaluates the color span in float32
+before returning a byte. The previous browser used one truncated position
+per sample and a double-precision color mix. The adapted Pixman path keeps
+the native rounding order while retaining the existing 256-pixel surface
+and its carryover past a short draw. The accompanying license covers the
+reference implementation. [Pixman 0.34.0 source](https://www.cairographics.org/releases/pixman-0.34.0.tar.gz).
+
+Both real clients loaded the same gradient and moved its gray marker from
+0.7 to 0.5. Their saved configurations agree, excluding cursor-coordinate
+fields unrelated to stop placement. Two actual image downloads use
+`texelFetch` to sample the gradient without GPU texture filtering, so the
+comparison isolates the generated palette.
+
+| 320 × 200 shader export | Differing decoded RGBA pixels before → after |
+| --- | ---: |
+| 256-wide palette after the gray midpoint drag | 1,600 → 0 |
+| Independent 169-wide multicolor palette | 3,400 → 0 |
+
+All 26 system Cairo fixtures also match exactly, including the previous
+17-wide midpoint allowance. This does not claim byte equality for PNG
+containers, arbitrary translucent gradients, marker outlines, or
+driver-dependent filtered texture samples.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/gradient-render-browser.mjs /tmp/quantizer-gradient-render-browser
+python3 _work/test/Quantizer/compare-gradient-render.py /tmp/quantizer-gradient-render-browser
+```
+
+## Import errors, Reset, and hexadecimal settings
+
+The unchanged application reads numeric settings through GLib's KeyFile
+double parser, which uses locale-independent C floating-point syntax.
+A valid `ColorEnd=0x1.8p-1` therefore loads as 0.75. The browser previously
+rejected it and now accepts hexadecimal doubles without rounding the
+mantissa twice. Integer-valued fields still use decimal integer parsing.
+[GLib KeyFile double parsing](https://docs.gtk.org/glib/method.KeyFile.get_double.html)
+and [GLib ASCII floating-point syntax](https://docs.gtk.org/glib/func.ascii_strtod.html).
+
+Native key-file failures use the generic **Unknown error occurred!** dialog,
+whereas the previous browser exposed internal key/value diagnostics. The
+browser now uses the native message for key-file failures during import.
+The parser still has specific diagnostic errors for the internal test API.
+The native load applies settings in order. A failure at a later key leaves
+earlier settings visible, but does not replace the last successful Reset
+target. The browser preserves that behavior.
+
+| Actual import scenario | Matching native and Chromium result |
+| --- | --- |
+| Missing Current time after applying Input 0.25 | Error dialog, partial RGB 64, Reset RGB 128 |
+| Independent malformed frame rate after applying Input 0.75 | Error dialog, partial RGB 192, Reset RGB 128 |
+| Valid hexadecimal Color End | Accepted without a modal, RGB 170, saves decimal 0.75 |
+
+All five actual partial, Reset, and accepted-hex CFGs match byte-for-byte.
+The paired runs use a fresh known-good file before the faults and exercise
+the public load, save, and Reset menu commands. File picker layout and
+non-configuration toolkit errors remain browser-specific.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/import-recovery-browser.mjs /tmp/quantizer-import-recovery-browser
+python3 _work/test/Quantizer/compare-import-recovery.py /tmp/quantizer-import-recovery-browser
+```
+
+### BMP transparency and native container
+
+The unchanged Quantizer Windows build, run in Wine, exports straight BGRA in a
+32-bit BMP v5 with bitfield masks. It writes that same format even when all
+pixels are opaque, since its ImageMagick input is RGBA. The earlier web encoder
+always wrote a 24-bit BMP. Pillow found 32,000 alpha differences in the
+five-band `alpha-panels` sample and 30,000 in the independently colored
+`alpha-islands` holdout, where every browser pixel decoded as fully opaque.
+
+The current browser exports preserve all alpha levels and hidden RGB, along
+with the native bottom-up pixel order and default ImageMagick sRGB metadata.
+The test imports each config through File → Load Config and downloads its BMP
+through File → Export Image. Both translucent BMPs and the opaque
+`color-sweep` control are byte-identical to their separate native GUI exports
+(all 160,138 bytes). The native references are gzip-compressed without timestamps.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/bmp-native-browser.mjs /tmp/quantizer-bmp
+```
+
+#### Older bitmap headers and Targa suffixes
+
+BMP2 and BMP3 use their original OS/2 and Windows headers and store
+bottom-up 24-bit BGR. They drop alpha without compositing, preserve hidden
+RGB, and pad each row to a multiple of four bytes. DIB writes bottom-up
+32-bit BGRA with a 40-byte information header but no file header or alpha
+mask. A viewer can therefore ignore the alpha bytes even though Quantizer
+preserves them. The original also accepts ICB, VDA and VST and writes its
+ordinary 32-bit Targa output under those names.
+
+Sixteen browser exports match the original GUI output byte for byte,
+including uppercase suffixes and 1366-pixel rows with two padding bytes.
+See the [native captures and replay notes](../../../../_work/test/Quantizer/native-reference/bitmap-variants/README.md).
+The [archived BMP writer](https://raw.githubusercontent.com/ImageMagick/ImageMagick/7.0.6-7/coders/bmp.c)
+documents the two header versions.
+
+### Portable Anymap and Targa export
+
+The original's PPM output is raw P6 with a maximum sample of 65535.
+Each framebuffer byte expands to a 16-bit big-endian sample, preserving
+hidden RGB while dropping alpha. Generic PNM uses P6 for color, P5 for
+grayscale, and packed one-bit P4 for black and white. Explicit PPM still
+writes three channels for grayscale. TGA writes 32-bit BGRA with eight
+alpha bits and bottom-origin scanlines, even for opaque artwork.
+
+[The paired browser test](../../../../_work/test/Quantizer/netpbm-tga-browser.mjs)
+loads the same configurations as the unchanged original under Wine 9 and
+exports from each File menu. It compares all nine downloads byte for byte
+against the compressed native references. An independent grayscale shader
+with varying alpha exercises PNM's grayscale selection and TGA's retained
+alpha on the same input. The TIFF delegate was unavailable for this run. A subsequent TIFF pass
+restored its missing dependency and paired the original outputs (see below).
+
+```sh
+BASE_URL=http://localhost:8765/ node _work/test/Quantizer/netpbm-tga-browser.mjs
+```
+
+#### Explicit PBM, PGM, PAM and PFM
+
+The port now accepts all four extensions that previously returned an
+unsupported-format error. Explicit PGM writes Q16 luma even for colored
+input, using the native float arithmetic before integer rounding. PAM emits
+16-bit `RGB_ALPHA` samples even when the image is grayscale or wholly opaque.
+PFM chooses `PF` for RGB and `Pf` for grayscale, writes big-endian floats
+with a positive scale, drops alpha, and emits the last framebuffer row first.
+
+Explicit PBM can convert artwork that isn't already black and white. It
+stretches the grayscale histogram at the original 0.15% and 99.95% cutoffs,
+reduces the grayscale tree to two colors, assigns pixels without dithering
+and replaces the selected palette colors with black and white. Consecutive
+pixels whose alpha becomes zero can share the first pixel's assignment, as
+in the original. Already-bilevel input skips that conversion. Both paths
+pack high-bit-first rows and leave unused bits zero.
+
+Fifteen browser downloads are byte-identical to GUI exports from the
+unchanged Windows executable under Wine. The cases include dense color and
+alpha, grayscale floats, uppercase `.PGM`, and PBM row padding at width
+1366. All nine earlier PPM/PNM/TGA comparisons still pass. The
+[capture manifest](../../../../_work/test/Quantizer/native-reference/netpbm-extra/capture.json)
+records the unchanged executable, bundled Netpbm delegate, settings and file
+hashes. The tested exports don't imply support for other ImageMagick
+delegates.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/netpbm-extra-browser.mjs
+```
+
+Set `PLAYWRIGHT_MODULE` to an absolute Playwright module path if it isn't
+installed as a Node dependency.
+
+### JPEG export
+
+The original's ImageMagick 7.0.6-7 JPEG writer reads straight RGB from
+the shader output and ignores alpha, preserving colors even at alpha zero.
+Its bundled libjpeg-turbo 1.5.2 writes baseline quality 92 with 4:4:4 sampling,
+a floating-point DCT and optimized Huffman tables. Quantizer now uses the
+[shared WebAssembly encoder](../../../_runtime/libjpeg/README.md) with those
+settings instead of the browser canvas JPEG writer, which used 4:2:0 sampling.
+
+The unchanged Windows Quantizer under Wine saved five native JPEGs from
+config files. Chromium loaded each config and downloaded the matching file
+through Export Image. All five downloads are byte-identical to the originals.
+They cover transparent color bands, multicolor regions at varying alphas, an
+opaque pattern, and two independent large captures with partial JPEG blocks
+on the right (1366×768) and bottom (1600×900). The first three cases also
+exercise the default `.jpg` name and the `.jpeg` and `.jpe` aliases.
+Shaders whose output varies between GPU drivers can still produce different
+files because their input pixels differ.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/jpg-native-browser.mjs /tmp/quantizer-jpg
+```
+
+
+### PNG export
+
+The archived ImageMagick 7.0.6-7 encoder selects packed grayscale, indexed,
+gray-plus-alpha or RGBA from the straight framebuffer. The browser writer
+matches the native color layout, white background, gAMA/cHRM chunks, palette
+order and transparency, libpng row filtering, and level-7 zlib stream with
+32 KiB IDAT chunks. No browser canvas conversion is involved, so RGB is
+preserved even at alpha zero.
+
+The original executable under Wine and the Chromium port each loaded the
+same CFGs and used File → Export Image. Twelve downloads matched byte for
+byte. The paired set includes black/white and 2-bit grayscale, keyed gray
+transparency, an 8-bit grayscale ramp, gray with partial alpha, three
+indexed palette depths and varied alpha, and opaque and transparent RGBA.
+The high-entropy RGBA capture has five IDAT chunks. Driver-dependent shader
+outputs can still differ before encoding (for example the 2× Mandelbrot
+fixture). Exact output bytes require matching framebuffer samples.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/png-native-browser.mjs
+```
+
+Set `PLAYWRIGHT_MODULE` to an absolute Playwright module path if it isn't
+installed as a Node dependency. The eight `png-*.cfg` files use the
+`color-sweep.cfg` setup with different integer-based shaders at 200 × 200 and
+1× supersampling. Each original reference was saved using the archived
+Windows binary and PNG delegate in the environment described above.
+
+
+The [nested sampler replay](../../../../_work/test/Quantizer/native-reference/nested-sampler-offset/README.md)
+matches three more native Config → Export PNG workflows byte for byte.
+Offset texture lookups may use another offset lookup for their coordinates,
+including projected and explicit-level variants.
+
+The [wide preprocessor replay](../../../../_work/test/Quantizer/native-reference/wide-preprocessor/README.md)
+matches three original PNG exports whose `#if` branches depend on wide
+integer literals, shifts and arithmetic. These conditions follow the
+tested Mesa desktop preprocessor, separately from shader integer types.
+
+The [token-pasting replay](../../../../_work/test/Quantizer/native-reference/token-pasting/README.md)
+matches four original PNG exports whose macros use `##` to build names,
+numbers and calls. The translator follows the measured Mesa argument
+expansion order and still rejects unsupported stringification.
+
+The [conditional-error replay](../../../../_work/test/Quantizer/native-reference/conditional-errors/README.md)
+matches eight original PNG exports, including retention after six invalid
+shader preprocessor conditions and successful recovery. The browser
+keeps the previous linked program and marks the replacement input as
+erroneous, including the measured rejection of a zero divisor on either
+side of a logical expression in an active directive.
+
+### Explicit PNG variants
+
+PNG00 uses the automatic PNG layout for exported framebuffers. PNG8 forces
+8-bit palette indices, limits transparency to one palette entry, and
+reduces RGB in stages if it cannot otherwise fit. The original replaces
+RGB below alpha 128 with white when it needs to threshold the image.
+PNG24 and PNG48 drop the alpha channel and emit the original color key
+when any nonopaque pixels were present, even if the key can also match
+opaque pixels. PNG32 and PNG64 preserve straight alpha. The two 16-bit
+formats repeat each framebuffer byte to form a full-range sample. These
+are the original delegate's rules. [Archived ImageMagick PNG writer](https://raw.githubusercontent.com/ImageMagick/ImageMagick/7.0.6-7/coders/png.c)
+
+All 32 browser downloads match their original GUI exports byte for byte,
+including separate palette reductions, exact alpha thresholds and
+multi-IDAT RGB and RGBA files. See the [native captures and replay notes](../../../../_work/test/Quantizer/native-reference/png-variants/README.md).
+
+
+### TIFF export
+
+The original Windows archive includes its ImageMagick TIFF writer but does not
+include that writer's required `libtiff-5.dll`. The app-local test copy used
+a LibTIFF 4.0.8 DLL built from the upstream release with MinGW-w64. Quantizer
+and its ImageMagick module were unchanged. The supplementary build omits
+third-party compression libraries, which are not used in Quantizer's
+uncompressed TIFF exports. No DLL was added to the repository or installed
+system-wide. See the [capture manifest](../../../../_work/test/Quantizer/native-reference/tiff/capture.json)
+for the source, hashes, compiler and build options.
+
+The browser now writes the same 16-bit grayscale-plus-alpha or RGBA strip as
+the original, expanding each 8-bit channel by 257 and preserving straight RGB
+at alpha zero. The TIFF directory follows the pixel data and matches the
+native orientation, chromaticities, page tags and alpha declaration.
+
+Six files saved through the original and Chromium Export Image dialogs match
+byte for byte. They include an opaque monochrome checker, an opaque RGB
+pattern, several distinct transparent RGB values, a grayscale alpha ramp and
+a 1366 × 768 RGBA export. Both `.tif` and `.tiff` are covered.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/tiff-native-browser.mjs
+```
+
+Set `PLAYWRIGHT_MODULE` to an absolute Playwright module path if it isn't
+installed as a Node dependency. Use the same configs and filenames listed in
+the capture manifest to repeat the native run. Put the rebuilt DLL in
+`lib/` beside the other app-local dependencies, then run `native-launch.bat`
+with the same Wine and software rendering setup as for PNG.
+
+
+### WebP export
+
+The archived ImageMagick WebP writer imports `libwebp-7.dll`, which is
+missing from the Windows distribution. For the native comparison I built an
+app-local copy of libwebp 0.6.0, the ABI-compatible release available when
+that module was built. The application executable and ImageMagick writer
+were not modified. The [capture manifest](../../../../_work/test/Quantizer/native-reference/webp/capture.json)
+records both original component hashes and the supplemental DLL's source,
+build and hash.
+
+The browser now feeds straight ARGB to a lazily loaded
+[libwebp WebAssembly encoder](port/3rdparty/libwebp/README.md), at the original
+lossy quality 75, method 4 and alpha quality 100. This replaces canvas WebP,
+which used its own settings and premultiplied RGBA. RGB is lossy, and values
+under zero alpha are subject to libwebp's normal transparent-pixel handling.
+An independent decode recovered all 120,000 alpha samples of the three
+200 × 200 paired transparency cases without error.
+
+The earlier canvas output differed in all six paired saves. All six now
+match byte for byte through the original and Chromium Export Image dialogs.
+The cases cover an opaque checker and color sweep,
+partially transparent color bands and islands, a high-entropy RGBA field,
+and a 1366 × 768 RGBA pattern. They include an uppercase `.WEBP` filename.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/webp-native-browser.mjs
+```
+
+Set `PLAYWRIGHT_MODULE` to an absolute Playwright module path if it isn't
+installed as a Node dependency. To repeat the native capture, put the
+rebuilt DLL in `lib/` and load the listed CFGs using the same Wine setup
+and launch script as the TIFF capture.
+
+
+### Windows icons and X pixmaps
+
+Quantizer's archived icon writer accepts the 200 × 200 export preset and
+rejects the larger presets. It writes one 32-bit Windows icon with straight,
+bottom-up BGRA followed by a row-padded AND mask for alpha-zero pixels.
+The `.icon` and `.cur` aliases produce that same type-1 icon container
+rather than the type-2 cursor container. The browser reports the original
+dimension error with the requested filename and no filesystem path. It
+does not create the empty file that the original leaves on disk after that
+failure. A subsequent valid export succeeds.
+
+For XPM and its `.pm` alias, the browser matches the archived writer's
+alpha cutoff, octree palette, named colors and hexadecimal fallback,
+filename-to-C-identifier conversion, and one- or two-character pixel keys.
+When all colors are opaque, the original uses a second palette conversion.
+The second pass can change palette order even though the decoded colors
+stay the same.
+
+All four icon downloads and eight XPM downloads match the original save
+dialogs byte for byte. The XPM fixtures include alpha bands, a grayscale
+ramp, named colors, and high-color images with and without transparency.
+The [capture manifest](../../../../_work/test/Quantizer/native-reference/icon-xpm/capture.json)
+records the unchanged binary, both shipped delegates, output hashes and the
+oversized-icon dialog. The 256 × 256 PNG-in-ICO branch is not exposed by the
+app's preset list, so this does not cover that branch.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Quantizer/icon-xpm-browser.mjs
+```
+
+Set `PLAYWRIGHT_MODULE` to an absolute Playwright module path if it isn't
+installed as a Node dependency.
+
+
+### PC Paintbrush export
+
+PCX uses RLE in separate red, green, blue and straight alpha planes for each
+scanline, even for an opaque or grayscale framebuffer. DCX stores one page
+and has the same PCX byte stream after its page table. Eleven browser
+downloads match the unchanged application's exports byte for byte,
+including uppercase `.PCX` at 1366 × 768. See the [native capture and
+replay notes](../../../../_work/test/Quantizer/native-reference/pcx/README.md).
+The [archived ImageMagick PCX writer](https://raw.githubusercontent.com/ImageMagick/ImageMagick/7.0.6-7/coders/pcx.c)
+explains the packet boundaries and page table. The GUI still exports a
+single frame to DCX and does not expose a multipage workflow.
+
+
+### Sun and SGI raster export
+
+The Sun writer emits a 32-bit Sun raster with top-down straight ARGB pixels.
+SGI emits uncompressed 16-bit red, green, blue and alpha planes in bottom-up
+order. Each original framebuffer byte becomes an SGI sample by repeating
+the byte, so this container does not imply additional rendering precision.
+Both writers keep all four channels even when the image is grayscale or
+opaque, and preserve RGB when alpha is zero.
+
+All twelve Chromium downloads match the original GUI exports byte for byte,
+including the uppercase `.RAS` and `.SGI` downloads at 1366 × 768. See
+the [capture manifest and replay notes](../../../../_work/test/Quantizer/native-reference/sun-sgi/README.md).
+
+
+### Raw RGB, BGR and grayscale exports
+
+These formats do not store dimensions or headers. The original writes
+unsigned little-endian 16-bit samples in top-down, interleaved order.
+RGBA and BGRA preserve straight alpha, RGB and BGR omit it, and the two
+opacity names behave differently. RGBO writes a zero fourth sample, while
+BGRO writes three samples only. GRAY uses the same full-precision Q16 luma
+as PGM but without its header and with little-endian samples.
+
+All twelve Chromium downloads match the original GUI exports byte for byte,
+including the high-color transparency and opacity controls and an uppercase
+`.RGBA` filename. See the [native captures and replay notes](../../../../_work/test/Quantizer/native-reference/raw/README.md).
+
+### Radiance HDR export
+
+HDR writes the shipped ImageMagick delegate's RGBE header, linearized
+straight RGB, shared exponents, and scanline packets. Alpha is omitted
+without compositing RGB against a background. Six browser downloads match
+the original GUI exports byte for byte, including a 1366×768 uppercase
+filename and dark and high-entropy images. See the [native captures and
+replay notes](../../../../_work/test/Quantizer/native-reference/hdr/README.md).
+The format does not increase the precision of the original 8-bit exported
+framebuffer.
+
+### DPX and Cineon film exports
+
+DPX writes straight 16-bit RGBA and Cineon writes rounded log RGB. Both
+retain the original big-endian headers and size fields. Eleven paired
+downloads match after normalizing the runtime date/time and, for Cineon,
+the Windows filesystem path and stray timestamp padding. A twelfth DPX
+differs only at 1,200 alpha samples by one 8-bit readback step. The
+[film export replay](../../../../_work/test/Quantizer/native-reference/film/README.md)
+also checks the original OpenEXR error and successful export recovery.
+The shipped EXR module cannot load without its absent OpenEXR DLL.
+
+### DDS and DXT texture exports
+
+DDS and DXT5 use the default DXT5 range-fit encoder even for opaque
+images, because the original passes a straight RGBA framebuffer.
+The DXT1 alias omits alpha. All nine browser downloads match the original
+file bytes, including high-color alpha, the DXT1 alias on transparent
+input, and 1366×768 partial-edge blocks. The editor's available
+resolutions export a single base level.
+[Native captures and replay](../../../../_work/test/Quantizer/native-reference/dds/README.md)
+
+### AAI, AVS and MTV packed raster exports
+
+All twelve paired browser downloads match the original byte for byte,
+including straight RGB at zero alpha and uppercase extensions at
+1366×768. AAI stores BGRA with 254 as its opaque code. AVS stores ARGB
+and keeps alpha unchanged. MTV stores the same RGB without alpha.
+See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/packed/README.md).
+
+### VIFF and VIPS raster exports
+
+VIFF and XV store all four framebuffer channels in separate 8-bit planes.
+VIPS stores interleaved unsigned 16-bit samples and writes gray plus alpha
+only when every pixel has equal RGB channels. A single fully transparent
+colored pixel is enough to select RGBA. All fifteen paired browser
+downloads match the original byte for byte, including the uppercase XV
+alias and 1366×768 exports. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/viff-vips/README.md).
+
+### Export errors in the unchanged archive
+
+The original archive refuses sixteen tested filenames in the JPEG 2000,
+MIFF, JBIG, DJVU, DNG, MSL and WMF families without creating a file. The
+browser shows the same messages for the nine tested filenames still
+unavailable, including WMF's different error. After dismissing the errors, a
+BMP export matches the original byte for byte. See the [paired error
+captures](../../../../_work/test/Quantizer/native-reference/delegate-errors/README.md).
+
+### JPEG 2000 export
+
+The original archive omits the OpenJPEG DLL. A scratch copy with OpenJPEG
+2.5.4 supplied can export JPEG 2000 using the original executable and
+ImageMagick module. The browser includes that OpenJPEG release and writes
+the same reversible, unsigned 16-bit RGBA data. All eleven paired
+downloads match byte for byte, including 3840×2160. JP2, J2C, JPC and JPM
+use a JP2 container. J2K is a raw codestream even with an uppercase
+extension. JPT, JPX and PGX do not produce an image in either native setup.
+See the [restored writer captures and replay](../../../../_work/test/Quantizer/native-reference/jp2-restored/README.md).
+
+### PDF, AI, EPDF and PDFA export
+
+These produce one page at the framebuffer's pixel dimensions in
+points. PDF, AI and EPDF write PDF 1.4. PDFA writes the original PDF 1.6
+file with XMP metadata, without a separate PDF/A conformance guarantee.
+All thirteen paired downloads match after normalization of the save
+timestamps only. This includes the native thumbnail resampling, separate
+soft alpha mask, exact RunLength packets, and framebuffer-derived
+document ID. The comparison covers the 3840×2160 preset and the wide
+uppercase filename. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/pdf/README.md).
+
+### Photoshop PSD and PSB export
+
+The original writes one layer named `L1` and an identical merged image,
+using uncompressed 16-bit gray plus alpha or RGBA. The browser preserves
+the RGB values of transparent samples. All ten paired downloads match
+byte for byte, including both containers at 1366×768. PSB retains the
+original outer layer/mask size discrepancy of four bytes, which can
+trigger a merged-image warning in other readers. See the [native captures
+and browser replay](../../../../_work/test/Quantizer/native-reference/psd/README.md).
+
+### PostScript and EPS exports
+
+All thirty paired downloads match after normalization of the output
+path in the Title comment and the save timestamp. Levels 1 and 2
+retain the original hex or binary raster, respectively. EPI and EPSI
+retain the native preview's repeated first pixel in each row. PS3 and
+EPS3 retain the one-bit alpha mask, including its distinct grayscale
+assignment. The tests cover all nine extensions, scoped metadata
+normalization, uppercase wide filenames, and six independently rendered
+pairs. See the [native captures and
+browser replay](../../../../_work/test/Quantizer/native-reference/postscript/README.md).
+
+### EPT with a TIFF preview
+
+The scratch Windows copy writes EPT, EPT2 and EPT3 after supplying the
+same missing TIFF DLL used in the TIFF replay. The browser matches all
+eleven samples, including the complete embedded TIFF and every EPS
+byte outside the runtime date and temporary Level 1 title. The wide
+case uses a 512×512 preview, and the indexed cases preserve the original
+palette, error diffusion and packed alpha quirks. See the [restored
+native captures and browser replay](../../../../_work/test/Quantizer/native-reference/ept/README.md).
+
+### Raw video and print-color rasters
+
+Thirty paired exports in the YUV, UYVY, PAL, YCbCr, YCbCrA, CMYK and
+CMYKA families match byte for byte. YUV uses big-endian 16-bit planes
+and alpha-weighted RGB filtering. UYVY and PAL share the same packed
+8-bit writer. YCbCr and CMYK variants are interleaved little-endian
+16-bit samples with straight alpha in the explicit alpha variants.
+The files do not contain their dimensions. See the [native captures
+and browser replay](../../../../_work/test/Quantizer/native-reference/color-raster/README.md).
+
+### MIFF, TXT and sparse-color exports
+
+Seven MIFF, four TXT and two sparse-color downloads match byte for byte,
+including the 1366×768 uppercase MIFF and transparent and high-color TXT.
+MIFF writes a fixed header and uncompressed big-endian 16-bit RGBA.
+TXT keeps Windows CRLF, 16-bit decimal and hex tuples, and native SVG
+color names or the sRGBA fallback. Sparse-color writes only fully
+opaque pixels. The native MIFF comparison uses a scratch copy with the
+missing LZMA DLL. The native TXT writer warns about the missing
+`colors.xml` after writing the file. The browser has the equivalent
+color table built in and omits that warning. See the [native captures
+and browser replay](../../../../_work/test/Quantizer/native-reference/imagemagick/README.md).
+
+### Monochrome bitmap exports
+
+Thirty-two paired ART, MONO, OTB, RGF, WBMP and XBM downloads match
+byte for byte. They follow the original two-color reduction,
+black/white bit polarity and row padding. The browser
+preserves the original XBM filename stem even when it would be invalid
+as a C identifier. Oversized RGF exports show the original size error
+with the selected name instead of an absolute path, and the browser
+does not create the original's empty file. See the [paired captures
+and recovery replay](../../../../_work/test/Quantizer/native-reference/monochrome/README.md).
+
+### FITS, IPL and VICAR scientific rasters
+
+FITS and its FTS alias write signed big-endian 16-bit planes with the
+bottom row first, and keep the original extra padding block on already
+aligned data. Grayscale uses one plane, but hidden color in a transparent
+pixel still switches the output to RGB. IPL writes three top-down
+little-endian 16-bit planes. VICAR writes top-down 8-bit luma with the
+original 4096-byte label. All three omit alpha. Twenty-two exports match
+byte for byte. A separate shader using interpolated coordinates has
+4,612 black/white differences out of 1,440,000 pixels in Chromium
+with SwiftShader, all at exact projected checker boundaries. Both
+desktop OpenGL and OpenGL ES reproduce the original frame exactly
+on Mesa. The port keeps the original shader expression and does not
+shift the sampling coordinates to compensate for a particular renderer.
+See the [paired captures and replays](../../../../_work/test/Quantizer/native-reference/scientific/README.md).
+
+### HRZ raster export
+
+HRZ writes a headerless 256×240 RGB raster. It uses alpha-weighted
+Mitchell resizing before scaling and rounding the RGB samples. The
+filter can produce values above the nominal six-bit range. Six browser
+exports, including both enlargement and HD reduction, match the
+original exactly. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/hrz/README.md).
+
+### MATLAB matrix export
+
+MAT writes the original MATLAB 5.0 matrix `M` with column-major
+unsigned-byte samples. It preserves straight RGB even at zero alpha.
+Grayscale uses a two-dimensional matrix and RGB uses a third dimension
+with three channels. All six Chromium downloads match native except for
+the export timestamp. An independent MATLAB reader confirms every
+decoded sample against the paired native BMP. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/mat/README.md).
+
+### MAP indexed raster export
+
+MAP writes an RGB palette followed by one top-down index byte per pixel.
+The original quantizes and assigns colors using alpha, then drops it
+when serializing the palette. It does not dither this format. Ten
+browser downloads match byte for byte, including duplicate palette RGB
+entries at different opacities and full 256-entry palettes. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/map/README.md).
+
+### PCL printer raster export
+
+PCL writes a 75 dpi mode-3 raster with packed black-and-white or unassociated
+RGB samples. Six browser downloads match byte for byte, including zero-length
+rows and extended delta offsets. The independent decoder reproduces the
+paired native BMP pixels. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/pcl/README.md).
+
+### DEC SIXEL raster export
+
+SIXEL and SIX use the native binary-alpha palette and six-row encoding,
+including quantizing the already-assigned colors again when the first
+palette has no transparent entry. The default transparent entry is drawn
+as black. Nine browser downloads match byte for byte. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/sixel/README.md).
+
+### Palm bitmap export
+
+PALM chooses 1-, 2-, 4-, 8- or 16-bit output from the original histogram,
+including fully transparent colors in different histogram leaves. The
+8-bit path uses the fixed Palm palette with error diffusion. The 16-bit
+path writes RGB565 and stores the last fully transparent color as its key.
+All eleven browser downloads match byte for byte. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/palm/README.md).
+
+### Palm ImageViewer PDB export
+
+PDB writes a single monochrome or two-bit grayscale image record with
+run-length encoding. Five files match native except for path and time
+metadata. Four files preserve the original headers but correct a native
+literal rollover that corrupts some of the image. All nine decode to the
+packed samples expected from the original BMP exports. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/pdb/README.md).
+
+### Cisco IP Phone image export
+
+CIP writes two-bit grayscale hex in an XML-shaped document, preserving
+the original's overlapping sample windows, partial-row encoding and
+literal filename titles. Eight browser downloads match byte for byte.
+See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/cip/README.md).
+
+### Braille image export
+
+BRF, UBRL, UBRL6, ISOBRL and ISOBRL6 preserve the original three- or
+four-row cells and the component-based dot sampling of the native writer.
+Fourteen browser downloads match byte for byte, across ASCII, Unicode and
+binary output. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/braille/README.md).
+
+### Macintosh QuickDraw PICT export
+
+PICT and PCT emit the original four-plane PICT v2 raster, including
+right-to-left PackBits packet formation and the fixed size field.
+Seven browser downloads match byte for byte through 4K, and the separate
+decoder reproduces the original BMP samples. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/pict/README.md).
+
+### Motif UIL export
+
+UIL preserves the original one- or two-character palette symbols, literal
+basename, and foreground/background labeling. It also reproduces the
+original transparency remap, which consults the last pixel for every index
+when a fully transparent pixel exists. Eight browser downloads match byte
+for byte. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/uil/README.md).
+
+### Fax and CALS raster export
+
+FAX, G3 and G4 write the original one-dimensional Group 3 stream. They
+pad narrow rows to 1728 pixels and preserve the original truncation of
+runs longer than 2623 pixels. GROUP4 writes the original two-dimensional
+stream at full width. CAL and CALS put the same bytes after a fixed
+2048-byte header. All sixteen browser downloads match byte for byte,
+including the 4K run limit and full-width CALS counterpart. The Group 4
+reference run used the archived writers with LibTIFF 4.0.8 and a test-only
+workaround for reopening a locked temporary file. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/fax/README.md).
+
+### JSON image report export
+
+JSON preserves the archive's Q16 image statistics, RGBA signature,
+first transparent pixel, and shifted RGB depth indexes. Seven paired
+downloads match outside the path, its effect on the stream size field,
+and runtime timing fields. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/json/README.md).
+
+### Photo CD export
+
+PCD and PCDS reproduce the original gray framing, Photo YCC conversion
+and three sizes of interleaved luma and half-resolution chroma tiles.
+Nine browser downloads match byte for byte, including 4:3 and widescreen
+transparency and a 4K source. A default-resolution fallback for a custom
+portrait CFG matched the original UI's restriction to preset square and
+landscape sizes. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/pcd/README.md).
+
+### HTML image-map export
+
+HTML and HTM download a ZIP containing the page, its PNG, and the
+separate image-map fragment. The contents preserve the original layout
+and image bytes. Relative links replace native absolute paths so the
+page works after extraction to any folder. SHTML remains one directly
+downloaded fragment. Five paired exports cover thirteen files and a
+browser click through the extracted image map. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/html/README.md).
+
+### INFO summaries and MPC pixel caches
+
+Five INFO summaries match the Windows output apart from runtime timing.
+Five MPC downloads contain a byte-identical header and pixel cache in
+one ZIP. The pair is specific to the archived Windows Q16 HDRI build,
+and the two files must be extracted together. The original failures for
+SCT, EMF, WMF, CACHE and DJVU are paired alongside a byte-identical BMP
+recovery. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/info-mpc/README.md).
+
+### SVG raster wrapper
+
+SVG and MSVG embed the original PNG in an SVG image element. SVGZ
+compresses the same document, including the native Windows gzip header
+and final sync flush. The original archive could not load its SVG module
+until four missing libraries were supplied in an isolated test copy. All
+eleven browser downloads match byte for byte, including a 4K SVGZ. See
+the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/svg/README.md).
+
+### GIF87, BigTIFF, and pyramid TIFF
+
+GIF87 preserves the original one-frame palette and index stream but
+omits the transparency control, leaving transparent entries black.
+TIFF64 writes the archived 64-bit directory and strip fields. PTIF
+retains separate 16-bit image levels down to the first half-size level
+at or below 64 pixels in either dimension. All fifteen downloads match
+the original byte for byte, including 4K TIFF64 and PTIF, and the
+ordinary TIFF and EPT preview comparisons still pass. See the [native captures and browser replay](../../../../_work/test/Quantizer/native-reference/tiff-variants/README.md).
+
+### JNG and MNG export
+
+The [network graphics replay](../../../../_work/test/Quantizer/native-reference/network-graphics/README.md)
+matches eighteen downloads byte for byte with the original ImageMagick
+writers in Quantizer. JNG uses a quality-75 grayscale or 4:2:0 JPEG and a
+separate lossless alpha stream. MNG writes one frame with the native
+container background, direct alpha when needed, and no synthetic
+white color in indexed palettes. The replay includes an uppercase MNG
+filename and the original full-HD fallback for an unsupported size.
+
+### Raw channel planes and JPEG aliases
+
+The [paired raw-plane and JPEG replay](../../../../_work/test/Quantizer/native-reference/planes-and-jpeg/README.md)
+matches 34 downloads byte for byte. It covers standalone little-endian Q16
+red, green, blue and alpha planes, the original all-zero opacity plane,
+single-component grayscale JPEG, the single-frame JPS alias and PJPEG's
+progressive scans. Seven rejected extensions match the original error
+behavior, apart from the browser using the basename and omitting empty
+destination files created by the native color-separation errors. A valid
+alpha export succeeds after the errors.
+
+## Custom HSV editor and palette filtering
+
+The [paired GTK custom-editor replay](../../../../_work/test/Quantizer/native-reference/custom-editor/README.md)
+matches three original configuration saves and BMP exports byte for byte.
+It covers Hue and saturation/value clicks, keyboard movement, numeric
+opacity, alpha-trough picking, 12-digit RGB input, and Cancel from a
+customized palette swatch. The original's filtered RGBA8 palette sample
+rounds to the byte grid before writing the half-float framebuffer.
+The browser reproduces that observed sampling step rather than changing
+color conversion or BMP encoding to compensate.
+
+## Rectangular matrix shaders
+
+The adapter now infers the result dimensions of `transpose`,
+`outerProduct`, and matrix products, including products followed by
+vector multiplication. It treats square aliases such as `mat2x2` and
+`mat2` as the same type during overload resolution. This preserves the
+shape of implicit casts when a custom shader uses integer conversions
+or calls a function with mixed arguments.
+
+The pre-fix ESSL failed to compile the transpose regression. The four
+new cases have exact RGB matches between original GLSL 330 on Mesa
+desktop OpenGL and translated ESSL on Mesa GLES. Chromium also loaded
+the app, accepted the transpose and outer-product cases through its
+Advanced editor, and exported two 200 × 200 BMPs whose RGB pixels all
+match the desktop shader renders. The executable's Windows editor was
+outside this replay.
+
+Run the following from the repository root with a local server serving
+`ported/`. Set `BASE_URL` to the server's URL if it uses a different port.
+
+```sh
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+export QUANTIZER_COMPAT_CASES="$scratch/compat-cases.json"
+export QUANTIZER_EGL_OUT="$scratch/egl"
+export QUANTIZER_BROWSER_OUT="$scratch/browser"
+node _work/test/Quantizer/shader-compat.mjs
+python3 _work/test/Quantizer/egl-check.py --compat
+python3 _work/test/Quantizer/egl-check.py --compat --desktop
+node _work/test/Quantizer/browser.mjs
+```
+
+### Loop expressions and vector thresholds
+
+The adapter follows comma expressions through loop headers and
+conditional branches. It preserves loop-condition scopes and resolves
+an initializer against the surrounding scope before registering the new
+variable. For `step` and `smoothstep`, the result follows the type of the
+sample being tested, including when the edges are scalar.
+[GLSL 3.30 specification, sections 4.2, 6.3, and 8.3](https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.3.30.pdf)
+
+Before the fix, the comma-update loop failed to compile in GLES and the
+vector `step` case silently rendered black. Eight new regressions match
+the original GLSL rendered on Mesa desktop OpenGL pixel for pixel.
+Seven use the Advanced editor and match desktop RGB pixels in 200 × 200
+Chromium BMP exports. The conditional comma case checks two distinct
+colors in the renderer comparison. The Windows executable was outside
+this replay. Run the same commands as the rectangular matrix replay.
+
+### Converted function outputs
+
+The adapter preserves desktop GLSL calls that copy an integer `out`
+parameter into a floating-point destination. It calls the original
+overload with its declared types, converts the output on return, and
+lets the outer call perform the assignment. Indexed destinations are
+evaluated once. Exact matches take precedence over conversions, and
+ambiguous matches still produce a compiler error.
+[GLSL 3.30 specification, sections 6.1 and 6.1.1](https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.3.30.pdf)
+
+Nine regressions match the original template rendered with Mesa desktop
+OpenGL. The cases cover signed and unsigned outputs, multiple output
+conversions, function prototypes, array and struct values, and generated
+name collisions. Two regressions supply custom templates to Chromium,
+enter the expression through the Advanced editor, and export 200 × 200
+BMPs that match the desktop renders. The Windows application UI was
+outside this replay. The rectangular matrix commands above run these
+checks as part of the same suite.
+
+### Personal Icon exports
+
+The [paired PICON replay](../../../../_work/test/Quantizer/native-reference/picon/README.md)
+matches eleven original exports byte for byte through the file dialog.
+It covers fixed grayscale and color palettes, alpha-weighted resizing,
+an uppercase filename, and 48×48, 48×30, and 48×27 results.
+
+### C array exports
+
+The [paired C array replay](../../../../_work/test/Quantizer/native-reference/c-arrays/README.md)
+matches six original H, MAGICK and LOGO exports with the basename in
+the comment. The arrays contain the original PNM bytes for bilevel, Q16
+grayscale and Q16 color inputs. All four standalone PNM controls match
+byte for byte. The replay also covers the original INLINE error and a
+successful subsequent export. The original HISTOGRAM export crashed in
+the Wine run. The browser reports the format as unsupported.

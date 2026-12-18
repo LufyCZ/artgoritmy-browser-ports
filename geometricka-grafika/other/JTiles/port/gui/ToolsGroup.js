@@ -1,0 +1,2 @@
+import {element} from './Dialogs.js';
+export function ToolsGroup(command){const box=element('fieldset',{id:'tools_group'});box.append(element('legend',{},'Nástroje'));const grid=element('div',{class:'tools-grid'});for(const [label,cmd]of [['Změnit barvu pozadí','prj_bgcolor'],['Změnit barvu dlaždic','prj_fgcolor'],['Obnovit vybrané hodnoty','reset']])grid.append(element('span',{},label),element('button',{'data-command':cmd,'aria-label':label,onclick:()=>command(cmd)},'...'));box.append(grid);return box;}

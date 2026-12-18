@@ -1,0 +1,316 @@
+# Collage / Filters
+
+The web port passes its Chromium and primitive suites. On stock Windows Swing with Zulu Java 8, all sixteen paired exports decoded to identical RGB and the paired Inversion preview matched inside its border.
+
+## Original and module mapping
+
+The Java 5 Swing application by Tomáš Hula processes photographs through XML-defined queues of image operations. It opens multiple internal image windows, offers eleven filters, previews parameters on a 160-pixel thumbnail, and maintains editable preset XML files.
+
+Original sources are read from `_work/extracted/pocitacova-rolaz/other/Collage/src/src/filter/`. Runtime data is fetched from the existing, unchanged `app/` tree.
+
+| Original | Translation |
+| --- | --- |
+| `Main.java` | `port/filter/Main.js` |
+| `graphics/Picture.java` | `port/filter/graphics/Picture.js`; independent opaque RGB bytes |
+| `graphics/elements/AElement.java`, all nine `Element*.java` classes | Corresponding files in `port/filter/graphics/elements/` |
+| `factory/modules/AModule.java`, all ten `Module*.java` classes | Corresponding files in `port/filter/graphics/factory/modules/` |
+| `factory/Filter.java`, `FilterSolver.java`, `FilterXmlParser.java` | Corresponding files in `port/filter/graphics/factory/` |
+| `factory/Preset.java`, `PresetXmlParser.java` | Corresponding files in the same directory |
+| `factory/SolvingThread.java` | Corresponding file; ES module worker with one queue item per step |
+| `factory/types/Type.java`, `FloatArray.java`, `IntArray.java`; `iface/Input.java`, `Parameter.java`, `Value.java` | `factory/types/Type.js`, native arrays and records; type checks remain in `AModule.js` |
+| `gui/FrameMain.java`, `FramePicture.java`, `PanelPicture.java` | Corresponding files in `port/filter/gui/` |
+| `gui/DialogFilter.java`, `DialogKernel.java`, `DialogColor.java`, `DialogProgress.java`, `XmlTransformer.java` | Corresponding files in `port/filter/gui/` |
+| `gui/DialogLog.java` | `FrameMain.showLog` and shared modal helpers in `gui/Dialogs.js` |
+| `files/TextFileOperations.java`, native JFileChooser/ImageIO | `FrameMain.fileContent`, `gui/FileChooser.js` |
+| Swing-generated `.form` layouts | `index.html`, `port/style.css`, dialog modules |
+| Java Random, float/integer conversion, Color, HashMap | `port/Java.js` |
+| Java2D ConvolveOp, affine image drawing and thumbnail sampling | `port/Java2D.js` |
+
+`port/manifest.json` records the eleven `.filter` files, four `.preset` files, and five example images in the order observed in the Windows reference, where the directories enumerate alphabetically. The original uses filesystem enumeration, so the order can differ on other platforms. `port/swatches.json` contains Swing's standard 279 RGB swatches, read from the installed system JDK; it is not downloaded data.
+
+## Feature checklist
+
+| Menu/control | Status and behavior |
+| --- | --- |
+| File → Open…; Ctrl+O; Open toolbar icon | ✔ Image chooser, bundled `img/` examples, local file input. PNG, JPEG, GIF, packed or compressed BMP, and WBMP have byte-level readers with Java ImageIO behavior; other BMP layouts retain the browser fallback. Unrecognized files leave the current image active without a modal, as in the original; the browser logs the null-image exception. |
+| File → Save…; Ctrl+S; Save toolbar icon | ✔ Png image, Bitmap, Jpeg image, All Files; blank initial filename. Enter submits the filename. The chooser strips trailing characters at or below U+0020 and stays open if the result is empty. The original suffix check (without requiring a dot) and the All Files no-write behavior are retained. [Paired keyboard save evidence](../../../../_work/test/Collage/SAVE-KEYBOARD-PARITY.md) |
+| File → Exit | ✔ Disposes the application's visible frame. Browser tab remains open. |
+| Edit → Undo/Redo; Ctrl+Z; Undo toolbar icon | ✔ Swaps the current and previous pictures; only one alternate image is stored. Toolbar tooltip remains “Undo last action.” for both states. |
+| Filters menu | ✔ All eleven XML filter names, with `...`; disabled without a selected picture. |
+| View → Filters panel; toolbar toggle | ✔ Initially hidden; filter list on the right, single selection, double-click and Apply…; disabled without a selected picture. |
+| Image windows | ✔ Multiple images, focus, dragging, scrolling, resizing, minimizing, maximizing/restoring, closing, original pixel size and dark-gray border. |
+| Presets | ✔ Default, every bundled preset, Add (“Preset name:”), Remove and Update. Removing a selected preset selects its immediate predecessor. Duplicate names reproduce the original difference between updating a live list item and removing the first matching XML entry. File overrides persist in localStorage and are merged with the bundled files at startup. [Paired preset replay](../../../../_work/test/Collage/native-presets/README.md) |
+| Filter settings | ✔ XML captions/descriptions, numeric limits/defaults, integer step 1 and float step 0.05. Numeric controls use Java 8 locale data and a separate model, including US English, Czech and Arabic prefix parsing, display precision, and invalid drafts. Enter preserves an unchanged draft until focus moves. Escape resets a numeric draft without closing the dialog. [Paired locale replay](../../../../_work/test/Collage/native-number-locales/README.md) Color and kernel `...` buttons open their editors. Empty settings say “No parameters to set.” |
+| Color | ✔ Swatches and Recent, HSV, HSL, RGB, CMYK, alpha/transparency, and RGB Color Code. OK commits, Cancel retains the draft only, and Escape leaves the dialog open. The chooser uses Java 8's float models and passes the confirmed alpha to filter rendering. [Paired chooser replay](../../../../_work/test/Collage/native-colors/README.md) |
+| Convolution kernel | ✔ Width/Height, minimum 1, no specified maximum, row-major editable cells, retained cells on resize, null cells → 0, OK/Cancel; malformed cell says “Bad number format”. An active uncommitted cell is not applied on OK. Escape discards only the active cell draft and leaves the dialog open. Cancel does not replace the committed kernel. [Paired kernel edit evidence](../../../../_work/test/Collage/KERNEL-EDIT-PARITY.md) |
+| Preview | ✔ Nearest-neighbor thumbnail, original 160-pixel bounding box; Preview processes that thumbnail, while OK processes the full original picture. |
+| Filter progress | ✔ Per-module names/check marks, percentage, Cancel and window close. Escape leaves progress open. Cancel and Close stop the worker and keep the image and Undo state intact. Completed processing replaces the selected image. [Paired cancellation evidence](../../../../_work/test/Collage/native-filter-cancel/README.md) |
+| Log/errors | ✔ Startup filter test on 1×1 black, duplicate/missing-output and preset validation logs; processing exceptions are shown as messages and the failed progress dialog remains cancellable. App-owned message text is preserved. |
+| Help/About | ✔ None exists in this application's source; none added. |
+
+All filter parameter definitions are read directly from the bundled XML, rather than copied into a parallel UI configuration:
+
+| Filter | Parameters/options |
+| --- | --- |
+| Blur | Blur radius: default 7, 1–20 |
+| Collage | Background color: black; Small images: 300, 0–500; Scale limit: 0.1, 0–2. The implemented scale is `nextFloat() + scaleLim`, including the original mismatch with its tooltip. |
+| Comics | Edges thickness, Blur strength, Threshold, Edges realistic, Colors count, Edges color; all XML defaults and limits retained |
+| Comics 2 | Edges thickness, Blur strength, Threshold for edges, Threshold for image, Edges realistic, Main color, Edges color; XML defaults/limits retained |
+| Contrast | No parameters; bundled tone curve |
+| Convolution | Convolution kernel; default 1×1 identity; six supplied presets |
+| Edges | Convolution kernel 1/2/3; five supplied presets. Extra `blendWeight` entries are retained in the preset file but are not controls or substituted parameters. |
+| Grayscale | No parameters |
+| Inversion | No parameters |
+| Sepia | No parameters; original gray/clear/blend queue |
+| Threshold | Low color: black; High color: white; Threshold: 126, 0–255 |
+
+The [paired Swing menu replay](../../../../_work/test/Collage/native-menu-keys/README.md)
+matches 23 native keyboard states and both exported image rasters. It
+covers F10, disabled entries and headings, arrow navigation and wrap,
+Escape, and Enter to apply Inversion and invoke Undo.
+The same replay matches 17 native mouse states and three exports.
+Pressing a heading opens it immediately, then dragging to a command
+and releasing invokes it once. Disabled and outside releases follow
+the original menu selection behavior.
+
+The [paired filter-settings replay](../../../../_work/test/Collage/native-settings-keys/README.md)
+matches 24 Java 8 keyboard states, all eleven parameter row orders and
+two byte-identical PNG exports. Presets receives initial focus, Preview
+precedes the parameter editors, and Tab wraps through enabled controls.
+Space activates buttons, and Enter still commits a number editor.
+
+The [paired filter-list and toolbar replay](../../../../_work/test/Collage/native-filter-list-keys/README.md)
+matches 24 Java 8 states and two byte-identical PNGs. Tab cycles between
+the list and Apply, Space activates Apply, and toolbar clicks preserve
+list focus across Open and Save cancellation and Undo.
+
+The [paired color-depth replay](../../../../_work/test/Collage/native-gray-color-depths/README.md)
+matches 20 PNG downloads before and after Inversion for eight 8- and
+16-bit PNGs and two cropped or padded BMP-embedded grayscale JPEGs.
+
+The [paired file-view replay](../../../../_work/test/Collage/native-picker-views/README.md)
+matches 15 native chooser states, five metadata rows, and two byte-identical
+PNG downloads through opening, saving and reopening. The filename draft
+and filter reset on each launch. List and Details share the sort order,
+and the chosen view survives across Open and Save.
+
+## Primitive semantics
+
+- `Picture` is always TYPE_INT_RGB: operations keep independent opaque RGB bytes, not canvas readbacks. Transparent decoded images composite over black. Canvas is used for presentation and as a fallback for other BMP layouts. Save encodes the picture's RGB bytes directly.
+- Java float operations round to binary32 at the original operation boundaries. Java integer casts saturate infinities and map NaN to zero, truncate fractions, and discard negative zero. Integer parsing is strict. Float parsing supports Java decimal/hexadecimal notation, suffixes, signed zeros, subnormals, ties-to-even and overflow using exact BigInt rational rounding, avoiding JS double-rounding errors.
+- Random implements the 48-bit Java LCG, bounded-int rejection, nextFloat and nextDouble. Collage preserves the original call order, exclusion of the right/bottom pixel from random crop sizes, integer center division, scale, rotation and placement. Production randomness remains time seeded; no seed control was added.
+- RGBtoHSB/HSBtoRGB, float blend products/sums, grayscale accumulation, channel truncation/clamping and tone-curve indexing follow Java semantics. Tone curves preserve the old hue/saturation and use the mapped maximum component as brightness.
+- Convolution flips the kernel by 180°, expands even dimensions with zero entries at the native-library boundary, uses the application's gray padding and crop, and replaces application kernel zero coefficients with float `1e-20`. It does not substitute zero padding at the photograph's edges.
+- Kernel conversion reproduces the native x86 integer/generic path selection, binary exponent selection, coefficient quantization, fallback when rounded coefficient sums overflow their limit, and channel conversion. Kernel values rejected by Java imaging produce “Unable to convolve src image”.
+- Collage's `Graphics2D.drawImage(image, op, x, y)` uses the drawing pipeline, not the separate `AffineTransformOp.filter` buffer operation. It keeps negative transformed bounds, samples pixel centers using 32.32 fixed-point stepping, extends edge samples, uses 8-bit bilinear fractions and rounds the final channel with `+32768 >> 16`. Canvas transforms/antialiasing are not used for collage pixels.
+- Thumbnail dimensions and nearest-neighbor center sampling match the separate AffineTransformOp path; the original preliminary zero-sized-image error for extremely thin images is retained.
+- The parameter controls follow the cloned Java 8 HashMap order. Persistent XML has the original `<presets>/<preset>/<parameter>` schema. New preset records use the tested Java 8 parameter order. Unknown preset entries and duplicate-name removal behavior are retained.
+- The display border overlays the image's top/left pixels, with the original integer center calculation and `-1` position offset. It does not alter saved picture bytes.
+
+The native operation paths were checked against the installed OpenJDK imaging library and standard JDK classes, never the application's classes. Relevant primary implementation references are [OpenJDK imaging entry points](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/native/sun/awt/medialib/awt_ImagingLib.c), [DrawImage](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/sun/java2d/pipe/DrawImage.java), and [TransformHelper](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/native/sun/java2d/loops/TransformHelper.c).
+
+## Browser differences and limits
+
+1. Swing/native window chrome, file chooser, color chooser presentation, fonts and text metrics are represented with HTML controls. The original 640×500 content layout, grouping, application text and value choices are retained; native operating-system widget pixels and chooser gestures differ. This is the guide's permitted toolkit/font adaptation.
+2. File access uses browser file input/downloads; canonical filesystem paths and arbitrary directory enumeration are unavailable. Titles use the provided filename, bundled images appear through the Open dialog, and the static manifest fixes one supplied enumeration order. Preset writes use localStorage XML overrides because a static site cannot modify `app/` files. Exit cannot close an independently opened browser tab.
+3. The JS import paths follow Java 8 ImageIO for the paired PNG, JPEG, BMP, GIF, and WBMP families. The [WBMP replay](../../../../_work/test/Collage/native-wbmp-open/README.md) matches 18 original PNGs from five accepted files and six unrecognized opens, with retention and retry. The [baseline BMP replay](../../../../_work/test/Collage/native-bmp-baseline/README.md) matches fourteen accepted core, indexed, and BGR inputs, plus six rejected opens with retained state. The [compressed BMP replay](../../../../_work/test/Collage/native-bmp-rle/README.md) matches seven V4/V5 RLE4 and RLE8 imports and three failed opens, including the distinction between unchecked packet errors without a modal and a truncated stream with a file-load modal. The [V5 BMP profile replay](../../../../_work/test/Collage/native-bmp-profile/README.md) matches nine original opens with Windows and Java profile tags, including stored RGB and declared 32-bit alpha. The [numeric profile replay](../../../../_work/test/Collage/native-bmp-java-profile/README.md) verifies indexed profile offsets and both modal and nonmodal failures. The [packed ICC replay](../../../../_work/test/Collage/native-bmp-packed-icc/README.md) matches 56 PNG saves before and after Inversion, including full-precision profile conversion for custom masks and stored-channel drawing on Java2D's built-in layouts. The browser cannot resolve local linked ICC paths and the tested cases use empty or missing references. The [embedded BMP replay](../../../../_work/test/Collage/native-embedded-png-bmp/README.md) matches 42 PNGs across outer-size clipping and padding, short payload reads, failed opens and recovery. Other unusual BMP layouts may still use the browser decoder. The [PNG recovery replay](../../../../_work/test/Collage/native-png-recovery/README.md) matches 39 Java 8 PNGs, including duplicate headers, absent trailers after complete rows, and checked failures with retention. The [indexed PNG metadata replay](../../../../_work/test/Collage/native-png-indexed-metadata/README.md) matches 33 Java 8 downloads and nine native rejections, including the first IDAT CRC read, metadata ordering and lengths, retained images and retry. Other profiles, metadata, transparent-pixel conversion or corrupt-file diagnostics may differ. PNG uses the default Java 8 ImageIO RGB layout with unfiltered rows, level-9 zlib and 32 KiB IDAT chunks. JPEG uses IJG baseline quality 75, 4:2:0 and JFIF 1.02, matching the compared ImageIO outputs. Byte parity is verified for the documented Java 8 fixtures, not every JVM or deflate build. BMP export is bottom-up 24-bit BGR with padded scanlines.
+4. A new Java process's nanosecond time seed cannot be shared with the browser, so two unseeded collage runs differ, as two original runs also do. Seeded RNG semantics/call order are preserved. Primitive fixture agreement is with the installed OpenJDK 21 x86 library. The application-level Windows check used Zulu Java 8. Other Java2D hardware/platform backends may differ.
+5. Worker scheduling and browser memory limits differ from Swing threads/JVM limits. Progress uses the original work units; OS-level timing and out-of-memory exception wording cannot be identical. Uncaught original worker exceptions are surfaced in a modal message, as required by the task, rather than left only in a JVM console.
+
+The [paired Open chooser replay](../../../../_work/test/Collage/native-open-picker/README.md)
+matches list selection, double-click approval, filename editing, missing-file
+retention and retry. The three Swing PNG exports match byte for byte.
+Browse uses the browser's file picker with the selected file-type filter.
+
+Open and Save apply temporary Swing wildcard filters to their in-page
+listings. Save restores the previous output format before approval. The
+paired Java 8 replay checks filter replacement, whitespace reset, opening a
+match, and two byte-identical PNG downloads. [Wildcard chooser replay](../../../../_work/test/Collage/native-picker-globs/README.md)
+
+The [paired Save and reopen replay](../../../../_work/test/Collage/native-save-reopen/README.md)
+matches filtered and typed Open, editing a reopened image with Inversion,
+replacing its saved name, and four byte-identical PNG and BMP downloads.
+The current page retains the encoded bytes behind each session path.
+Open and Save share the current directory and support creating, naming,
+and entering folders, moving up or home, and typing relative paths and
+folder-qualified wildcards. The default Home is the bundled `img` folder.
+The [paired folder replay](../../../../_work/test/Collage/native-picker-folders/README.md)
+matches eight chooser states and five byte-identical PNGs, including
+reopening distinct same-name images and saving through a nested path.
+The browser controls where downloads go. In a supporting browser,
+Choose save folder writes to disk and keeps the selected destination
+for subsequent saves until the page reloads or Use downloads is chosen.
+The local [Save and reopen replay](../../../../_work/test/Collage/native-save-reopen/README.md#save-to-a-local-folder)
+matches four original PNG and BMP files byte for byte. Open and Save
+share the current local folder when a destination is attached. The
+[folder replay](../../../../_work/test/Collage/native-picker-folders/README.md)
+matches eight chooser states and five PNGs on disk, including same-name
+images, nested wildcards and folder creation. Switching back restores the
+session tree. Reopening a local file reads its current disk contents.
+The [read-only Open replay](../../../../_work/test/Collage/native-live-open/README.md)
+matches three chooser states and two exact PNG exports. Open local folder
+can start a workspace without write access. Save downloads until a
+writable folder is chosen.
+
+The [paired document-window replay](../../../../_work/test/Collage/native-documents/README.md)
+matches Java 8 activation, closing, minimizing, restoring, and per-image
+Undo/Redo across 14 states. Seven saved PNGs, including exports from
+minimized windows, match byte for byte. Java 21 differs on which image is
+selected after minimizing the last visible window, so the port follows the
+captured Java 8 behavior.
+
+The [paired document-shortcut replay](../../../../_work/test/Collage/native-document-keys/README.md)
+matches 24 Java 8 states for desktop-scoped cycling, maximizing,
+minimizing, restoring and closing, plus two byte-identical active-image
+PNGs. This includes the cycling order after mouse activation and the
+separate commands needed to restore a maximized desktop icon and then
+its normal size. The page cannot override browser or host shortcut
+reservations.
+
+The [paired keyboard geometry and focus replay](../../../../_work/test/Collage/native-geometry-keys/README.md)
+matches 47 Java 8 states and one byte-identical PNG. It covers Ctrl+F7
+and Ctrl+F8 mode changes, ten-pixel steps, Shift+arrow shrinking, desktop
+and minimum-size limits, Escape retaining bounds, and Ctrl+F12 focus
+navigation with the Filters panel shown or hidden. The port retains its
+127-pixel title minimum instead of changing it with the native font and
+absolute file path.
+
+The [paired window geometry replay](../../../../_work/test/Collage/native-window-geometry/README.md)
+matches 25 Java 8 states covering eight resize directions, the desktop
+limits for moving and resizing, and preservation of normal bounds and
+maximized state across desktop resizing and iconification. The Inversion
+and Undo PNGs saved during the replay match byte for byte. Swing's icon
+layout and chrome are still represented by browser controls.
+
+The [image-window wheel replay](../../../../_work/test/Collage/native-window-wheel/README.md)
+matches 14 original scroll states before and after resizing, Inversion
+and Undo. It verifies three-pixel wheel steps, axis routing, the visible
+crop, and two byte-identical PNG saves. The grouped replay matches 17
+states including multi-notch, page-mode, and Shift-page input.
+
+The [BMP row-ending replay](../../../../_work/test/Collage/native-bmp-row-ends/README.md) verifies 22 byte-identical source, filter, retention and recovery PNGs. Complete final samples load without row padding, empty RLE4 and RLE8 display palette entry zero, and actual sample loss and negative RLE byte counts still fail.
+
+The [packed BMP replay](../../../../_work/test/Collage/native-bmp-packed-flags/README.md)
+matches 25 original PNG downloads for zero and overlapping masks, the
+V4/V5 packed compression tags, and reader failures that retain the
+previous document.
+
+The [BMP layout replay](../../../../_work/test/Collage/native-bmp-layout/README.md)
+matches 33 original PNG exports, including raw and short BITFIELDS rows,
+nonunit plane counts, and checked file-size and sample-read failures.
+
+The [indexed BMP palette replay](../../../../_work/test/Collage/native-bmp-palette/README.md)
+matches 36 original PNG exports, including inversion and retained
+output after missing, oversized, and truncated palettes fail to load.
+
+## Verification
+
+Passed:
+
+- `node _work/test/Collage/core.mjs`: known Random(42) vectors; bounded draws; casts; strict/exact float parsing; RGB/HSB roundtrips; grayscale, blend, steps and tone-curve checks; all eleven XML-derived startup queues; worker serialization; preset value serialization; BMP header/BGR bytes; WBMP pixels and unsupported-image exception.
+- Ten complete convolution fixtures from the installed JDK mediaLib, including 1×1, even, asymmetric, sharp, zero-replacement and 101×101 blur kernels.
+- Two hundred native kernel-conversion fixtures, including very small and negative coefficients and the integer/generic backend boundary.
+- Eight actual system-JDK Graphics2D image draw fixtures: identity, rotation, bilinear scaling, negative placement/clipping, tiny tiles and extreme downscale.
+- Six actual system-JDK nearest-neighbor thumbnail fixtures, including a 1357×1037 image.
+- Syntax checks of every port JS module with `node --check`.
+
+Fixture producers are `_work/test/Collage/native-primitives.py` (system imaging library only), `jvm-primitives.py` (system JDK primitives through JNI only) and `source-fixtures.py` (read-only XML extraction). They do not run original code. Fixture JSON is checked in the test directory and can be tested without Python/JVM access.
+
+Chromium and stock Windows verification:
+
+- `node _work/test/Collage/browser.mjs` passed. It opens a bundled and a local image, applies all eleven filters, runs Preview, exercises kernel validation/editing and the color chooser, verifies Undo/Redo and preset persistence/removal, and saves PNG, BMP and JPEG. It also checks that removing the last Convolution preset, Emboss, selects Darken (the preceding item). The Swing behavior was confirmed with the system JDK's DefaultComboBoxModel.
+- [Open approval and retry](../../../../_work/test/Collage/compare-open-order.mjs) delays and aborts a bundled image read. Approval closes Open immediately and suspends the document workspace and its shortcuts during the read. Dismissing the error leaves the previous image open. Retrying `img/2.png` creates one new document. The test compares all 1,407,209 RGB pixels of its export with a fresh export from the archived `Filter.jar` under Temurin 25.0.5 on Linux. The encoded PNG streams differ.
+- `node _work/test/Collage/compare-windows.mjs _work/test/Collage/windows-reference` passed against Windows/Zulu 8 captures made by `WindowsCapture.java` driving the original Swing controls. All 16 exports had identical decoded pixels, including all eleven filters, three source image formats, and both sides of Undo/Redo. The BMP file also matched byte-for-byte. The JPEG decodes to identical RGB on this fixture (0 of 2,304 channels differ). Its files originally differed before the codec follow-up below. The Inversion preview matched at all 18,921 interior pixels (159×119), ignoring Swing versus HTML chrome. Collage used zero small images for a deterministic Windows output.
+- `node _work/test/Collage/compare-seeded.mjs` matched all 25,269 decoded pixels across nine live exports from the original Swing workflow on OpenJDK 21/X11 and Chromium. Three controlled seeds cover four, 28, and 73 tiles, including an independently sized holdout with enlarged tiles and both sides of Undo/Redo. Only the test harnesses chose the seeds. Ordinary launches still pick seeds independently; other native Java2D backends were not part of this positive-count check. See the [seeded capture instructions](../../../../_work/test/Collage/WINDOWS-REFERENCE.md#positive-count-seeded-replay).
+- `node _work/test/Collage/cheerpj-reference.mjs` returned exit 77. The unmodified original reaches `FrameMain.loadFilters`, then fails its startup image check in `sun.awt.image.ImagingLib.filter` → `ConvolveOp.filter` → `ElementConvolution.getResult`. Retrying with an explicit classpath including the supplied Swing layout jar produced the same error. No original window or exported file was accessible in CheerpJ.
+- `_work/test/Collage/WINDOWS-REFERENCE.md` documents how to regenerate the reference capture. Comparing initial/opened and filter dialog screenshots led to restoring original action icons, the Windows filter order, the compact image window, filter-panel width, and native control surfaces. Toolkit chrome and fonts still differ.
+
+
+### ImageIO import follow-up
+
+The original Swing and Chromium File → Open, Save, Inversion and Save
+workflows now produced 40 byte-identical PNGs across packed and compressed
+BMP, embedded PNG/JPEG BMP, ICC- and EXIF-tagged JPEG, PNG alpha/depth variants,
+and offset and interlaced GIF frames. See the [paired import evidence](../../../../_work/test/Collage/IMPORT-PARITY.md).
+The [GIF framing replay](../../../../_work/test/Collage/native-gif-headers/README.md)
+matches 25 Java 8 PNG saves across accepted control-marker quirks,
+retention after checked and unchecked Open failures, and retry. A GIF
+trailer before the first image now reports the original bounds exception.
+
+### PNG and JPEG save follow-up
+
+The archived Swing JAR, running unchanged on Java 8, opened two new BMPs
+through File → Open, then used File → Save for PNG and JPEG before and after
+applying Inversion. Chromium performed the same operations through the port's
+file picker, filter dialog and Save dialog. The old port differed in all
+eight exported files. The Java-compatible writers now match all eight files
+byte for byte. Chromium's sixteen downloads also matched the earlier
+Windows/Zulu 8 reference files byte for byte, including the unchanged BMP
+export. The independent 243×201 holdout crosses PNG's 32 KiB chunk
+boundary and exercises partial JPEG blocks on both axes.
+
+| Fixture | Source PNG / JPEG | Inverted PNG / JPEG |
+| --- | ---: | ---: |
+| 48×37 primary | 5,433 / 1,819 bytes | 5,433 / 1,823 bytes |
+| 243×201 holdout | 146,886 / 31,148 bytes | 146,886 / 31,153 bytes |
+
+To reproduce, start the port's preview server and prepare a private X display
+without a window manager. Compile the capture harness with a JDK and run it
+with the original classpath under Java 8. This generates the inputs from
+fixed random seeds with Python/Pillow and puts both captures in a scratch
+directory.
+
+```sh
+ROOT="$PWD"
+APP="$ROOT/ported/pocitacova-rolaz/other/Collage/app"
+CODEC_TEST="$(mktemp -d)"
+python - "$CODEC_TEST" <<'PYFIXTURES'
+import random
+import sys
+from pathlib import Path
+from PIL import Image
+
+out = Path(sys.argv[1])
+for name, w, h, seed in [('primary', 48, 37, 73), ('holdout', 243, 201, 479534)]:
+    rng = random.Random(seed)
+    pixels = bytes(rng.randrange(256) for _ in range(w * h * 3))
+    Image.frombytes('RGB', (w, h), pixels).save(out / (name + '.bmp'))
+PYFIXTURES
+javac --release 8 -d "$CODEC_TEST" "$ROOT/_work/test/Collage/WindowsCapture.java"
+for name in primary holdout; do
+  (cd "$APP" && DISPLAY=:196 /path/to/java8 \
+    -cp "$CODEC_TEST:Filter.jar:lib/swing-layout-1.0.3.jar" \
+    WindowsCapture "$CODEC_TEST/$name.bmp" "$CODEC_TEST/$name-native" --codecs)
+done
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Collage/compare-codecs.mjs "$CODEC_TEST"
+```
+
+### Partial JPEG imports
+
+The original Java 8 desktop app and the port produced 36 byte-identical
+PNGs across partial standalone and BMP-embedded JPEGs, intact controls
+including 4:4:0 sampling, and four rejected opens that leave the prior
+image untouched. The test also verifies a successful recovery after those
+errors. See the [native JPEG recovery fixtures](../../../../_work/test/Collage/native-jpeg-recovery/README.md).
+
+The [JPEG color marker replay](../../../../_work/test/Collage/native-jpeg-colors/README.md)
+matches 21 desktop Java 8 PNG exports. It covers the imported colors and the
+Inversion output for seven JPEGs, five rejected opens that leave the active
+document intact, and a successful open after those failures.
+
+### PNG header and raster dimensions
+
+The paired PNG header and dimensions replay matches 24 byte-identical Swing exports across source, Inversion, failed opens and retry. [Paired PNG replay](../../../../_work/test/Collage/native-png-dimensions/README.md)
+
+### Indexed PNG metadata name boundaries
+
+The [paired indexed PNG name replay](../../../../_work/test/Collage/native-png-named-metadata/README.md)
+matches 37 Swing PNG exports byte for byte. The browser follows the original
+ImageIO reader at its 80-byte limit for text, profile and palette names,
+including three accepted files with shortened chunk endings. Nine rejected
+files retain the previous document, and retry opens successfully.
+
+### GIF block timing and LZW
+
+The [paired GIF replay](../../../../_work/test/JCollage/native-gif-lzw/README.md)
+matches 36 original PNG exports, including source, Inversion, retained documents and retry.

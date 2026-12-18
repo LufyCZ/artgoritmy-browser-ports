@@ -1,0 +1,110 @@
+@import url("../../../../_runtime/win32-color-dialog.css");
+*{box-sizing:border-box}
+body{margin:0;background:#f0f0f0;color:#000;font:11px Tahoma,Arial,sans-serif}
+button,input,select{font:11px Tahoma,Arial,sans-serif;color:inherit}
+button{background:#eee;border:1px solid #888;border-radius:2px;min-height:23px;padding:2px 5px}
+button:active{background:#ddd}
+button:disabled{color:#999;border-color:#bbb}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+#Form1{position:relative;width:100%;height:100vh;min-width:785px;min-height:577px}
+#Panel1{position:absolute;right:0;top:0;width:174px;height:100%;border-left:1px solid #aaa}
+#ScrollBox1{position:absolute;inset:0 174px 0 0;overflow:scroll;border:2px inset #eee}
+#Image1{display:block;background:transparent}
+fieldset{position:absolute;margin:0;padding:0;border:0;width:163px;left:6px}
+fieldset::before{content:"";position:absolute;inset:6px 0 0;border:1px solid #aaa;pointer-events:none}
+legend{position:absolute;top:0;left:5px;padding:0 2px;background:#f0f0f0;z-index:1}
+#GroupBox2{top:9px;height:120px}
+#GroupBox3{top:135px;height:249px}
+#GroupBox1{top:390px;height:107px}
+fieldset>*:not(legend){position:absolute}
+#GroupBox2 button{left:8px;width:137px;height:25px}
+#Button3{top:24px}
+#Button7{top:56px}
+#Button4{top:87px}
+fieldset .row{left:8px;white-space:nowrap}
+.mainSpin{left:90px;width:38px;height:22px}
+.mainSpin input{display:block;width:100%;height:100%;padding:0 14px 0 1px}
+.mainSpinArrows{position:absolute;right:2px;top:2px;width:12px;bottom:2px;display:grid;grid-template-rows:1fr 1fr}
+.mainSpinArrows button{padding:0;min-height:0;display:grid;place-items:center;border-radius:1px}
+.mainSpinArrows button::after{content:"";width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:3px solid currentColor}
+.mainSpinArrows button[data-step="-1"]::after{transform:rotate(180deg)}
+#GroupBox3 .colorSwatch{left:90px;width:38px;height:17px;min-height:0;padding:0;border:1px solid #888;border-radius:0;cursor:pointer}
+.unit{left:133px}
+#Button1{left:8px;top:216px;width:97px;height:25px}
+#ComboBox1{left:8px;top:22px;width:137px;height:21px}
+#Label9{left:8px;top:51px}
+#Button2{left:8px;top:75px;width:97px;height:25px}
+dialog{padding:0;border:1px solid #777;background:#f0f0f0;color:#000;box-shadow:3px 5px 15px #0005;font:11px Tahoma,Arial,sans-serif}
+dialog::backdrop{background:#0002}
+.titlebar{height:27px;background:#e2e9f3;display:flex;align-items:center;justify-content:space-between;padding-left:8px;font-size:12px}
+.titlebar .close{border:0;border-radius:0;min-height:26px;width:30px;background:transparent;font-size:18px}
+.titlebar .close:hover{background:#d44;color:white}
+#Form2{width:602px;height:488px;max-width:none;max-height:none}
+.editor-controls{height:41px;position:relative}
+.editor-controls>*{position:absolute;top:12px;height:22px}
+.editor-controls label{top:15px;height:auto}
+.editor-controls label[for=Form2SpinEdit1]{left:8px}
+.editor-controls label[for=Form2SpinEdit2]{left:158px}
+.editor-controls .mainSpin{width:49px}
+.editor-controls .mainSpin:has(#Form2SpinEdit1){left:87px}
+.editor-controls .mainSpin:has(#Form2SpinEdit2){left:230px}
+#Form2Button1{left:451px;width:57px;top:11px}
+#Form2Button2{left:514px;width:74px;top:11px}
+#gridFrame{position:relative}
+#gridViewport{height:365px;overflow:hidden;border:2px inset #eee;background:white}
+.gridScrollbar{position:absolute;display:flex;background:#f0f0f0;touch-action:none;user-select:none}
+.gridScrollbar[hidden]{display:none}
+.gridScrollbar[data-axis=horizontal]{left:2px;right:2px;bottom:2px;height:17px}
+.gridScrollbar[data-axis=vertical]{top:2px;right:2px;bottom:2px;width:17px;flex-direction:column}
+#gridFrame:has([data-axis=vertical]:not([hidden])) [data-axis=horizontal]{right:19px}
+#gridFrame:has([data-axis=horizontal]:not([hidden])) [data-axis=vertical]{bottom:19px}
+#gridFrame:has([data-axis=horizontal]:not([hidden])):has([data-axis=vertical]:not([hidden]))::after{
+  content:"";position:absolute;right:2px;bottom:2px;width:17px;height:17px;background:#f0f0f0
+}
+.gridScrollTrack{position:relative;flex:1}
+.gridScrollThumb{position:absolute;background:#c1c1c1;border:1px solid #aaa}
+[data-axis=horizontal] .gridScrollThumb{top:0;bottom:0;width:17px}
+[data-axis=vertical] .gridScrollThumb{left:0;right:0;height:17px}
+.gridScrollArrow{flex:0 0 17px;display:grid;place-items:center}
+.gridScrollArrow::after{content:"";border:4px solid transparent;border-right-color:#444;transform:translateX(-2px)}
+.gridScrollArrow[data-step="1"]::after{transform:rotate(180deg) translateX(-2px)}
+[data-axis=vertical] .gridScrollArrow[data-step="-1"]::after{transform:rotate(90deg) translateX(-2px)}
+[data-axis=vertical] .gridScrollArrow[data-step="1"]::after{transform:rotate(-90deg) translateX(-2px)}
+#DrawGrid1{display:grid;width:max-content;grid-auto-rows:37px;gap:0}
+#DrawGrid1 button{width:37px;height:37px;min-height:0;padding:0;border:0;border-right:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;border-radius:0;background:white;position:relative;text-align:left;overflow:hidden}
+#DrawGrid1 img{display:block;width:36px;height:36px;pointer-events:none}
+#DrawGrid1 button.selected:focus{background:#99d1ff;outline:none}
+#DrawGrid1 button.selected:focus:after{
+  --focus-first:transparent;--focus-second:white;
+  content:"";position:absolute;inset:1px;pointer-events:none;mix-blend-mode:difference;
+  background:
+    repeating-linear-gradient(to right,var(--focus-first) 0 1px,var(--focus-second) 1px 2px) top/100% 1px no-repeat,
+    repeating-linear-gradient(to right,var(--focus-second) 0 1px,var(--focus-first) 1px 2px) bottom/100% 1px no-repeat,
+    repeating-linear-gradient(to bottom,var(--focus-first) 0 1px,var(--focus-second) 1px 2px) left/1px 100% no-repeat,
+    repeating-linear-gradient(to bottom,var(--focus-second) 0 1px,var(--focus-first) 1px 2px) right/1px 100% no-repeat;
+}
+#DrawGrid1 button.selected.alternate-focus:focus:after{--focus-first:white;--focus-second:transparent}
+#Panel2{height:53px;position:relative;border:1px outset #ddd}
+#DrawGrid2{position:absolute;left:0;bottom:0;height:40px;width:598px;border:2px inset #eee;display:flex;align-items:flex-start;background:white;overflow-y:scroll;overflow-x:hidden}
+#DrawGrid2 button{flex:0 0 36px;width:36px;height:36px;min-height:0;padding:0;border:0;border-right:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;border-radius:0;background:white}
+#DrawGrid2 img{display:block;width:35px;height:35px;pointer-events:none}
+#OpenDialog{width:385px}
+#files{display:block;margin:12px;width:359px;background:white}
+dialog p{margin:12px}
+.file-controls{display:flex;justify-content:flex-end;gap:8px;margin:12px}
+.file-controls button{min-width:70px}
+#SaveDialog{width:390px}
+#filename,#filetype,#openFilename{display:block;width:364px;height:24px;margin:5px 12px 12px}
+#openFilename{width:359px}
+.file-label{display:block;margin:12px 12px 0}
+.folder-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 12px}
+.folder-controls output{flex-basis:100%;overflow-wrap:anywhere}
+#MessageDialog{min-width:300px;max-width:600px}
+#MessageDialog>button{display:block;min-width:75px;margin:16px auto}
+#message{white-space:pre-wrap}
+.circuitColorPopup[open]{overflow:visible}
+.circuitColorPopup [hidden]{display:none!important}
+.circuitColorPopup footer{display:flex;gap:8px}
+.circuitColorPopup .colorChooser p{margin-inline:0}
+.circuitColorPopup .colorFields input{min-width:0;background:#fff;border:1px solid #888;padding:0 2px}
+

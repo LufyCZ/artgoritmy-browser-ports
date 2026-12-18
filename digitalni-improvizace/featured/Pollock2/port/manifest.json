@@ -1,0 +1,14 @@
+{
+  "projects": [
+    "img/pim/example1.pim",
+    "img/pim/example2.pim",
+    "img/pim/example3.pim",
+    "img/pim/example4.pim"
+  ],
+  "images": [
+    "img/images/example1.png",
+    "img/images/example2.png",
+    "img/images/example3.png",
+    "img/images/example4.png"
+  ]
+}

@@ -1,0 +1,114 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #eee; color: #222; font: 13px Arial, sans-serif; }
+#application { height: 100vh; min-height: 450px; min-width: 720px; padding: 10px; display: flex; flex-direction: column; }
+button, select, input { font: inherit; color: inherit; }
+button, select, input[type=number] { background: linear-gradient(#fff, #e7e7e7); border: 1px solid #aaa; border-radius: 3px; min-height: 28px; }
+button { padding: 4px 12px; cursor: pointer; }
+button:hover { background: #fff; }
+input[type=number] { width: 83px; padding: 3px 4px; }
+.spin { display: flex; width: 83px; min-width: 0; border: 1px solid #aaa; border-radius: 3px; background: white; min-height: 28px; }
+.spin > input { width: 100%; min-width: 0; border: 0; padding: 3px 4px; background: transparent; }
+.spin-buttons { display: flex; flex-direction: column; flex: 0 0 15px; }
+.spin-buttons button { border: 0; border-left: 1px solid #ccc; border-radius: 0; padding: 0; min-height: 0; height: 13px; line-height: 10px; font-size: 10px; }
+input[type=range] { min-width: 40px; width: 100%; margin: 0; accent-color: #4788bd; height: 24px; }
+input[type=radio], input[type=checkbox] { accent-color: #4788bd; }
+.GtkBox, .GtkButtonBox { display: flex; min-height: 0; min-width: 0; }
+.vertical { flex-direction: column; }
+.GtkLabel { white-space: pre-line; align-self: center; }
+.GtkLabel:not(.wrap) { white-space: pre; }
+.GtkGrid { display: grid; align-items: center; }
+.GtkRadioButton { display: flex; align-items: center; white-space: pre-line; }
+.GtkFrame { border: 1px solid #ccc; padding: 3px 5px 6px; position: relative; }
+.frame-label { font-size: 12px; }
+.GtkScrolledWindow { overflow: auto; min-height: 0; min-width: 0; }
+.GtkScrolledWindow:has(> textarea) { display: flex; }
+.GtkViewport { min-width: 0; }
+.GtkHeaderBar { background: linear-gradient(#f5f5f5, #dedede); padding: 5px 8px; min-height: 37px; display: flex; justify-content: center; align-items: center; gap: 12px; border: 1px solid #ccc; }
+.GtkHeaderBar button { margin-left: auto; }
+.GtkPaned { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.GtkPaned > .GtkBox { flex: 1 0 161px; min-height: 161px; }
+.GtkPaned > canvas { width: 100%; min-height: 0; display: block; }
+.paned-handle { height: 7px; flex: 0 0 7px; cursor: row-resize; background: #ddd; }
+.paned-handle:after { content: '·····'; display: block; text-align: center; line-height: 5px; color: #777; }
+.GtkSeparator { width: 6px; }
+#work_area { flex: 1; min-height: 0; }
+#work_area > .GtkBox { flex: 1 1 0; }
+#work_area > .GtkBox > .GtkBox { width: 305px; flex: 0 0 305px; }
+#work_area > .GtkBox > .GtkBox > .GtkScrolledWindow { flex: 1 1 0; overflow-y: scroll; }
+textarea { resize: none; width: 100%; height: 100%; min-height: 0; border: 1px solid #aaa; background: white; padding: 4px; }
+#input { font: 16pt serif; color: black; }
+#input.incorrect { color: red; }
+#log { font: 13px monospace; }
+[hidden] { display: none !important; }
+#gradient { width: 100%; height: 60px; display: block; margin: 10px 0; cursor: crosshair; }
+.menubar { display: flex; height: 28px; flex: 0 0 28px; margin-bottom: 3px; }
+.menubar details { position: relative; }
+.menubar summary { cursor: pointer; padding: 5px 10px; list-style: none; }
+.menubar details[open] summary { background: #ddd; }
+.menu { position: absolute; left: 0; top: 27px; z-index: 5; background: #f5f5f5; border: 1px solid #aaa; padding: 4px; min-width: 195px; box-shadow: 2px 3px 6px #8888; }
+.menu button { display: block; border: none; background: transparent; text-align: left; width: 100%; }
+.menu button:hover { background: #cee0f2; }
+dialog { background: #eee; color: #222; border: 1px solid #888; border-radius: 4px; min-width: 330px; max-width: min(720px, 95vw); box-shadow: 0 4px 25px #0006; padding: 15px; }
+dialog::backdrop { background: #0004; }
+dialog h2 { font-size: 16px; margin: 0 0 15px; }
+dialog p { white-space: pre-wrap; line-height: 1.45; }
+.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 15px; }
+.file-list { height: 240px; overflow: auto; border: 1px solid #aaa; background: white; margin: 10px 0; }
+.file-list button { display: block; border: none; background: none; border-radius: 0; width: 100%; text-align: left; }
+.file-list button:focus { background: #cee0f2; }
+.file-name { width: 100%; min-height: 28px; }
+#help-dialog { width: 430px; height: 470px; }
+#help-dialog .help-content { height: 350px; overflow: auto; }
+#help-dialog .GtkBox { display: block; }
+#help-dialog .GtkLabel { display: block; white-space: normal; margin: 6px 0; }
+#help-dialog .GtkFrame { margin-bottom: 12px; padding: 0 7px; }
+#color-dialog { width: min(475px, 95vw); }
+.color-swatches { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; margin-bottom: 10px; }
+.color-swatch { display: grid; place-items: center; padding: 0; height: 32px; border: 1px solid #0006; border-radius: 3px; cursor: pointer; }
+.color-swatch[aria-pressed=true]::after { content: '✓'; font-weight: bold; font-size: 15px; }
+.color-swatch:focus-visible { outline: 2px solid #1d5d9b; outline-offset: 1px; }
+.custom-swatches-title { margin-bottom: 4px; }
+.chooser-palette[hidden] { display: none; }
+.chooser-add-color { min-height: 32px; border-radius: 3px; font-size: 18px; }
+.chooser-customize-menu { position: absolute; z-index: 1; margin-top: 20px; }
+.gtk-color-editor {
+  display:grid; grid-template-columns:22px minmax(0,300px); gap:12px;
+  justify-content:center; position:relative; margin:4px 0;
+}
+.gtk-color-sample,.gtk-color-name { grid-column:2; grid-row:1; height:34px; }
+.gtk-color-sample {
+  width:28%; border:1px solid #0006; border-radius:3px;
+  background:linear-gradient(var(--swatch),var(--swatch)),conic-gradient(#aaa 25%,#ddd 0 50%,#aaa 0 75%,#ddd 0) 0 0/14px 14px;
+}
+.gtk-color-name { width:68%; justify-self:end; padding:4px 8px; }
+.gtk-color-plane {
+  grid-column:2; grid-row:2; width:100%; aspect-ratio:1; position:relative;
+  cursor:crosshair; touch-action:none;
+  background:linear-gradient(to right,#000,transparent),linear-gradient(to bottom in srgb,var(--hue),#fff);
+}
+.gtk-color-crosshair { position:absolute; inset:0; pointer-events:none; }
+.gtk-color-crosshair::before,.gtk-color-crosshair::after {
+  content:""; position:absolute; opacity:.65; background:#fff; box-shadow:0 0 1px #000;
+}
+.gtk-color-crosshair::before { left:var(--v); height:100%; width:1px; }
+.gtk-color-crosshair::after { top:var(--s); width:100%; height:1px; }
+.gtk-color-scale { position:relative; touch-action:none; }
+.gtk-color-hue {
+  grid-column:1; grid-row:2; background:linear-gradient(to bottom,red,#ff0,#0f0,#0ff,#00f,#f0f,red);
+  margin-left:6px; border-radius:3px;
+}
+.gtk-color-alpha {
+  grid-column:2; grid-row:3; height:18px; border-radius:3px;
+  background:linear-gradient(to right,var(--transparent),var(--opaque)),conic-gradient(#555 25%,#aaa 0 50%,#555 0 75%,#aaa 0) 0 0/16px 16px;
+}
+.gtk-color-thumb { position:absolute; pointer-events:none; width:18px; height:18px; border:1px solid #888; border-radius:50%; background:#eee; }
+.gtk-color-hue .gtk-color-thumb { left:-9px; top:var(--position); transform:translateY(-50%); }
+.gtk-color-alpha .gtk-color-thumb { left:var(--position); bottom:-8px; transform:translateX(-50%); }
+.gtk-color-channel-popup {
+  position:absolute; z-index:2; left:45%; top:28%; padding:10px;
+  border-radius:4px; background:#282828; color:white; box-shadow:0 2px 6px #0006;
+}
+.gtk-color-channel-popup[data-anchor=alpha] { top:auto; bottom:34px; left:auto; right:0; }
+.gtk-color-channel-popup label { display:flex; align-items:center; gap:8px; }
+.gtk-color-channel-popup label+label { margin-top:6px; }
+.gtk-color-channel-popup input { width:70px; }

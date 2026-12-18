@@ -1,0 +1,152 @@
+# CaliGRAPH port
+
+## Scope and provenance
+
+CaliGRAPH (Martin “Drasha” Drašar, Delphi/VCL, 2006) creates calligrams by placing successive characters inside dark areas of a thresholded bitmap, optionally restricted to polygon zones. This port replaces the launcher with a static page. Only this directory's `index.html`, `port/`, this report, and `_work/test/CalliGraph/` were written. Original data, executables, shared runtime and launch configuration were not changed. The initial port was transcribed without running the executable. Later verification ran the unchanged executable on Windows and under private Wine.
+
+There is **no original source**. The authoritative inputs were:
+
+* `_work/decompiled/letterismus-a-znakova-grafika/other/CalliGraph/forms/*.dfm`: geometry, text, defaults, disabled/read-only state, event names and shortcuts. `port/forms.json` is a mechanical transcription, used by the page to construct the controls.
+* The same directory's `all.c`, `fields.txt`, `strings.txt`, `symbols.txt`: recovered handlers and object fields. Addresses below refer to the executable's original virtual addresses.
+* Static `objdump -d -Mintel` inspection of `CaliGRAPH.exe`: in particular `0046cb5c–0046d88c` (Load Project) and `0046edd4` (Set) are missing as functions from `all.c`. Assembly also resolves corrupted stack-variable expressions in the generation routine and the numeric edit handlers. The binary was read as data for this transcription.
+* `_work/extracted/letterismus-a-znakova-grafika/other/CalliGraph/doc/Uzivatelska_prirucka.pdf`: read with `pdftotext -layout`. It confirms unfinished orientation/background functionality and the intended zone interactions.
+* The original `about.bmp` and `splash.bmp`, loaded at runtime with `fetch('app/...')`. There are no bundled source examples, projects, fonts or presets to list in a manifest.
+
+### Module mapping
+
+| Recovered class/function | Translation |
+| --- | --- |
+| TwndMain handlers; TwndNew; TsplashScreen; TwndAbout; TwndSource; TwndText | `port/wndMain.mjs`: DFM control construction, windows/dialogs, event handlers, image references and browser file adaptation |
+| TwndBinary, `00471b44`, `00471d28–0047293c` | `port/wndBinary.mjs`: threshold, polygon editing, overlay rendering |
+| TwndOutput, `00470770`, `00470870`, `00470a94` | `port/wndOutput.mjs`: cached zone map and character scan |
+| `0046db94`, `0046cb5c` | `port/project.mjs`: CP1250 INI `.cgp` serialization and loading |
+| Used Delphi RTL, TCanvas and TBitmap operations | `port/primitives.mjs`: Round, StrToInt, COLORREF, ANSI conversion, aliased pixel operations and BMP codec |
+| Forms and native window appearance | `port/forms.json`, `port/style.css`, `index.html` |
+
+## Feature checklist
+
+✔ means implemented from recovered behavior, with platform limitations called out below.
+
+| Menu/control | Status and notes |
+| --- | --- |
+| File → New Project; Ctrl+N | ✔ Project name, read-only Source image, `...`, Comment, OK and Cancel. The six controls follow the original Tab order and retain the draft and focused control across reopening. Escape and Enter in Comment leave the dialog open. Empty required fields leave the draft open. The picker records the filename and OK loads it. |
+| File → Save Project; Ctrl+S | ✔ Saves `<project name>.cgp`, retains a local virtual file, downloads CP1250/CRLF INI, and shows `Project was successfuly saved...` / `Saving`. Does not embed source pixels. |
+| File → Load Project; Ctrl+L | ✔ Lists locally saved projects and accepts external `.cgp` uploads. Validates `[validation] program=CaliGRAPH`, restores metadata/parameters/zones/text, and resolves image references from local image storage. Invalid program metadata has the original no-op behavior after writing that value to Project name. |
+| File → Save Output; Ctrl+Alt+S | ✔ Disabled until generation, including empty-text generation. Save Picture filename/filter dialog; writes a bitmap, regardless of selected extension, matching TPicture's actual bitmap SaveToFile. Native graphic filters do not convert the underlying bitmap. |
+| File → Exit; Ctrl+X | ✔ Hides the application's windows; a static page cannot terminate the browser process or close an arbitrary tab. |
+| Window → Source image, Binary image, Text, Output; F5–F8 | ✔ Independent draggable, closable windows, initially hidden; toggled by menu or shortcut. Source/binary/text/output sizes follow the loaded image, including the native 96-DPI nonclient-size adjustments. Source replacement resizes only Source/Binary, as in Button4Click. |
+| Help → About | ✔ Original `about.bmp` in the original 300×150 client area. No invented help menu item. |
+| Startup splash | ✔ Original bitmap, 50 ms opacity increments of 10 from 5 up to 255, removed after 3000 ms; main window shown afterwards. |
+| Project tab: Project name, Source image, `...`, Comment | ✔ Correct initial disabled state; names/paths stay read-only. A failed replacement changes the project source reference but preserves the previous raster. Comment can be edited, but Save uses the original stored comment: there is no Memo1 change handler in the original. |
+| Binary → Zone #, Select zone | ✔ Held-zone number, original initial separator, rebuilt separator and numbered entries. Highest numbered hit wins; point hitboxes use strict ±5 comparisons. |
+| Binary image: create/close zones | ✔ Successive clicks add vertices; closing within the starting-point hitbox discards zones with fewer than three points. Open zones are not drawn closed. All mouse buttons follow the same handler. |
+| Binary image: drag polygon/vertex | ✔ Recovered coordinate deltas, vertex priority, whole-zone movement and overlay refresh. The [paired mouse replay](../../../../_work/test/CalliGraph/native-zone-input/README.md) matches simultaneous polygon and vertex movement, release of either button, and left/right/middle clicks adding vertices. |
+| Binary → Text orientation edit/slider | ✔ −90…90, three-character edit, per-zone stored angles. New zones and mouse-up use 90, although the initial DFM value is 0. **Angles do not affect output in the original.** |
+| Binary → Set, Invert | ✔ Both rethreshold the original selected source, not the previous binary result. Invert flips the inversion flag. Both redraw zones without clearing the existing overlay. |
+| Binary → Threshold edit/slider | ✔ Initial 127, range 0…255; changing it does not apply it until Set/Invert. A lone minus becomes 0; empty/noninteger input shows the recovered integer-conversion exception. |
+| Binary → Delete selected | ✔ No-op without a selection; removes the selected polygon and shifts points/angles; removes the last combo entry, preserving the original labels. Intentionally does not invalidate the cached zone map. |
+| Binary → Show zones / Hide zones | ✔ Draws onto the existing overlay or clears it. Selection can retain old highlighted pixels until the next clear, matching the original drawing order. |
+| Output → Step size | ✔ Initial 1; change-handler clamp 1…50. |
+| Output → Dark ratio | ✔ Initial 100; change-handler clamp 0…100; empty edit becomes 1. |
+| Output → Zone fill | ✔ Initial 100, **no change handler/range clamp**. Parsed only when the zoned scan reaches its zone-fill comparison, or on project save. |
+| Output → Use image, Image, `...` | ✔ Use image stays disabled after project creation/loading, as explicitly set by recovered code. Background is not composited. Original Save Output does nothing if the checkbox is checked. Loaded `useimage` metadata is retained separately from that checkbox. |
+| Output → Choose font, Choose color | ✔ Browser equivalents of native choosers. Font family, size, regular/bold/italic/bold italic, underline/strikeout and color; see native-font/dialog limits below. Choosing color before Choose font/Load Project reproduces the original nil-font `Access violation`, after updating the sample color. |
+| Output → Bold / Italic, Size, `a A` sample | ✔ Size 1…72, initial 8. Style transitions use the original equality tests on the complete Delphi style set, which can discard underline/strikeout. Font-dialog effects can leave the Bold/Italic boxes unchecked while the sample still has those styles. |
+| Output → Generate output; progress | ✔ Clears output first; consumes the text once in scan order; whole character rectangles determine darkness/zone coverage. No text repetition, rotation, word wrapping, kerning across characters, random placement or added features. Row progress is displayed. |
+| Text window | ✔ Editable multiline text with vertical scrolling. Enter inserts CRLF and clipboard edits retain pasted CR, LF and CRLF. Save uses the original memo bytes and load joins the lines. |
+| Error dialogs | ✔ Original app-owned save message and equivalent VCL messages for invalid integers/images, missing files, invalid floating-point operations and access violations. Exceptions are not silently ignored. |
+
+## Primitive-level semantics and retained quirks
+
+* **No RNG is used by any recovered application handler.** There is no replacement RNG or random placement; no invented seed control or RNG sequence test.
+* `Round` is half-to-even, including negatives. Coverage computes the exact integer rational `count*100/area` and rounds ties to even, avoiding a JavaScript double intermediate at an x87 half-way case. Invalid zero-area extents raise `Invalid floating point operation`.
+* RGB threshold is `(R+G+B)/3 <= threshold`, not luminance or rounded grayscale. For integer thresholds the integer sum comparison has the same result under the original floating evaluation. The source is reread conceptually on every Set/Invert. Alpha bytes in 32-bit BI_RGB BMPs are ignored, as for opaque VCL bitmaps.
+* Polygon calculations keep signed 32-bit subtraction and `Math.imul` overflow. The recovered even/odd crossing test is used literally, including boundary comparisons. The cached map has 50 extra rows and columns; last polygon wins at overlaps. Reads outside the allocated map become an equivalent access-violation message.
+* Bitmap pixel operations use their own opaque RGBA byte arrays. COLORREF is `$00BBGGRR`. GetPixel outside the bitmap yields `CLR_INVALID` (−1), so it does not count as black. Lines/marker rectangles are manually aliased; LineTo excludes its endpoint, and Rectangle excludes right/bottom. In the captured native 32-bit display mode, untouched white in a newly allocated overlay is opaque while the white brush inside vertex markers exposes the threshold image. Hiding zones discards the overlay and restores the whole threshold image.
+* BMP reads cover OS/2 core and Windows headers, 1/4/8-bit palettes, BI_RLE4/8, uncompressed 16/24/32-bit data, and 16/32-bit BI_BITFIELDS. Rows, bit order, padding and top-down heights are decoded explicitly. Export is a bottom-up 32-bit BI_RGB BMP, matching the native capture at 32-bit display depth, without canvas PNG conversion or JPEG losses. The default `clWindowText` system color stays encoded as the signed Delphi value in CGP while rendering as black.
+* The 96 DPI MS Sans Serif bitmap strikes for requested sizes 1–72 points use measured GDI TextWidth/TextHeight and TextOut masks for printable ASCII and 70 extended characters common to code pages 1250 and 1252 in regular, bold, italic, and bold italic, including underline and strikeout variants. Styled TextOut paints beyond the measured character advance, without changing layout or zone tests. The same measured bitmap path covers Courier, which is the fallback when a CGP omits its font family. Courier New, Arial, Times New Roman and Palatino Linotype use separately measured RGB ClearType patches and Windows color blending. Font families outside the six chooser suggestions use rounded browser measurements. The scan keeps the original asymmetric right-edge tests and advances a used row by the **next** character's height. It tests the entire rectangle, not glyph ink. TextOut paints an opaque white background rectangle. The text is not recycled after exhaustion; the original outer zone loop continues, so exhausted text can lead to a zero-width extent error in a later zone.
+* Strings are encoded/decoded as CP1250 and scanned as single-byte characters; unavailable characters become `?`. `.cgp` keeps the original section/key names, numbered zones/points and CRLF framing while preserving pasted memo separators, including the single record terminator before `// End` when the memo does not already end in a newline. The loader discards all line separators between `// Text` and `// End`, as proven by the assembly's LStrCat call. The loader also uses `<project.name>.cgp` for text even if different metadata was selected; a missing named virtual file reports `File not found`.
+* New Project does not clear polygons/text, reset threshold/inversion, or reset the visual font. Its internal size/style/step fields can disagree with existing edit/checkbox/font state. The font sample's state is represented separately. Deletion/load/source replacement do not automatically repair a stale zone map. These are retained bugs, not optimizations.
+* Browser async work yields between the original threshold columns/map rows/generation rows for painting; input is disabled while it runs. Progress percentages use half-even rounding and reset to zero. Threshold progress counts completed columns, including the final 100 before reset. There are no additional simulation steps or timer-driven changes to results.
+
+The [font-dialog replay](../../../../_work/test/CalliGraph/native-font-dialog/README.md) verifies that direct Output edits and CGP reloads do not replace the chooser's last accepted font. Cancel discards the draft, unchanged black keeps its signed Windows system color, and Choose Color updates the chooser only when its font is still shared with the last acceptance. Eight Windows dialog states, the final BMP, the normalized CGP and the reopened memo match.
+
+The [New Project replay](../../../../_work/test/CalliGraph/native-new-project-keys/README.md) covers keyboard focus and selection, picker dismissal, validation, acceptance and retained drafts. Selecting an alternate bitmap and cancelling changes the saved CGP source reference while the existing Source and Binary panes retain their pixels.
+
+## Platform differences and recovery limits
+
+1. **Fonts and text output:** the measured one-bit glyph rows cover printable ASCII and 70 shared Windows-1250/1252 characters in the MS Sans Serif strikes selected by point sizes 1–72 at 96 DPI. Bold, italic and bold italic are paired through [three exact native app saves](../../../../_work/test/CalliGraph/native-font-styles/README.md). Underline and strikeout also match the independent GDI probe. The [accented memo replay](../../../../_work/test/CalliGraph/native-accents/README.md) matches the saved and reopened text, two complete BMPs and all normalized project bytes. The [font-size replay](../../../../_work/test/CalliGraph/native-sizes/README.md) matches complete Windows BMPs and project saves for 10-point regular and 12-point bold italic. The [size-sweep replay](../../../../_work/test/CalliGraph/native-size-sweep/README.md) pairs five more exact BMPs and project saves, including requests that reuse earlier strikes and the wide 24-point italic cells. The [large-size replay](../../../../_work/test/CalliGraph/native-large-sizes/README.md) covers the remaining size requests through 72, including native glyph rows wider than 64 bits and four byte-identical Windows BMPs at 36, 48, 60 and 72 points. The [Courier replay](../../../../_work/test/CalliGraph/native-courier/README.md) removes the family field from a saved CGP, then compares the original’s Courier fallback on load, re-save, generation and reopen at 8, 12 and 72 points. The packed Courier strikes cover all requests from 1 to 72 points and the same character set. The [Courier New replay](../../../../_work/test/CalliGraph/native-courier-new/README.md) matches complete BMPs, normalized projects, and reopened text at 8, 12 and 72 points, with black RGB ClearType patches measured across the full point-size control. The [color replay](../../../../_work/test/CalliGraph/native-courier-color/README.md) measures the RGB blending rules separately so the color picker also uses the reference ClearType behavior. The [typeface replay](../../../../_work/test/CalliGraph/native-typefaces/README.md) independently checks Arial, Times New Roman and Palatino Linotype in the original chooser and export workflow. Unmeasured fonts and glyphs outside that shared measured set use browser fonts and can differ in metrics and pixels. Native font enumeration, charset/script preview and the full Windows common-dialog interface are not reproduced.
+2. **Windows UI and filesystem:** DFM client/control geometry, labels, ranges and defaults are used, with browser-native controls/native-window imitation and a translated desktop origin. Operating-system window chrome, OS-managed placement/minimize/maximize/focus, browser-reserved shortcuts, full common-dialog shell navigation and timer scheduling differ. New source selections store the filename with the imported bytes in IndexedDB. A native CGP retains its Windows path and can reuse an imported source with the same basename. The browser reports a missing-file error when that source is unavailable. Files with the same basename share one storage entry, and `.cgp` virtual files live in localStorage alongside downloads. Exit leaves the tab open.
+3. **Nonbitmap pictures:** The [paired picture preview replay](../../../../_work/test/CalliGraph/native-picture-preview/README.md) matches 20 Windows client crops and eight dialogs for ICO, WMF, EMF, invalid-icon retention, Set retry, and BMP recovery. Both panes display the valid icon or metafile before the original bitmap-only error. Preview coverage depends on the shared VCL icon and metafile decoders, and exact rendering for other frames and records remains unverified. The executable's picture loader rejects PNG and JPEG.
+4. **BMP device dependence:** the port matches the paired 32-bit BI_RGB format on the Windows reference display. The original depends on screen depth and GDI state, including unused fourth-byte values that change in areas painted by TextOut. The port retains an independent reserved-byte plane for the output BMP, writing zero inside opaque text cells and 255 on untouched white, while keeping the on-screen canvas opaque. Different display modes, palette realization and legacy 16-bit channel expansion are not certified. Exotic DIB variants outside the listed codec coverage report an invalid-bitmap error.
+5. **Errors and undefined memory:** original exception class/message is retained where recoverable, but fabricated executable addresses/OS error numbers are not inserted. Out-of-range native-memory behavior cannot be reproduced deterministically; map bounds/zero extents raise the corresponding access/floating-point exception instead of reading arbitrary host memory.
+6. **Zone rendering scope:** the software line rasterizer uses aliased, endpoint-exclusive stepping and resolves half-pixel ties toward the smaller minor-axis coordinate. The orthogonal and mixed-slope native captures below match exactly. This is coverage of the tested one-pixel strokes and markers, not of arbitrary GDI pens, transforms or device modes. The binary zone overlay is separate from the threshold pixels and from the text rendering.
+
+## Verification
+
+Run the Node tests and browser workflows from the repository root with the static preview running:
+
+```sh
+node --test --test-isolation=none _work/test/CalliGraph/core.test.mjs
+node _work/test/CalliGraph/browser.mjs
+node _work/test/CalliGraph/paired-browser.mjs
+node _work/test/CalliGraph/browser-source-recovery.mjs
+```
+
+All 26 Node test groups pass. These cover recovered rounding, color and CP1250 rules, threshold equality and inversion, progress and retained overlays, polygon boundaries/editing, fixed-metric placement, BMP codecs, project encoding/reload and original DFM defaults. Expected values come from the disassembly and hand-checked fixtures. The core suite regenerates `source.bmp`.
+
+Both Chromium workflows pass against the local preview. The broader workflow covers project creation, upload, parameter edits, inversion, zone editing, font/color, generation, project and BMP download, both browser project load routes, and About. The paired browser workflow generates `paired/` artifacts from the same fixture and inputs as the Windows workflow. It also checks that reloaded multiline text loses its line separator.
+
+The [source replacement replay](../../../../_work/test/CalliGraph/native-source-recovery/README.md) independently checks the unchanged original under private Wine. Both CGP downloads match after source-directory normalization. The previous binary image survives a rejected replacement and a failed Set retry, and the valid replacement produces an exact new threshold view.
+
+The [Windows Save Picture replay](../../../../_work/test/CalliGraph/native-save-names/README.md) matches the saved names and full BMP hashes across all five filters. The chooser starts on All every time, remembers the accepted filename through Cancel, and preserves a typed extension or extensionless name. The Windows file chooser and browser download collision handling remain platform-specific.
+
+The [Windows Load Project replay](../../../../_work/test/CalliGraph/native-load-names/README.md) matches six typed-name workflows, including accepted case variants and quoted names, a rejected bare stem, a missing project, and Cancel. A rejected draft stays in the chooser and preserves the unsaved memo. The browser re-saves the opened project with an exact CGP hash after normalizing the native source directory.
+
+The paired Text window replay matches five Windows editor states, an exact mixed-line clipboard copy, three CGPs after source-path normalization, and three generation errors for pasted line breaks in the default font. Reload joins the memo lines and the generated BMP then matches Windows byte for byte. [Text window replay](../../../../_work/test/CalliGraph/native-memo-editing/README.md)
+
+The [icon project replay](../../../../_work/test/CalliGraph/native-picture-project/README.md) matches eight pane comparisons across New Project, BMP recovery, and reopening an icon CGP from storage or from a native file. The failed threshold keeps the New Project dialog open, as in the original. The native CGP re-saves with its complete source path and identical project bytes.
+
+### Paired native comparison
+
+Run the PowerShell harness on an interactive 100% DPI Windows display with a clean copy of the original executable and its bitmap assets. Stage `native-capture.ps1` and `source.bmp` beside each other. The harness writes `Paired.cgp` beside the scratch executable as the original app requires, and copies it into the capture directory.
+
+```powershell
+powershell -STA -NoProfile -File native-capture.ps1 -App C:\scratch\CalliGraph\CaliGRAPH.exe -Out C:\scratch\CalliGraph-capture
+```
+
+Bring back the capture directory and compare:
+
+```sh
+python _work/test/CalliGraph/compare-native.py _work/test/CalliGraph/native _work/test/CalliGraph/paired
+```
+
+The comparator checks project fields and raw memo contents, ignores only the intentionally different absolute source directory, and reports exact decoded RGB differences for source, binary, inversion, restored threshold and zone views. It requires byte-identical actual output BMP files, correct dimensions, and nonzero ink inside the expected zone. Startup, New Project and reload screenshots support visual inspection rather than asserting identical Windows/browser chrome. The unchanged native executable was run on an isolated Windows desktop. `_work/test/CalliGraph/paired-comparison.json` reports exact decoded RGB for source, default threshold, inverted and restored threshold, completed zone overlay, Hide zones and Show zones (42,000 pixels per stage). CGP fields and memo bytes match after normalizing the source path. The text read from the native memo after reloading the CGP also matches the browser exactly. The native and browser output BMPs are byte-identical, including the 240×175 raster, opaque white text cells and reserved bytes. The separately captured printable-ASCII holdout also matches byte for byte. See the [glyph parity notes](../../../../_work/test/CalliGraph/GLYPH-PARITY.md).
+
+
+### Mixed-slope zone replay
+
+Use the same native harness with `-Diagonal` and a separate output directory.
+This mode stops after creating the zone and toggling its visibility. Its
+binary-window client points are (24,20), (204,71), (171,151), (49,134),
+then (24,20) to close. The five individual clicks, completed polygon,
+Hide zones and Show zones are each captured. No font rendering is involved.
+
+```powershell
+powershell -STA -NoProfile -File native-capture.ps1 -App C:\scratch\CalliGraph\CaliGRAPH.exe -Out C:\scratch\CalliGraph-diagonal -Diagonal
+```
+
+With the local preview running, compare the actual browser canvas pixels to
+the checked-in Windows client captures:
+
+```sh
+node _work/test/CalliGraph/paired-browser.mjs /tmp/calli-diagonal-browser --diagonal
+python3 _work/test/CalliGraph/compare-native.py _work/test/CalliGraph/native-diagonal /tmp/calli-diagonal-browser --diagonal
+```
+
+The previous start-relative tie rule put three half-pixel positions on the
+other side of their edges, yielding six differing RGB pixels on the closed
+overlay. The corrected port matches all twelve 240×175 RGB captures
+(504,000 decoded pixels), including the base source and threshold states,
+all five clicks and restored overlay. The original captured text output
+remains a separate font-dependent comparison.

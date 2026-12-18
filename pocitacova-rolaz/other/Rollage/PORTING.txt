@@ -1,0 +1,544 @@
+# Rollage
+
+## Scope and source of truth
+
+Rollage Creator cuts input images into masked, uniformly sized segments, then
+reassembles them in a four-phase wizard using Random, Zig - Zag, Custom, or a
+target image matched by brightness/color. The original is Java AWT (2001).
+
+The translation follows the **root** Java files under
+`_work/extracted/pocitacova-rolaz/other/Rollage/`, read as text only. There were
+no existing `index.html`, `port/`, or `PORTING.md` drafts in this output directory.
+The duplicate `src/Rollage.java` omits Custom; the other seven duplicate Java
+files are identical. Root `Rollage.java`, and the root class file's constant pool
+(inspected as data, never executed), both contain Custom.
+
+**Encoder correction:** the supplied note says GIF/JPEG encoders are bundled and
+active. They are not in this distribution. In **both** versions of Rollage.java,
+the entire GIF/JPEG/PPM encoder switch is inside a block comment. The active
+`saveImage()` always calls `MyImage.saveAsPPM()`, ignoring `type`; the Save Image
+listener always passes PPM. The bundled documentation also explicitly specifies
+PPM-only saving. No `GifEncoder`, `JpegEncoder`, or `PpmEncoder` Java/class file
+exists in the source tree, and no GIF/JPEG encoder reference occurs in the root
+Rollage.class. Adding these formats would change the actual application's
+behavior. The port preserves byte-compatible P6 PPM output, even if a different
+filename extension is entered or `saveImage()` is called with GIF/JPEG constants.
+
+## Source/module map
+
+| Original | Port |
+| --- | --- |
+| `Rollage.java`, including its listener classes | `port/Rollage.js` (algorithm methods), `port/RollageUI.js` (phase methods, controls, listener actions), `port/main.js` (entry) |
+| `MyImage.java` | `port/MyImage.js` |
+| `Segment.java` | `port/Segment.js` (superclass prototype linked in MyImage to resolve the circular class references) |
+| `Template.java` | `port/Template.js` |
+| `Progress.java` | `port/Progress.js` |
+| `ImageViewer.java` and its adapter classes | `port/ImageViewer.js` |
+| `AlertDialog.java`, `AlertListener` | `port/AlertDialog.js` |
+| `AboutDialog.java` and its anonymous listeners | `port/AboutDialog.js` |
+| Java primitive operations and `Math.random()` | `port/Java.js` |
+| Toolkit image decoding | `port/ImageDecoder.js` (GIF, PNG, JPEG, XBM); JPEG uses the shared libjpeg WebAssembly decoder |
+| AWT geometry/widgets | `index.html`, `port/style.css`, DOM adaptation in RollageUI.js |
+| `new File("templates").list()` | `port/manifest.json`, generated from the source directory's unsorted native listing |
+
+All original assets are fetched using relative `app/` URLs. The five template
+files and icon remain in their original locations; no copied/reencoded assets
+are needed. No runtime dependency, build step, package installation, or network
+service is required. PNG inflation uses the bundled pako decoder with Java Toolkit's input and output buffering.
+The [PNG palette replay](../../../../_work/test/Rollage/native-png-palette/README.md)
+also verifies transparent missing entries, alpha-table ordering, RGB color
+keys and which invalid metadata rejects an Open without replacing the source.
+
+## Feature checklist
+
+| Control/action | Status and behavior |
+| --- | --- |
+| Window/title/icon | ✔ 250×400 content coordinate system, fixed main window; phase titles and icon.jpeg retained; native chrome imitated |
+| Main menu input | ✔ File opens on press, held movement switches headings, releasing over a command activates it, and clicking outside dismisses the menu before a control can act. F10, horizontal arrows, Enter, Space and Escape match the paired Linux AWT workflow. [Native menu replay](../../../../_work/test/Rollage/native-menu/README.md) |
+| File → Exit, window close | ✔ Ends the page's application and removes viewer/dialog windows; browser tab remains open |
+| Help → About ... | ✔ Original three text lines and modal. Escape leaves it open. `Hmm :-\` and title Close dismiss it. |
+| Phase 1 Open Image ... | ✔ Single-file picker; GIF/JPEG/PNG/XBM; original unknown-image message; cancel does nothing |
+| Image list | ✔ Original numbering, source names and `[width:height]` text. Up/Down select rows, Page Up/Down act only when the list scrolls, and only Ctrl+Home/End select the extremes. Long names add a horizontal scrollbar. Left/Right and its arrows pan by ten pixels without changing selection. A wheel notch moves three rows or pans names by 30 pixels when only the horizontal bar is available. Grouped line events apply their full unit count. Page events advance by the requested number of visible row sets or viewport widths. Returning from decomposition retains selection but restores both scroll origins. [Paired keyboard replay](../../../../_work/test/Rollage/native-list/README.md), [horizontal scrollbar replay](../../../../_work/test/Rollage/native-wide-list/README.md) and [wheel replay](../../../../_work/test/Rollage/native-wheel-list/README.md). |
+| `  ^  `, `  v  `, `View`, `  X  ` | ✔ Original boundary/no-selection behavior, reordering and selection, viewer and deletion |
+| Phase 1 Prev/Next | ✔ Prev disabled; empty list shows exact padded `No image selected` text |
+| Phase 2 width/height | ✔ Blank initially, text fields, strict Java integer parsing; no invented limits/defaults |
+| Phase 2 X/Y shifts | ✔ Initially `100`, `100`, percent-to-float operations preserved |
+| Phase 2 row cycle/movement | ✔ Initially `0`, `0`; source modulo and indentation preserved |
+| Shape template choice | ✔ `<none>` plus all five original files; no sorting added; independent of presets |
+| Shape template chooser | ✔ Up/Down wrap and commit immediately, even while the list is open. Enter or Escape closes the list and retains keyboard changes. A pointer drag previews a shape and applies it only when released on a row. [Paired chooser and mask replay](../../../../_work/test/Rollage/native-template-choice/README.md) |
+| V-stripes, H-stripes, Squares | ✔ Change exactly the original fields; leave other dimensions/template untouched |
+| Bricks, Hexagons | ✔ Exact source defaults (`100/100/1/50`, `100/75/1/50`) |
+| Phase 2 Prev/Next | ✔ Back to list / two-pass decomposition; original parse-error message |
+| Phase 3 X/Y, row cycle/movement | ✔ Copied anew from phase 2 on every entry, including Prev from phase 4 |
+| Template, target picker `<none>` | ✔ Open Template sets the button text, target W/H and Template selection on success. A rejected replacement keeps the previous template and controls without a modal. |
+| Target W/H fields | ✔ Start blank; editable segment counts, original parse/failure behavior |
+| Nearest Brightness / Nearest Color | ✔ Brightness initially selected; first matching/tied segment retained; source color metric |
+| Zig - Zag / Random / Custom | ✔ All implemented; Random initially selected; Custom preserves its off-by-one random source-coordinate ranges |
+| Phase 3 keyboard composition | ✔ Tab and Shift+Tab visit checked and unchecked choices in AWT order and wrap within the phase. Arrow keys leave the focused choice unchanged. Space selects or activates the control, while Enter does not activate Next. [Paired composition keyboard replay](../../../../_work/test/Rollage/native-composition-keys/README.md) |
+| Phase 3 Prev/Next | ✔ Back to decomposition / composition; failures leave existing controls, with title/phase already changed as in Java |
+| Phase 4 View Image | ✔ Separate nonmodal viewer with title-bar dragging, click-to-front stacking and resizing. The original title, initial size bounds and aspect-fit geometry are preserved. [Paired window replay](../../../../_work/test/Rollage/native-viewer-windows/README.md) |
+| Phase 4 Save Image | ✔ Save Image dialog with editable original `RLG_M-D_H-M-S.ppm` timestamp. Enter confirms from the filename field. Cancel and exact PPM download. [Keyboard parity replay](../../../../_work/test/Rollage/SAVE-KEYBOARD-PARITY.md) The filtered Files list uses XAWT navigation and Enter approves its selected filename. [Paired file-list replay](../../../../_work/test/Rollage/native-save-list/README.md) |
+| Phase 4 Prev/Next | ✔ Prev returns through phase3(), recutting segments; Next disabled |
+| Wizard keyboard navigation | ✔ Tab and Shift+Tab wrap within each phase. Space activates a focused button. Enter leaves it idle. The paired replay covers keyboard presets, transition to composition and an exact PPM save. [Native wizard replay](../../../../_work/test/Rollage/native-wizard-keys/README.md) |
+| Progress | ✔ Source float/ceil math, blue fill, black/white text, previous-value painting quirk |
+| Exceptions | ✔ Uncaught decomposition and composition failures log a diagnostic and leave the current fields editable. The original validation and Template composition warnings still open `Alert !`. Escape and title Close leave the alert open. OK dismisses it. [Paired recovery replay](../../../../_work/test/Rollage/native-wizard-recovery/README.md) and [dialog replay](../../../../_work/test/Rollage/native-modal/README.md) |
+
+## Primitive semantics and preserved bugs
+
+- Signed ARGB pixels live in column-major `Int32Array` storage. Each public pixel
+  access checks Java array bounds. Channel setters use bit shifts/OR without
+  clamping, including spill into adjacent channels. No pixel algorithm reads
+  data back from a canvas.
+- Java float assignments, casts, multiplication, division, subtraction, addition,
+  and color-distance intermediate results use `Math.fround`. Float-to-int casts
+  truncate, saturate infinities, map NaN to zero and remove negative zero.
+- Integer products use Math.imul; geometry and counters wrap to signed 32 bits.
+  Java signed remainder and divide-by-zero failures are explicit. Segment channel
+  and brightness sums use BigInt for the source's long accumulators, and the
+  pixel-count multiplication wraps as an int before promotion to long.
+- `Integer.parseInt` rejects whitespace, fractions, junk, empty/sign-only input,
+  and values outside the signed-int range; it supports the BMP decimal digit
+  ranges recognized by Java 8's `Character.digit`. Inputs are not sanitized
+  or constrained with HTML number controls. [Paired wizard recovery](../../../../_work/test/Rollage/DIGIT-PARITY.md).
+- Java's 48-bit LCG, seed scrambling, next(bits), and nextDouble's 26+27-bit
+  construction replace JS Math.random. Runtime seeds remain time-based; tests
+  inject fixed seeds. Every source random call is retained, including the zero
+  noise term (`rndC = 0`) in nearest-segment searches and two draws per Custom tile.
+- Brightness is `(int)(R*0.35 + G*0.45 + B*0.2)`. Average channels and brightness
+  include all rectangle pixels, irrespective of the mask. The color distance
+  uses source float weights 0.3F, 0.5F and 0.2F. Equal distances retain the first
+  segment; segment order remains image → row → column.
+- Shape tests sample with float normalized coordinates and float products,
+  Java integer casts/modulo, and a strict `< 0.5F` threshold. `<none>` is the
+  original one-pixel transparent-black template and therefore selects all pixels.
+- Source clipping is reproduced with per-pixel exception catches: extraction
+  leaves transparent black outside the image; placement skips out-of-bounds or
+  invalid-template pixels. Transparent pixels overwrite destination ARGB rather
+  than blending. PPM discards alpha and writes the stored RGB bytes unchanged.
+- Decomposition counts first, then extracts. Row coordinates reset in the cut
+  pass exactly as in Java. Composition uses maximum source tile coordinates,
+  including the original white holes for missing staggered-row cells. Custom
+  samples `floor(random * minW/minH)`, not `minW/minH + 1`.
+- Zero/negative source strides and overflow combinations that make the original
+  loops nonterminating remain nonterminating. They are not clamped, rejected or
+  silently converted to a successful operation. A Node worker test checks the
+  zero-stride hang and terminates only the **test worker** afterward.
+- Empty-segment nearest searches, negative array sizes, modulo by zero, missing
+  composition targets, and zero-area segment average division remain failures.
+  During wizard transitions, explicitly caught errors retain their original
+  warnings. Uncaught errors go to the console and leave the active controls
+  available for retry, as the original event thread does.
+- GIF decoding implements indexed palettes, LZW clear/dictionary-width changes,
+  offsets and Java AWT's progressive interlace writes, and captures the first
+  frame like PixelGrabber. A shorter first frame marked to be kept primes
+  the vertical gaps with the transparent palette entry when AWT would do so.
+  PNG
+  decoding handles filters 0–4, all standard color types/depths, tRNS, high-byte
+  16-bit reduction, and Adam7. Both retain RGB under alpha 0/1, avoiding canvas
+  premultiplication losses. Grayscale PNG keeps the first AWT palette per
+  effective depth in the page session, including a transparent key or lack
+  of one. Eight- and sixteen-bit grayscale share one palette, and a 16-bit
+  first key selects its high byte. Truecolor RGB keys still compare all
+  original sample bytes. The [PNG recovery replay](../../../../_work/test/Rollage/native-png-recovery/README.md)
+  matches 16 imported rasters and PPM exports plus three rejected opens, including
+  partial scanlines and Adam7 pass publication. The
+  [PNG layout replay](../../../../_work/test/Rollage/native-png-layout/README.md)
+  matches 14 rasters and PPMs, including alternate header methods, type 7,
+  16-bit palette samples, and packed layouts that open as transparent canvases.
+  The [PNG chunk timing replay](../../../../_work/test/Rollage/native-png-chunk-timing/README.md)
+  matches 11 Java 8 rasters and PPMs and two rejected opens. It covers late
+  transparency keys, a fixed indexed color model, and malformed metadata
+  before and during decompression. The
+  [paired repeated-header replay](../../../../_work/test/Rollage/native-png-header-timing/README.md)
+  matches 19 Java 8 rasters and PPM exports and one rejected Open. The
+  original publishes dimensions before decoding rows. A later IHDR can
+  affect row bounds, pass publication and metadata interpretation while
+  the published canvas retains its original size.
+  XBM preserves the original little-endian bit order
+  and the AWT palette of opaque black and transparent white. All five bundled GIFs
+  match independent Pillow-decoded RGBA SHA-256 references exactly.
+- Viewer scaling uses Java2D's fixed-point nearest-neighbor sampling, with
+  separate opaque and translucent paths. The translucent path rounds the
+  premultiplied source and gray background terms separately. Viewer aspect
+  calculations use source float/truncation math. Exports use the underlying
+  pixels, never the preview.
+- PPM is exactly ASCII `P6\nW H\n255\n` followed by RGB rows, with LF newlines and
+  byte masking. There is no GIF/JPEG encoder substitution or browser re-encoding.
+
+## Platform differences and limits
+
+1. **Desktop integration:** browser file selection cannot expose original absolute
+   paths or overwrite arbitrary filesystem files. Open uses the native browser
+   picker; Save uses a same-title filename dialog plus download. There is no
+   extension conversion. Exit ends this application without closing the browser
+   tab. AWT's system alert beep is unavailable as the same platform sound and is
+   omitted. Native menu/window movement, focus, decoration and dialog mechanics
+   are represented by DOM controls, not an operating-system window manager.
+   The Save picker follows AWT's separate, case-sensitive Filter workflow
+   over session download names. The filename field accepts wildcard characters
+   literally and the host can sanitize them when downloading.
+   [Paired AWT filter replay](../../../../_work/test/Rollage/SAVE-FILTER-PARITY.md)
+   The [extended pattern replay](../../../../_work/test/Rollage/native-save-filter-patterns/README.md)
+   covers 35 Java 8 states across quoted literals, nested classes, Unicode
+   and ASCII categories, line breaks, and invalid-filter recovery. The
+   [possessive quantifier replay](../../../../_work/test/Rollage/native-save-filter-possessive/README.md)
+   matches 46 more states, including bounded repetition, groups, anchors and
+   numbered backreferences. The [numeric reference replay](../../../../_work/test/Rollage/native-save-filter-backrefs/README.md)
+   matches 30 more states, including references to empty captures, skipped
+   alternatives, and forward groups. The [repeated-capture replay](../../../../_work/test/Rollage/native-save-filter-repeated-captures/README.md)
+   matches 37 further AWT filter states and the final PPM. Numeric references
+   retain earlier captures across repetitions, including skipped alternatives,
+   and restore the preceding captures when a repeated match backs off.
+   The [escape and anchor replay](../../../../_work/test/Rollage/native-save-filter-escapes/README.md)
+   matches 71 chooser states and the final PPM. It covers octal and control
+   characters, paired Unicode surrogates, Java whitespace, and quantified
+   anchors before final line terminators.
+   The [word-boundary replay](../../../../_work/test/Rollage/native-save-filter-word-boundaries/README.md)
+   matches 46 Java 8 chooser states and the final PPM. It uses Java 8's
+   Unicode letter, digit and nonspacing-mark tables for word boundaries.
+   The default word and digit character classes retain their ASCII ranges.
+2. **Fonts/widget appearance:** Arial/Helvetica/sans-serif substitutes for Java's
+   platform Dialog font. Font metrics and native widget/chrome painting vary.
+   Coordinates and control dimensions follow the Java source. The live comparison
+   covers unscaled opaque output, and a Java 8 AWT comparison additionally covers
+   enlarged and reduced translucent previews and an enlarged opaque holdout.
+   Resampling on other native Java2D backends and all possible resize ratios
+   have not been compared. Exported pixels do not use this renderer.
+3. **JPEG input:** the shared libjpeg WebAssembly decoder uses the stored
+   orientation and raw RGB or grayscale samples. The tested CMYK input becomes
+   an empty, transparent image at the stored size, as it does when the Java AWT
+   decoder reports an unsupported conversion after publishing the dimensions.
+   The [paired JPEG color-marker replay](../../../../_work/test/Rollage/native-jpeg-colors/README.md)
+   verifies 12 imported ARGB rasters and PPM exports, including five cases
+   where Toolkit loads a file that ImageIO rejects. The
+   [shortened JPEG replay](../../../../_work/test/Rollage/native-jpeg-recovery/README.md)
+   covers seven partial streams. The
+   [JPEG coding-table replay](../../../../_work/test/Rollage/native-jpeg-tables/README.md)
+   verifies transparent rasters when the first scan needs a missing
+   quantization table, default Huffman recovery, and rejection before a
+   complete scan header. Behavior when a progressive stream fails after
+   emitting a preview remains unverified.
+4. **Environment-dependent state:** time-based random seeds and timestamp names
+   cannot share a JVM's clock/nanotime or random seed uniquifier. Seeded RNG
+   semantics/call order match. The static template manifest captures this
+   checkout's native directory order; Java's File.list order is itself filesystem
+   dependent and changes when files are added. There is no user-facing template
+   installation command in the original to translate.
+5. **Scheduling/resources:** Browser import actions and subsequent wizard commands
+   run in selection order, as on the original AWT event thread. The two
+   delayed-read native comparisons match both PPMs.
+   [Paired import-order evidence](../../../../_work/test/Rollage/IMPORT-ORDER-PARITY.md)
+   Java's startup worker/EDT and browser paints still differ in when progress
+   becomes visible. Progress values and its previous-value
+   quirk are retained; the browser may coalesce synchronous paints. Allocation
+   limits depend on the browser rather than the JVM heap. Malformed
+   image acceptance/error details can differ among decoder implementations;
+   load failures still reach the original application's message/catch boundary.
+
+## Verification
+
+Run from the repository root with the static server **already running** at
+`http://localhost:8765/` (or set `BASE_URL` to its root URL):
+
+```sh
+node _work/test/Rollage/core.test.mjs
+node --test _work/test/Rollage/core.test.mjs
+node _work/test/Rollage/browser.mjs
+```
+
+**Passed:** all 20 Node tests. They cover known Java Random sequences and call
+counts, parsing/casts/floats, signed channel operations, masks/clipping, long
+averages, tile coordinates and all composition methods, first-match ties,
+exact PPM bytes for every type constant, progress painting, all bundled template
+pixel hashes, synthetic transparent/16-bit/low-bit/indexed PNGs, every PNG filter,
+Adam7, GIF transparency, XBM, the inactive encoders, the captured Java PPM,
+and an isolated
+zero-stride nontermination check. JS syntax checks passed. The independent
+reference hashes in `_work/test/Rollage/template-reference.json` were generated
+with already-installed Pillow 10.2.0, without running any original program.
+
+**Port browser E2E passed:** `browser.mjs` exercises all four phases,
+validation errors, source import/order/view/delete, all five presets, a shape mask,
+every composition mode, target import, PPM saving, About and Exit. It asserts
+unchanged alert messages and downloaded bytes and fails on JavaScript or console
+errors. Earlier sweep failures were test-only: waiting for dismissed dialogs to be
+removed and using nonexistent DOM IDs for the image list and mask choice. The
+test now waits for the relevant dialog state and uses the existing accessible
+labels (`Images` and `Segment template`). Run the Node tests first to generate
+`alpha.png`.
+
+**Live original comparison passed:** `node _work/test/Rollage/original-browser.mjs`
+ran the unmodified Java classes through browser-isolated CheerpJ 5 and executed
+the same workflows in the static port. These six exported P6 PPMs
+matched byte for byte, including the headers.
+
+| Composition | Decomposition and inputs | Output |
+| --- | --- | --- |
+| Zig - Zag | 50×50 Bricks, bundled `btrfly.gif` and `hexxa.gif` | 325×200, 195,015 bytes |
+| Random | 4 px V-stripes, one colored PNG with transparent pixels | 12×8, 300 bytes |
+| Custom | Squares preset followed by 6×4 tiles, same PNG, 2×2 source tile grid | 12×8, 300 bytes |
+| Template / Nearest Brightness | 4×4 Hexagons, colored PNG source and separate PNG target, 4×3 target tiles and 75% composition X shift | 15×10, 463 bytes |
+| Template / Nearest Color | Same Hexagons and files, different matching criterion | 15×10, 463 bytes |
+| Zig - Zag | 2 px H-stripes, a simple two-tone grayscale JPEG and a patterned XBM | 16×8, 396 bytes |
+
+The two Template criteria produced different results, and each matched its own
+original. A separate comparison with Java's PixelGrabber checks all 128 source
+XBM ARGB pixels. It caught the port rendering unset bits as opaque white
+instead of transparent white. The fix restores transparency without changing
+the white RGB bytes written to PPM. Random uses one source so the random draw cannot change which image
+is chosen. Custom uses a 2×2 source grid so the original's exclusive coordinate
+bounds leave exactly one possible source tile. These cases do not assert that
+independent live PRNGs choose the same tiles when there are multiple choices.
+
+The Bricks case also matches a 317×178 crop of the unscaled viewer pixel for
+pixel, excluding title chrome and resize handles. The script captures original
+and port screenshots of that workflow as `original-*.png` and `comparison-*.png`.
+It saves the exact export dimensions, byte counts, and SHA-256 digests in
+`_work/test/Rollage/comparison-results.json`. The shape drop-down arrow is clipped
+in the fixed-size CheerpJ window, so the paired cases leave shape at `<none>`.
+Port-only tests cover selection and rendering with a bundled shape mask. The
+JPEG case confirms the supplied simple fixture, not general JPEG rounding or
+variant support. Native window decoration, arbitrary viewer resizing, and all
+input combinations are outside the paired comparison.
+
+The Java PPM writer does not close its stream, so the test reads the export
+through the existing CheerpJ virtual filesystem library handle rather than
+waiting for a browser download. The same handle supplies the local test input
+files to the Java file picker. No Java files or packaged launcher assets are
+modified. The comparison needs access to the CheerpJ runtime and a working
+Chromium installation, not host Java.
+
+### Resized viewer follow-up
+
+Native Java 8 Rollage opened PNG images, showed them with the original View
+button, and resized the frame. Chromium repeated the Open Image and View
+workflow and resized the DOM viewer. The captured content areas matched in
+all three cases, including letterboxing and partly transparent pixels.
+
+| Native/Chromium content | Before | After |
+| --- | ---: | ---: |
+| 133×111 translucent enlargement | 4,683 different pixels | 0 |
+| 167×122 translucent reduction | 5,619 different pixels | 0 |
+| 189×189 opaque enlargement holdout | 3,321 different pixels | 0 |
+
+A follow-up Java2D trace confirmed the Linux desktop's XRender scaled blit
+for both opaque and translucent viewers. The new sampler reproduces its
+16.16 transform quantization and lower-pixel tie breaking at the measured
+resize ratios, while retaining the three matches above. See
+[paired XRender reduction and enlargement](../../../../_work/test/Rollage/VIEWER-XRENDER-PARITY.md).
+Run the native capture on a private X display with no window manager. Compile the harness with a JDK, then run it from the
+original app directory with Java 8. The harness writes PNG inputs and raw RGBA
+captures into the specified scratch directory. Omit the browser replay’s last argument to use the retained native captures.
+
+```sh
+ROOT="$PWD"
+APP="$ROOT/ported/pocitacova-rolaz/other/Rollage/app"
+VIEWER_TEST="$(mktemp -d)"
+javac --release 8 -cp "$APP" -d "$VIEWER_TEST" "$ROOT/_work/test/Rollage/NativeViewerCapture.java"
+(cd "$APP" && DISPLAY=:196 /path/to/java8 -cp ".:$VIEWER_TEST" NativeViewerCapture "$VIEWER_TEST")
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-viewer-browser.mjs "$VIEWER_TEST"
+```
+
+
+### JPEG import follow-up
+
+The later [JPEG recovery comparison](../../../../_work/test/Rollage/native-jpeg-recovery/README.md)
+uses the original Open and Save dialogs and matches 13 PPM downloads byte
+for byte. Seven cases recover an incomplete scan or missing end marker.
+The 4:4:0 cases use box chroma reconstruction. Two incomplete headers show
+the same warning and keep the previously opened source.
+
+The archived Rollage classes on desktop Java 8 imported the fixtures,
+decomposed them into one-pixel vertical stripes, and composed them with
+Zig - Zag. The native harness used the same AWT phase controls and original
+PPM writer, bypassing only the native file chooser dialogs. Chromium used
+the port's image picker, phase controls and Save dialog.
+
+| JPEG input | Former port | Current port vs Java 8 |
+| --- | --- | --- |
+| 47×29 baseline RGB, EXIF orientation 6 | 29×47, 4,050 differing RGB samples | 4,102-byte PPM, identical |
+| 61×37 progressive RGB, EXIF orientation 2, independent holdout | Mirrored, 6,632 differing samples | 6,784-byte PPM, identical |
+| 12×12 CMYK | Colored, 432 differing samples | 445-byte PPM, identical black export |
+| 53×23 grayscale | Not measured | 3,670-byte PPM, identical |
+
+The [retained JPEG fixtures](../../../../_work/test/Rollage/native-jpeg/)
+include the native PPM exports and their input-generation script. Run the
+Chromium check against the retained exports with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-jpeg-browser.mjs
+```
+
+For a fresh paired run on a private X display, generate the fixtures with
+Python/Pillow and build the capture harness against the archived classes.
+Run it from the original app directory under Java 8.
+
+```sh
+ROOT="$PWD"
+APP="$ROOT/ported/pocitacova-rolaz/other/Rollage/app"
+JPEG_TEST="$(mktemp -d)"
+python _work/test/Rollage/native-jpeg/generate.py "$JPEG_TEST"
+javac --release 8 -cp "$APP" -d "$JPEG_TEST" _work/test/Rollage/Native{ImportOrder,Jpeg}Capture.java
+(cd "$APP" && DISPLAY=:195 /path/to/java8 -cp ".:$JPEG_TEST" NativeJpegCapture "$JPEG_TEST")
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-jpeg-browser.mjs "$JPEG_TEST"
+```
+
+
+### Animated GIF first-frame follow-up
+
+When an offset GIF frame is marked to be kept, AWT initializes the rows above
+and below that frame with its transparent palette entry. The port formerly
+left those rows as transparent black. The RGB difference is hidden in the
+viewer but visible in PPM exports, which drop alpha. Interlaced GIFs have a
+second detail: AWT clips its progressive repeated rows to the logical screen,
+so some repeats can outlast the first frame's declared bottom. See the
+[frame initialization](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/sun/awt/image/GifImageDecoder.java)
+and [progressive row delivery](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/native/sun/awt/image/gif/gifdecoder.c).
+
+The unchanged desktop Java 8 Rollage and Chromium each imported the GIF,
+decomposed it into vertical stripes, and composed it using Zig - Zag.
+Chromium downloaded each export through its Save dialog. The Java harness
+drove the original AWT controls and PPM writer, bypassing only native file
+chooser dialogs. The independent holdout used an interlaced first frame,
+a different frame offset and a local color table. The control changed only
+the first frame's disposal method. Later animation frames are not part of
+Rollage's import. The separate [AWT GIF recovery replay](../../../../_work/test/Rollage/native-gif-recovery/README.md)
+matches 18 imported rasters and PPM downloads, including retained partial
+scanlines after byte exhaustion, incomplete data blocks, and rejection of
+a GIF that ends before its image descriptor is complete. A further
+[GIF header replay](../../../../_work/test/Rollage/native-gif-headers/README.md)
+matches 16 imported ARGB rasters and PPM downloads and three rejected
+opens. It covers dimension inference, transparent-index palette growth,
+strict Graphics Control lengths, and the original treatment of unusual
+starting LZW code widths.
+
+The [GIF dictionary replay](../../../../_work/test/Rollage/native-gif-lzw/README.md)
+matches 11 imported ARGB rasters and PPM downloads and one rejected open.
+It covers AWT's reuse of the final 12-bit dictionary entry, a Clear after
+the table fills, and the initial state when an input omits the first Clear.
+
+The [GIF canvas recovery replay](../../../../_work/test/Rollage/native-gif-screen/README.md)
+matches eight imported ARGB buffers and PPM downloads, including five
+files previously rejected when a zero frame extent was inferred from an
+offset beyond the screen edge. The port now retains the original
+logical canvas and any transparent palette RGB in the primed rows.
+Truncation before the frame descriptor or local palette is complete
+still shows the original error without replacing the source.
+The [empty GIF canvas replay](../../../../_work/test/Rollage/native-gif-empty/README.md)
+also verifies source and template workflows with a zero recovered screen
+dimension. The source list and template fields keep the native dimensions.
+All six viewer rasters and PPM downloads match, including header-only
+exports from an empty template.
+
+| Input | Former differing RGB bytes | Current PPM parity |
+| --- | ---: | --- |
+| 23×17 offset first frame, keep disposal | 621 | 1,186 bytes identical |
+| 31×19 offset and interlaced, independent local-palette holdout | 558 | 1,780 bytes identical |
+| 23×17 offset first frame, restore-background control | 0 | 1,186 bytes identical |
+
+The [retained GIF fixtures](../../../../_work/test/Rollage/native-gif/)
+include their generator and the native exports. The preceding JPEG capture
+and Chromium scripts also accept `--gif`. Compare against retained exports,
+or use the same Java 8 build command and capture newly generated fixtures.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-jpeg-browser.mjs --gif
+```
+
+```sh
+ROOT="$PWD"
+APP="$ROOT/ported/pocitacova-rolaz/other/Rollage/app"
+GIF_TEST="$(mktemp -d)"
+python _work/test/Rollage/native-gif/generate.py "$GIF_TEST"
+javac --release 8 -cp "$APP" -d "$GIF_TEST" _work/test/Rollage/Native{ImportOrder,Jpeg}Capture.java
+(cd "$APP" && DISPLAY=:195 /path/to/java8 -cp ".:$GIF_TEST" NativeJpegCapture "$GIF_TEST" --gif)
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-jpeg-browser.mjs --gif "$GIF_TEST"
+```
+
+### Grayscale PNG import order
+
+AWT keeps the first grayscale color model for each effective depth. A
+16-bit grayscale file uses the 8-bit model, so later 8-bit and 16-bit files
+share the first transparent index even if their own key differs. If the
+first image had no key, subsequent files of that effective depth are
+opaque. This behavior applies to Java's Toolkit decoder, not to the PNG
+file format. The [OpenJDK 8 decoder](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/sun/awt/image/PNGImageDecoder.java)
+shows the shared grayscale model and the key conversion separately.
+
+The replay starts three fresh Java and Chromium sessions with different
+first files. It checks all 2,221 imported ARGB pixels across 14 imports,
+two 100×100 viewer captures, and 14 actual PPM downloads. The old port
+disagreed in 372 alpha samples despite writing the same RGB export. The
+new port matches every sample and viewer pixel. The controls include
+Adam7 and multi-IDAT PNGs, a packed grayscale key, 16-bit grayscale and
+RGB with explicit alpha, and 16-bit truecolor keys that differ only in a
+low byte. High keys remain valid when establishing the first model.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-jpeg-browser.mjs --png
+```
+
+Generate the inputs with `native-png/generate.py`. Compile
+`NativePngCapture.java` against the archived classes, as for the JPEG
+harness above. On the private X display, run it with the fixture
+directory alone, then in separate Java 8 processes with
+`high-first` and `opaque-first` as second arguments.
+
+### Seeded multi-source composition
+
+A single original Java 8 wizard session opens three different images, moves
+the second source up, and cuts 4×3 tiles with staggered rows. Starting from
+the same test-only seed, the paired replay exports Random, Template with
+Nearest Color and a negative row displacement, Custom, and Random again.
+The wizard restores the four decomposition offsets on each return from
+Output. All four PPM downloads match byte for byte (733, 553, 475, and 733
+bytes). The two Random layouts differ from each other as expected, and
+the next signed RNG value also matches (−647121306). This tests the stream
+across mode changes, including draws in the template search that do not
+directly affect the selected tile. Ordinary sessions still seed from time.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-seeded-browser.mjs
+```
+
+For a fresh capture under Java 8 on the same kind of private display,
+compile and run `NativeSeededCapture.java` with the PNG fixture directory
+and a fresh output directory, then give those paths to the browser replay
+as the second and first arguments, respectively.
+
+### XBM array declaration whitespace
+
+Java 8 AWT accepts spaces or tabs between the bitmap array identifier and its
+brackets. Rollage previously rejected these files in the browser because the
+XBM declaration check required adjacent brackets. The port now accepts the
+same whitespace without changing its bit order or palette.
+
+The unchanged desktop Java 8 capture used Rollage's image import, vertical
+stripes, Zig - Zag, and PPM writer. Chromium loaded the same files through
+the image picker, ran the same wizard, and downloaded through Save Image.
+
+| XBM input previously rejected by Chromium | Current native and Chromium PPM |
+| --- | --- |
+| Space before the brackets on an unsigned char array | 13×5, 207 bytes identical |
+| Tab before brackets, reversed dimension declarations and single-digit hex | 9×7, 200 bytes identical |
+
+Both fixtures include black and transparent-white pixels. The
+[XBM row recovery replay](../../../../_work/test/Rollage/native-xbm-dialects/README.md)
+matches nine original ARGB buffers and nine PPM exports, including alternate
+array names, uppercase hex, short rasters and early decoder stops. Complete rows
+survive after AWT recognizes the header, while unpublished rows remain
+transparent black. The original still rejects an unrecognized header without
+replacing the open source. Arbitrary C syntax is not supported.
+
+The [paired XBM token replay](../../../../_work/test/Rollage/native-xbm-tokens/README.md)
+matches Java 8's header token limit, dimension delimiters, and raster
+whitespace. It compares seven imported rasters and PPMs byte for byte
+and checks that three rejected inputs retain the previously imported image.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Rollage/native-jpeg-browser.mjs --xbm
+```
+
+For fresh captures, copy the retained `native-xbm/*.xbm` inputs into a scratch
+directory and invoke the Java 8 harness as for the JPEG examples above, with
+`--xbm` as its second argument.

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computatorvision 2.1 - noname.htm</title><link rel="icon" href="port/icon.ico"><link rel="stylesheet" href="port/style.css"></head>
+<body><main id="Form1" class="window">
+<header id="caption">Computatorvision 2.1 - noname.htm</header>
+<nav id="MainMenu1" aria-label="Main menu"></nav>
+<div id="ToolBar1" role="toolbar" aria-label="Toolbar"></div>
+<div id="PageControl1" role="tablist"><button role="tab" data-page="0" aria-selected="true">Picture</button><button role="tab" data-page="1" aria-selected="false">HTML code</button><button role="tab" data-page="2" aria-selected="false">Preview</button></div>
+<section id="Picture" class="page"><div id="ScrollBox"><fieldset id="BeforeBox"><legend>before</legend><canvas id="ImageBefore" hidden></canvas></fieldset><fieldset id="AfterBox"><legend>after (1/7)</legend><canvas id="ImageAfter" hidden></canvas></fieldset><progress id="ProgressBar" max="100" value="0"></progress><button id="ButtonCreate" title="Create actual ASCII picture|Create actual ASCII picture and show preview" disabled>Create</button></div></section>
+<section id="Code" class="page" hidden><textarea id="Memo" aria-label="HTML code" wrap="soft" spellcheck="false"></textarea></section>
+<section id="Preview" class="page" hidden><iframe id="WebBrowser" title="Preview" sandbox="allow-scripts allow-modals allow-popups allow-downloads"></iframe></section>
+<footer id="StatusBar1"><span id="hint"></span><span id="modified"></span><span id="created">NOT created</span></footer>
+</main><input id="OpenPictureDialog" type="file" multiple hidden><div id="forms"></div><script type="module" src="port/comput2.js"></script></body></html>

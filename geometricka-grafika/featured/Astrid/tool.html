@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astrid</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../../../_runtime/win32-color-dialog.css"><link rel="stylesheet" href="port/style.css"></head>
+<body>
+<main id="form1" aria-label="Astrid">
+  <nav class="menu" aria-label="Menu">
+    <details><summary>File</summary><div class="dropdown">
+      <button id="exportMenu">Export as...</button><hr>
+      <button id="saveMenu">Save settings</button><button id="loadMenu">Load settings</button><hr><button id="exitMenu">Exit</button>
+    </div></details>
+    <details><summary>Help</summary><div class="dropdown"><button id="aboutMenu">About</button></div></details>
+  </nav>
+  <fieldset id="groupBox1"><legend>Preview:</legend></fieldset>
+  <canvas id="panel1" width="593" height="493" aria-label="Preview"></canvas>
+  <section id="tabControl1">
+    <div role="tablist"><button role="tab" id="propertiesTab" aria-selected="true" aria-controls="tabPage1">Image properties</button><button role="tab" id="alphabetTab" aria-selected="false" aria-controls="tabPage2">Alphabet</button></div>
+    <div id="tabPage1" class="tabpage" role="tabpanel" aria-labelledby="propertiesTab">
+      <label id="label1" for="numericUpDown1">Tiles X:</label><input id="numericUpDown1" type="number" min="1" max="199" step="1" value="19">
+      <label id="label2" for="numericUpDown2">Tiles Y:</label><input id="numericUpDown2" type="number" min="1" max="199" step="1" value="19">
+      <span id="label3">(affects final render size)</span>
+      <label id="label4" for="button2">Foreground color:</label><button id="button2" aria-label="Foreground color" style="background:#000000"></button>
+      <label id="label5" for="button3">Background color:</label><button id="button3" aria-label="Background color" style="background:#ffffff"></button>
+      <span id="label6">Tile insertion method:</span>
+      <div id="insertionStrip">
+        <div id="panel2" role="group" aria-label="Tile insertion method"></div>
+        <div id="insertionScrollbar" role="scrollbar" aria-label="Scroll tile insertion methods" aria-controls="panel2" aria-orientation="horizontal" aria-valuemin="0">
+          <span class="scroll-arrow" aria-hidden="true">◂</span>
+          <span class="scroll-track" aria-hidden="true"><span class="scroll-thumb"></span></span>
+          <span class="scroll-arrow" aria-hidden="true">▸</span>
+        </div>
+      </div>
+      <label id="label7" for="comboBox1">Tile selection:</label><select id="comboBox1"><option>Arithmetic</option><option>Geometric</option><option>Fibonacci</option><option>By Coordinates</option></select>
+      <div id="panel3">
+        <input id="numericUpDown3" aria-label="Selection x parameter" type="number" min="1" max="50" step="1" value="1"><label id="label8" for="numericUpDown3"> + a1 = a2</label>
+        <select id="comboBox2" aria-label="Coordinate operator" hidden><option>+</option><option>-</option><option>*</option><option>/</option></select>
+        <input id="numericUpDown4" aria-label="Selection y parameter" type="number" min="1" max="50" step="1" value="1" hidden><label id="label9" for="numericUpDown4" hidden>y = a</label>
+        <label id="label10" for="textBox1">Tiles used:</label><textarea id="textBox1" readonly></textarea>
+      </div>
+    </div>
+    <div id="tabPage2" class="tabpage" role="tabpanel" aria-labelledby="alphabetTab" hidden>
+      <div id="listView1" role="listbox" aria-label="Alphabet" tabindex="0"></div>
+      <button id="button4">+</button><button id="button5">-</button><button id="button6">up</button><button id="button7">down</button>
+    </div>
+  </section>
+  <button id="button1">Generate Preview</button><footer id="toolStripStatusLabel1" role="status"></footer>
+</main>
+<dialog id="message"><p id="messageText"></p><button id="messageOK">OK</button></dialog>
+<template id="colorDialogTemplate">
+  <dialog id="colorDialog" aria-labelledby="colorDialogTitle"><h2 id="colorDialogTitle"></h2><div class="dialogActions"></div></dialog>
+</template>
+<dialog id="fileDialog">
+  <h2 id="fileTitle"></h2><div id="fileChoices"></div>
+  <div id="openControls"><label>File name: <input id="openFile" type="file"></label><label id="directoryLabel">Folder (settings and Tiles): <input id="openDirectory" type="file" webkitdirectory multiple></label></div>
+  <div id="saveControls"><label>File name: <input id="saveName" autocomplete="off"></label><label>Save as type: <select id="saveType"></select></label></div>
+  <div class="dialogActions"><button id="fileConfirm">Open</button><button id="fileCancel">Cancel</button></div>
+</dialog>
+<script type="module" src="port/Form1.js"></script>
+</body></html>

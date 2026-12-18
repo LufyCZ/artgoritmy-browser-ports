@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rvin</title>
+<link rel="icon" href="app/src/logo.ico">
+<link rel="stylesheet" href="port/style.css">
+</head>
+<body>
+<main id="Rvin" aria-label="Rvin">
+  <header class="titlebar"><img src="app/src/logo.ico" alt="">Rvin</header>
+  <div class="grid">
+    <textarea id="expr" aria-label="expression" spellcheck="false"></textarea>
+    <section class="generation" aria-label="Expression generation">
+      <div class="row"><label for="max_depth">Maximum depth</label><div class="slider labelled"><output for="max_depth">5</output><input id="max_depth" type="range" min="1" max="11" value="5" list="depth_ticks"><div class="ends"><span>1</span><span>11</span></div></div></div>
+      <div class="checks">
+        <label><input id="checkbox_add" type="checkbox" checked>+-</label>
+        <label><input id="checkbox_mul" type="checkbox" checked>*/</label>
+        <label><input id="checkbox_sincos" type="checkbox" checked>sin,cos</label>
+        <label><input id="checkbox_tan" type="checkbox">tan</label>
+        <label><input id="checkbox_abs" type="checkbox">abs</label>
+        <label><input id="checkbox_exp" type="checkbox">exp **</label>
+        <label><input id="checkbox_floor" type="checkbox">floor</label>
+      </div>
+      <div class="buttons"><button id="generate">generate</button><button id="generate_copy">undo</button><button id="button_1">preview</button></div>
+    </section>
+    <section class="mutation" aria-label="Mutation"><label for="mut_strength">Mutation strength</label><input id="mut_strength" type="range" min="1" max="10" value="2" list="mutation_ticks"><button id="generate_copy_1">mutate</button></section>
+    <section class="boundaries" aria-label="Boundaries and pixels">
+      <div class="row"><label for="min_x">x</label><input id="min_x" value="-30" aria-label="minimum x"><input id="max_x" value="30" aria-label="maximum x"></div>
+      <div class="row"><label for="min_y">y</label><input id="min_y" value="-30" aria-label="minimum y"><input id="max_y" value="30" aria-label="maximum y"></div>
+      <div class="row"><label for="pixels_x">pixels</label><input id="pixels_x" value="1200" aria-label="pixels x"><input id="pixels_y" value="800" aria-label="pixels y"></div>
+    </section>
+    <div id="panel_1" aria-label="Preview"><canvas aria-label="Expression preview"></canvas></div>
+    <section class="plot-controls" aria-label="Plot controls">
+      <div class="row"><label for="plot_type">plot type</label><div class="slider labelled"><output for="plot_type">1</output><input id="plot_type" type="range" min="1" max="7" value="1" list="type_ticks"><div class="ends"><span>1</span><span>7</span></div></div></div>
+      <div class="row"><label for="plot_cols">plot colors</label><div class="slider labelled colors"><output for="plot_cols">0</output><input id="plot_cols" type="range" min="0" max="15" value="0" list="color_ticks"><div class="ends"><span>0</span><span>15</span></div></div></div>
+      <div class="buttons"><button id="button_2">plot</button></div>
+    </section>
+  </div>
+</main>
+<aside id="figure-dock" class="figure-dock" aria-label="Minimized figures" hidden></aside>
+<datalist id="depth_ticks"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"><option value="8"><option value="9"><option value="10"><option value="11"></datalist>
+<datalist id="mutation_ticks"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"><option value="8"><option value="9"><option value="10"></datalist>
+<datalist id="type_ticks"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"></datalist>
+<datalist id="color_ticks"><option value="0"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"><option value="8"><option value="9"><option value="10"><option value="11"><option value="12"><option value="13"><option value="14"><option value="15"></datalist>
+<script type="module" src="port/main.js"></script>
+</body>
+</html>

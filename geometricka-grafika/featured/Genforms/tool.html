@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIN - Generované formy</title><link rel="icon" href="data:,"><link rel="stylesheet" href="port/style.css"></head>
+<body>
+<nav aria-label="Hlavní nabídka">
+<details><summary>Soubor</summary><div class="menu">
+<button data-action="new">Nový projekt <kbd>Ctrl+N</kbd></button>
+<button data-action="open">Otevřít projekt... <kbd>Ctrl+O</kbd></button>
+<button data-action="save">Uložit projekt... <kbd>Ctrl+S</kbd></button><hr>
+<button data-action="export">Export stávající zobrazení... <kbd>Ctrl+E</kbd></button>
+<button data-action="print">Tisk stávajícího zobrazení... <kbd>Ctrl+P</kbd></button><hr>
+<button data-action="exit">Konec <kbd>Ctrl+Q</kbd></button></div></details>
+<details><summary>Nápověda</summary><div class="menu"><button data-action="help">Zobrazit manuál...</button><hr><button data-action="about">O programu</button></div></details>
+</nav>
+<main><aside>
+<fieldset class="grid-properties"><legend>Vlastnosti mřížky</legend>
+<div class="xy"><span class="grid-spin"><label for="countX">X:</label><span class="spin-control"><input id="countX" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1" value="1"><button type="button" tabindex="-1" data-step="1" aria-label="Zvýšit X">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Snížit X">▾</button></span></span><span class="grid-spin"><label for="countY">Y:</label><span class="spin-control"><input id="countY" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1" value="1"><button type="button" tabindex="-1" data-step="1" aria-label="Zvýšit Y">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Snížit Y">▾</button></span></span></div>
+<label class="size-label" for="sizeofsquare">Velikost pole:</label><input id="sizeofsquare" value="128" role="combobox" aria-controls="square-sizes" aria-expanded="false" aria-autocomplete="both" autocomplete="off"><button type="button" class="combo-arrow" id="sizeArrow" tabindex="-1" aria-label="Možnosti velikosti pole">▾</button><div id="square-sizes" class="combo-list" role="listbox" aria-label="Velikost pole" hidden></div>
+<div class="depth">Max hloubka: <span id="maxDepthPreview">7</span></div>
+<button id="buttonGenerate">Generovat</button></fieldset>
+<fieldset class="tree-order"><legend id="orderLabel">Výplň stromu</legend><input id="treePass1" role="combobox" aria-labelledby="orderLabel" aria-controls="tree-orders" aria-expanded="false" aria-autocomplete="none" autocomplete="off"><button type="button" class="combo-arrow" id="orderArrow" tabindex="-1" aria-label="Možnosti výplně stromu">▾</button><div id="tree-orders" class="combo-list" role="listbox" aria-labelledby="orderLabel" hidden></div></fieldset>
+<fieldset class="preview-modes"><legend>Režim náhledu</legend>
+<label><input id="previewMode1" type="radio" name="previewMode" value="1" checked>Dělení mřížky</label>
+<label><input id="previewMode2" type="radio" name="previewMode" value="2">Průchod mřížkou</label>
+<label><input id="previewMode3" type="radio" name="previewMode" value="3">Výsledek</label></fieldset>
+<fieldset class="alphabets"><legend>Abeceda</legend><select id="listBoxAlphabets" size="4" aria-label="Abeceda"></select>
+<div class="alphabet-buttons"><button id="buttonNewAlphabet">Nová</button><button id="buttonEditAlphabet" disabled>Upravit</button><button id="buttonDeleteAlphabet" disabled>Smazat</button></div></fieldset>
+<fieldset class="methods"><legend>Metoda výběru</legend><select id="listBoxChooseMethod" size="3" aria-label="Metoda výběru"></select>
+<div id="methodFields" hidden><label id="labelOne" for="methodNumOne">Počátek:</label><span class="spin-control"><input id="methodNumOne" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" value="0"><button type="button" tabindex="-1" data-step="1" aria-label="Zvýšit hodnotu 1">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Snížit hodnotu 1">▾</button></span><label id="labelTwo" for="methodNumTwo">Krok:</label><span class="spin-control second-spin"><input id="methodNumTwo" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1" value="1"><button type="button" tabindex="-1" data-step="1" aria-label="Zvýšit hodnotu 2">▴</button><button type="button" tabindex="-1" data-step="-1" aria-label="Snížit hodnotu 2">▾</button></span></div></fieldset>
+<progress id="progressBarResult" value="0" max="100" hidden aria-label="Průběh"></progress>
+</aside><fieldset class="preview"><legend>Náhled</legend><div class="preview-viewport">
+<div id="panel1"><canvas id="previewBox" width="530" height="462" aria-label="Náhled mřížky"></canvas></div>
+<div class="preview-scrollbar horizontal" role="scrollbar" aria-label="Vodorovný posuv náhledu" aria-controls="panel1" aria-orientation="horizontal" aria-valuemin="0" hidden><span aria-hidden="true">◀</span><div class="scroll-track"><div class="scroll-thumb"></div></div><span aria-hidden="true">▶</span></div>
+<div class="preview-scrollbar vertical" role="scrollbar" aria-label="Svislý posuv náhledu" aria-controls="panel1" aria-orientation="vertical" aria-valuemin="0" hidden><span aria-hidden="true">▲</span><div class="scroll-track"><div class="scroll-thumb"></div></div><span aria-hidden="true">▼</span></div>
+</div></fieldset></main>
+<input type="file" id="projectFile" accept=".xml" hidden><input type="file" id="folderFiles" webkitdirectory multiple hidden>
+<dialog id="message"><form method="dialog"><h2 id="messageTitle"></h2><p id="messageText"></p><div id="messageButtons" class="dialog-buttons"></div></form></dialog>
+<dialog id="fileDialog"><h2 id="fileDialogTitle"></h2><div id="openFields"><label>Soubor projektu <select id="bundledProject" size="5" aria-label="Soubor projektu"></select></label><button id="browseProject">Procházet...</button></div><div id="saveFields"><label>Název souboru: <input id="saveName"></label><label>Typ souboru: <select id="saveType"></select></label></div><div class="dialog-buttons"><button id="fileOK">OK</button><button id="fileCancel">Zrušit</button></div></dialog>
+<dialog id="alphabetDialog"><h2>Vlastnosti abecedy</h2><div class="alphabet-form"><label for="textBoxName">Jméno abecedy:</label><input id="textBoxName"><fieldset><legend>Složky obrázků</legend><div id="alphabetPaths"></div></fieldset><div class="alphabet-footer"><button id="allFolders">Nastavit všechny složky...</button><span></span><button id="alphabetOK">OK</button><button id="alphabetCancel">Zrušit</button></div></div></dialog>
+<dialog id="folderDialog"><h2>Vyhledat složku</h2><select id="folders" size="8" aria-label="Složka"></select><button id="browseFolder">Procházet...</button><div class="dialog-buttons"><button id="folderOK">OK</button><button id="folderCancel">Zrušit</button></div></dialog>
+<script type="module" src="port/Program.mjs"></script></body></html>

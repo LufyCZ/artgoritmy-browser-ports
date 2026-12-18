@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DronDraw 1.00 - autor Lukáš Horký (xhorky21), FIT VUT v Brně</title>
+<link rel="icon" href="app/src/DronDraw/Resources/pen.ico">
+<link rel="stylesheet" href="port/style.css">
+<link rel="stylesheet" href="../../../_runtime/win32-color-dialog.css">
+</head>
+<body>
+<div id="intro" role="status">
+  <div class="introWindow"><span class="introTitle">DronDraw</span><span class="introAuthor">Bc. Lukáš Horký (xhorky21)<br>FIT VUT v Brně<br>Kurz: Výtvarná informatika<br>2017 / 18</span><span class="introLoading">Načítání...</span></div>
+</div>
+<div id="application" hidden>
+  <header id="panelUp">
+    <nav id="programMenu" aria-label="Menu">
+      <details><summary>Soubor</summary><div class="menu"><button id="newDrawing">Nový výkres</button><hr><button id="closeApp">Zavřít aplikaci</button></div></details>
+      <details><summary>Nástroje</summary><div class="menu"><button id="menuSettings">Nastavení aplikace...</button></div></details>
+      <details><summary>Nápověda</summary><div class="menu"><button id="about">O aplikaci...</button><button id="manual">Manuál...</button></div></details>
+    </nav>
+    <div id="toolbar">
+      <button id="megaSettings" class="icon" aria-label="Nastavení aplikace..."></button>
+      <button id="megaPlay" class="icon" aria-label="Kreslení"></button>
+      <button id="megaFast" class="icon" aria-label="Rychlé kreslení"></button>
+      <button id="megaBack" class="icon" aria-label="Zpět" hidden></button>
+      <button id="megaSave" class="icon" aria-label="Uložení výsledku" hidden></button>
+      <span id="megaProc" hidden>0%</span>
+      <button id="megaCancel" class="icon" aria-label="Zrušit kreslení" hidden></button>
+    </div>
+  </header>
+  <main id="panel4">
+    <section id="panelLeft">
+      <div class="panelTitle" id="labelLeft">Hierarchie</div>
+      <button id="darkMenuButon6" class="icon" aria-label="Obnovit hierarchii" hidden><img src="app/src/DronDraw/Resources/refresh.png" alt=""></button>
+      <div id="hierarchy" role="tree" aria-label="Hierarchie"></div>
+      <div class="hierarchyButtons"><button id="darkMenuButon5">Odebrat</button><button id="darkMenuButon4">Přidat</button></div>
+      <div id="panelLeftLock" class="locked" hidden><canvas></canvas></div>
+    </section>
+    <div class="splitter" id="splitter1" role="separator" aria-label="Šířka hierarchie" aria-orientation="vertical" tabindex="0"></div>
+    <section id="panel5" aria-label="Výkres">
+      <div id="canvasAll"><div id="canvasPicture"><canvas id="drawing" width="400" height="400" hidden></canvas><div id="dronControls"></div></div></div>
+    </section>
+    <div class="splitter" id="splitter2" role="separator" aria-label="Šířka vlastností" aria-orientation="vertical" tabindex="0"></div>
+    <section id="panelRight">
+      <div class="panelTitle" id="labelRight">Vlastnosti dronu</div>
+      <div id="panelProperties" hidden>
+        <div class="propertiesContent">
+          <label for="tbDronName" style="left:3px;top:13px">Jméno:</label>
+          <input id="tbDronName" type="text" style="left:6px;top:31px">
+          <label style="left:3px;top:57px">Pozice:</label>
+          <div id="panel7">
+            <label for="tbPosX" style="left:8px;top:2px">X:</label><input id="tbPosX" type="text" min="-10000" max="10000" value="0" style="top:0">
+            <label for="tbPosY" style="left:8px;top:31px">Y:</label><input id="tbPosY" type="text" min="-10000" max="10000" value="0" style="top:29px">
+            <label for="tbPosR" style="left:8px;top:60px">R:</label><input id="tbPosR" type="text" min="0" max="359" value="0" style="top:58px">
+          </div>
+          <label for="cbPattern" style="left:3px;top:160px">Konfigurace:</label><select id="cbPattern" style="left:6px;top:178px"></select>
+          <label for="cbInk" style="left:3px;top:204px">Inkoust:</label><select id="cbInk" style="left:6px;top:222px"></select>
+          <div class="divider"></div><div id="panelSpec"></div><div id="panelSpec2"></div>
+        </div>
+      </div>
+      <div id="panelRightLock" class="locked" hidden><canvas></canvas></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="port/Program.js"></script>
+</body>
+</html>

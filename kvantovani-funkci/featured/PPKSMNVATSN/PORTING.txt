@@ -1,0 +1,268 @@
+# PPKSMNVATSN
+
+Static port of Jakub Zika's autumn 2011 mathematical art tool. A function of two
+variables is mapped through a gradient in Cartesian, polar or circular-inversion
+coordinates. The original is an x86 .NET Framework 4.0 WPF application.
+
+The application code was checked against the ILSpy-recovered C# and decoded XAML
+under `_work/decompiled/kvantovani-funkci/featured/PPKSMNVATSN/`. Both bundled PDFs
+were read. The shipped executable was subsequently run on Windows for the paired
+capture below. Previous JS files were treated as drafts,
+compared with that recovered code, and corrected. Application behavior is
+implemented; native-runtime fidelity limits and browser verification are
+listed below. This is not a claim of universal byte-identical native output.
+
+## Source mapping
+
+| Recovered source | Web implementation |
+| --- | --- |
+| `Projekt/MainWindow.xaml`, `MainWindow.xaml.cs`, `App.xaml` | `index.html`, `port/style.css`, `port/MainWindow.js` |
+| `Projekt/AppModel.cs` | `port/AppModel.js`; file/dialog commands and binding events in `MainWindow.js` |
+| `Projekt/Renderer.cs` | `port/Renderer.js`, retaining transformation, gradient interpolation, sample order and BGR24 data |
+| `Projekt/PreviewUpdater.cs` | `port/PreviewUpdater.js` |
+| `Projekt/ImageInfo.cs`, `ColorStop.cs` | Corresponding JS files; `decodeConfigText` replaces StreamReader's BOM detection |
+| `Projekt.Expressions/*.cs` | Corresponding `port/Expressions/*Expression.js` and `Parser.js`; small base/constant/variable classes share `MathExpression.js`; `Operations.js` supplies constructors |
+| `Projekt/GradientEditor.xaml[.cs]` | `GradientEditor.js`, dialog markup and CSS |
+| Toolkit `ColorCanvas`, `ColorSpectrumSlider`, `ColorUtilities` and ColorCanvas theme | ColorCanvas behavior in `GradientEditor.js`, `ColorUtilities.js` and CSS; license retained in `WPFToolkit-LICENSE.txt` |
+| `Projekt.Converters/*.cs`, WPF numeric conversions and slider commands | `Numeric.js`, `Sliders.js`, model/UI bindings |
+| `Projekt/Progress.xaml[.cs]`, `AboutWindow.xaml[.cs]` | Dialogs in `index.html` and handlers in `MainWindow.js`; original `p.png` retained |
+| WPF bitmap encoders | `Encoders.js`: local RGB PNG, IJG JPEG and TIFF LZW/predictor writers |
+
+PropertyGrid resources are loaded by the original application, but no PropertyGrid
+appears in any application window. Only the Toolkit color controls actually used
+by the gradient editor are implemented. WPF dependency-property, command and
+notification scaffolding becomes direct DOM events, without adding app features.
+
+## Feature checklist
+
+| Control/action | Status and behavior |
+| --- | --- |
+| Soubor → Otevřít konfiguraci | ✔ Local `.txt` picker and all nine bundled `app/img/[a-i].txt` configurations, fetched through the static manifest |
+| Soubor → Uložit konfiguraci | ✔ `.txt` download; same field order, invariant numbers, ARGB stops, expression serialization, CRLF and extra final WriteLine newline |
+| O Programu | ✔ Original title, name expansion, author, course, semester and background image |
+| Funkce | ✔ Live parsing, original help text, red validation feedback, last valid expression retained after FormatException; other failures become exception dialogs |
+| Definiční obor X/Y | ✔ Four text boxes and four sliders, original -40…0 / 0…40 ranges and defaults -16/16, -10/10 |
+| Main numeric editing | ✔ The [paired value-range edit replay](../../../../_work/test/PPKSMNVATSN/native-main-interval/README.md) matches 139 text, caret and slider checkpoints and eight exact downloads. Main fields immediately format valid edits using the measured US number syntax and retain invalid drafts. |
+| Kartézský / Polární / Kartézský s kruhovou inverzí | ✔ All three transformations; Cartesian initially selected |
+| Poloměr | ✔ Defaults to 0.5, slider 0.1…1.5, enabled only for inversion |
+| Obor hodnot | ✔ Both text inputs and -10…0 / 0…10 sliders; defaults -1/1 |
+| Barvy | ✔ Default DarkRed/White/LightCoral stops at 0/0.3/1; gradient dialog edits a clone and applies only with OK |
+| Gradient markers | ✔ Select, drag horizontally, add Blue stops by mouse-down, or remove by releasing more than 15 DIPs above or below the grab point when more than two stops exist. The [paired drag replay](../../../../_work/test/PPKSMNVATSN/native-gradient-drag/README.md) matches five configurations and five image exports byte for byte. |
+| Pozice | ✔ Original invariant NumberStyles.Any parsing and clamping, live two-decimal writeback with caret retention, and invalid drafts retained. No selected stop initially (`???`). [Paired fields replay](../../../../_work/test/PPKSMNVATSN/native-gradient-color/README.md) |
+| ColorCanvas | ✔ Saturation/value plane, hue spectrum, R/G/B sliders and text entries. The port retains the Toolkit channel swap, reversed hue, round-to-even, and visible slider clamping without an accepted color change when the byte conversion fails. The hue track jumps once on press and only the thumb captures a drag. A shade click preserves the point for the next hue adjustment. The paired replays match [RGB and position fields](../../../../_work/test/PPKSMNVATSN/native-gradient-color/README.md) and [45 hue and shade states with 12 exact downloads](../../../../_work/test/PPKSMNVATSN/native-gradient-hsv/README.md). |
+| Náhled / Překreslování... | ✔ Quality 1, latest waiting request, progressive 120×90 → 240×180 → 360×270 → 480×360 → 960×720, always 4:3 |
+| Velikost | ✔ All original choices: 640×480, 800×600, 1280×960, 1600×1200, 2048×1536, 854×480, 1280×720, 1366×768, 1920×1080, Vlastní... |
+| Šířka / Výška | ✔ Initially 800/600, Int32 parsing and original `Negative!` validation. Config import preserves the size fields, invalid drafts, last accepted dimensions, and supersampling. Valid size edits display the normalized integer after commit. [Paired import and export replay](../../../../_work/test/PPKSMNVATSN/native-config-exports/README.md) |
+| Supersampling | ✔ 1…16 samples per axis, square count 1…256, initially 2×2 (4); affects export only |
+| Uložit obrázek | ✔ Dimensions, quality, progress and cancellation; original `Neplatná velikost obrázku!` message |
+| PNG / TIFF / JPEG choices | ✔ All three formats, **including the original filter bug**: PNG produces JPEG bytes, TIFF produces PNG bytes, JPEG produces TIFF bytes, with extensions following the selected filter |
+| File read/write errors | ✔ Original Czech captions and messages, followed by `Chyba:` and the exception detail |
+| Crashes/uncaught exceptions | ✔ Visible exception-name/message modal, rather than silently ignoring the action |
+
+File dialogs start without a filename, as in the recovered code. There is no image
+import, random generation, separate Generate button or fixed application-local
+output file in the original, so none was added. Example TIFFs are reference images,
+not files the original program imports. User-selected saves use downloads; no
+application-local configuration persistence needs replacing.
+
+## Primitive semantics
+
+- Parser tokenization and recursive splitting follow the recovered code, including
+  implicit multiplication, ASCII-space-only skipping, case insensitivity, decimal
+  points, no exponential numeric tokens and right associativity at every binary
+  precedence level. For example `8-3-1` is `8-(3-1)` and `-2^2` is `(0-2)^2`.
+  Missing binary arguments can raise ArgumentOutOfRangeException rather than
+  FormatException; the port preserves that distinction.
+- `fract` subtracts Truncate rather than Floor; `log` and `ln` are natural log.
+  Min/Max preserve Framework operand order for equal values and NaN. Sign evaluates
+  its child twice unless the first result is NaN. Expression Clone recursively
+  copies each node, as in the C# implementation.
+- Framework-specific special values are handled before JS math: NaN raised to zero
+  stays NaN, 1 raised to either infinity is 1, -1 raised to infinity stays NaN, and
+  Atan2 of two infinities returns NaN. See Microsoft's
+  [Atan2 contract](https://learn.microsoft.com/en-us/dotnet/api/system.math.atan2?view=netframework-4.7.2)
+  and the historical CLR
+  [native math helpers](https://raw.githubusercontent.com/dotnet/coreclr/release/1.0.0/src/classlibnative/float/floatnative.cpp).
+- Double parsing consumes the entire input and uses invariant separators. It
+  supports Framework grouping, exponents and special-value spelling; overflow
+  throws rather than turning into infinity. Position alone accepts parentheses,
+  trailing signs and the invariant currency symbol via NumberStyles.Any.
+  Int32 boundaries, signed zero normalization, trailing NUL handling, ASCII numeric
+  whitespace and Framework String.Trim whitespace are explicit.
+- CLR byte casts truncate and wrap instead of using Uint8ClampedArray rounding.
+  RGB binding conversion uses round-to-even. Custom decimal formatting uses
+  Framework's 15-significant-digit conversion followed by decimal rounding for
+  `0.##########` and `0.00`; it does not use JS toFixed at decimal halfway cases.
+- Pixel sampling starts at each pixel's top/left edge. The y coordinate is advanced
+  by repeated addition, while x is the column index times xStep. Subsamples are
+  visited in the original k/l order and colors are truncated before integer
+  averaging. The bitmap is a separate BGR24 Uint8Array; Canvas only displays it.
+  Alpha in ColorStop.Parse is discarded, as in Color.FromRgb. Gradient alpha is
+  ignored by the renderer, as in the original ARGBColor struct.
+- Polar uses Atan2(x, Abs(y)), including its vertical symmetry. Inversion's singular
+  center is not repaired. NaN and degenerate range handling pass through the same
+  branches and byte conversion, including black output for NaN interpolation.
+- LINQ OrderBy's stable stop order and NaN comparison are retained; duplicate stops
+  are not collapsed. Unchecked Int32 array-length overflow becomes the original
+  task-result AggregateException instead of silently dropping typed-array writes.
+- Toolkit ConvertRgbToHsv really has `(r,b,g)` parameters; the port keeps that swap
+  and its interaction with `360 - hue`. HSV output truncates, rather than rounds.
+- No RNG is used by the recovered app or its used Toolkit controls.
+- StreamReader's UTF-8 default and UTF-8/16/32 BOM detection, CR/LF line reading and
+  EOF behavior are reproduced. Saved configs omit width, height and AA, intentionally.
+
+## Remaining differences and unresolved native details
+
+1. Native WPF layout/rasterization and installed Windows fonts are represented by
+   CSS/SVG/native browser controls. Segoe UI and Tahoma fall back to sans-serif.
+   Widget chrome, font metrics, tooltip styling, preview scaling and
+   antialiasing can differ because the browser does not contain WPF's renderer.
+   This does not replace the image algorithm with antialiased Canvas primitives.
+   The main and editor swatches build and sample a WPF-style gradient texture.
+   The [paired swatch replay](../../../../_work/test/PPKSMNVATSN/native-gradient-texture/README.md)
+   includes one-stop, coincident, nearly coincident, NaN and infinite offsets.
+   It matches all 42 swatch strips exactly, including both original blended
+   transition columns, and 28 configuration and image downloads byte for byte.
+   The independent software sampler probe matches 145 rows across ten widths
+   at 100% display scaling. Hardware rendering and other display scaling
+   remain unpaired for swatch pixels.
+2. File pickers and downloads replace Win32 filesystem dialogs. The port matches
+   the tested [Windows Save As rules](../../../../_work/test/PPKSMNVATSN/native-file-dialog/README.md)
+   for explicit and default suffixes, format aliases, unknown suffixes, quoting,
+   trailing periods, and fresh selection after Cancel. Enter confirms the picker
+   without reopening it. The [replacement replay](../../../../_work/test/PPKSMNVATSN/native-save-replacement/README.md)
+   covers No, default Yes, and Escape for configuration and image saves. The web
+   confirmation uses names handed off to the downloader during the current page
+   session. The browser controls the final download destination and name. Windows
+   directory navigation, existing files from outside the current page, and OS disk
+   errors after handoff are outside the in-page picker. Pre-download failures still
+   produce visible dialogs. An uncaught native crash opens a modal exception message.
+3. Export uses local RGB PNG, JPEG and TIFF writers rather than canvas encoding.
+   All eight original image pairs and the twelve new Save As image cases match
+   Windows byte for byte, along with six Save As configuration downloads. PNG matches
+   the measured WIC scanline filtering, deflate settings, color/density chunks and
+   IDAT partitioning. TIFF matches the native 12 KiB raw strip sizing, LZW clear
+   behavior, predictor and 96-DPI layout. JPEG uses the shared IJG writer with
+   quality 90, 4:2:0 and 96-DPI JFIF metadata. The Windows Imaging Component is
+   not bundled, and other Windows versions or untested dimensions may serialize
+   differently.
+4. Large exports dispatch independent column stripes to up to eight browser
+   workers. Each stripe uses the same sampling and x87 evaluator as the
+   serial renderer. Workers transfer the original expression constants as
+   binary64, and the renderer places each completed stripe at its original
+   coordinates. Cancel terminates the active workers. Preview and small
+   exports render in asynchronous column chunks. A worker startup failure
+   recomputes the export on the main thread. Throughput, progress timing,
+   slider scheduling and allocation limits are browser-dependent. The
+   [range slider replay](../../../../_work/test/PPKSMNVATSN/native-range-pointer/README.md)
+   matches held paging up to the pointer, suspension outside the original
+   rail side, resumed paging, and off-center thumb dragging. Four saved
+   configurations and four exported images match the original byte for byte.
+5. The evaluator preserves the tested x87 rounding points with a WebAssembly
+   double-double kernel. The left child of an arithmetic expression rounds to
+   binary64 before evaluating the right child. Sine, cosine, tangent and
+   arctangent can retain an extended result on the right. The polar transform
+   divides its extended angle before rounding. The [unary trig replay](../../../../_work/test/PPKSMNVATSN/native-unary-trig/README.md)
+   matches 1,163 expression results and eight Windows downloads, including
+   near-pole arguments and the large-argument limit of the x87 instructions.
+   The [paired precision export replay](../../../../_work/test/PPKSMNVATSN/native-x87/README.md)
+   measured six residual RGB channel differences for `a.txt` at 2 × 2 and
+   29 for `f.txt` at 3 × 3, each at most one level. The remaining cases come
+   from the x87 polar arctangent and the CLR three-quarter-power implementation.
+   The [paired power replay](../../../../_work/test/PPKSMNVATSN/native-power/README.md)
+   matches 2,884 original results and four GUI downloads. It covers the
+   observed square-root rounding just below one, the positive finite
+   range and the signed-zero and nonfinite cases. The full
+   native math library remains unverified.
+   The gradient-offset replay matches the original image when two finite stops
+   have a span beyond binary64 range. The port rescales that division to
+   reproduce the finite quotient of the x87 computation.
+   The [paired value-range replay](../../../../_work/test/PPKSMNVATSN/native-value-ranges/README.md)
+   verifies the same normalization for the expression's value range. All
+   twelve configurations and twelve image exports are byte-identical.
+   Ten original slider states verify the zero display for non-finite bounds
+   and clamping for finite bounds.
+
+   The stored example images do not record their AA quality or establish
+   the exact parameters used for export. The earlier bundled-image comparison
+   below used the browser renderer before the x87 change.
+   Comparing 11 samples per image across qualities 1…16 gives exact matches for
+   b(2), d(8), e(16), g(3), h(2 or 3). Other best matches have these residuals:
+
+   | Image / inferred quality | Sample `(x,y)` | Port RGB | Original TIFF RGB |
+   | --- | --- | --- | --- |
+   | a / 2 | 1200,700 | 255,255,255 | 254,254,254 |
+   | c / 3 | 959,539 | 0,254,50 | 0,255,50 |
+   | c / 3 | 960,540 | 16,254,36 | 16,255,36 |
+   | c / 3 | 961,541 | 0,255,50 | 0,254,50 |
+   | f / 3 | 959,539 | 253,254,255 | 253,254,254 |
+   | i / 10 | 960,540 | 126,187,115 | 127,187,117 |
+
+   [Full-size Windows replay](../../../../_work/test/PPKSMNVATSN/native-config-exports/README.md)
+   verifies byte-identical 1920 × 1080 exports for `c.txt` at 3 × 3 and `i.txt`
+   at 10 × 10 and measures the differences between the live and bundled images.
+   The full-size `i.txt` download took 36–39 seconds on this runner using workers.
+   The earlier single-threaded Chromium replay took about four minutes.
+
+The shared x87 kernel source is `ported/_runtime/x87/X87Math.rs`. Build it with the Rust
+`wasm32-unknown-unknown` target and base64-encode the resulting bytes into
+`ported/_runtime/x87/X87MathWasm.mjs`, which is loaded synchronously by the expression evaluator.
+
+```sh
+rustc --edition 2021 --crate-type cdylib --target wasm32-unknown-unknown \
+  -C opt-level=3 -C strip=symbols -C panic=abort ported/_runtime/x87/X87Math.rs -o X87Math.wasm
+```
+
+## Verification
+
+Run from the repository root:
+
+```sh
+PPKS_TIFF_PROBE=/tmp/ppks-tiff-probe.tiff node _work/test/PPKSMNVATSN/core.mjs
+python3 _work/test/PPKSMNVATSN/verify-tiff.py /tmp/ppks-tiff-probe.tiff
+node --check _work/test/PPKSMNVATSN/browser.mjs
+```
+
+The core suite passes **1,134 assertions**, including 896 exact x86 CLR expression
+results, source-derived parser results,
+numeric conversion/rounding/formatting cases, special math values, deep clones,
+coordinate transforms, gradient interpolation, BGR24 pixel order, AA, all nine config
+round-trips and small renders, UTF BOMs, EOF errors, TIFF tags and RGB bytes, LZW
+clear/EOI codes and 9–12-bit dictionary growth/reset, slider
+commands, preview progression, cancellation and overflow. It includes 55 exact RGB
+samples from five original TIFFs. An independent Pillow decoder check verifies all
+120,000 pixels in the generated `codec-reference.tiff`, including horizontal
+prediction. `original-pixels.json` records samples decoded with the installed Pillow
+library, without running the original application or scripts.
+
+Browser acceptance script:
+
+```sh
+node ported/serve.mjs 28741
+node _work/test/PPKSMNVATSN/browser.mjs http://localhost:28741
+```
+
+It uses the requested Playwright installation, fails on console/page errors,
+exercises controls, gradient editing/removal/cancel, all bundled examples, config
+downloads, UTF-16 upload, corrupt-file errors, all three export formats, cancellation
+and About, and writes four screenshots to `_work/test/PPKSMNVATSN/browser-output/`.
+
+The browser acceptance suite passed in Chromium against the loopback server.
+Set `PPKS_BROWSER_OUTPUT` to capture in a different directory without replacing
+archived screenshots. The separate paired replay covers startup and inversion
+exports at 64×48, 257×129 and 17×9, settings round trips, and Windows-generated
+input. Both configuration files were byte-identical to their browser versions,
+and Chromium opened the native inversion configuration and resaved it unchanged.
+Across all eight image downloads (111,900 decoded RGB pixels), every file matched
+the original byte for byte. A separate WPF encoder replay matched 16 seeded PNG
+and TIFF holdouts, including noisy input, multiple IDAT chunks and multiple TIFF
+strips. The Windows main screenshot also revealed
+that the size selector stretches and the export dimensions are left-aligned.
+The gradient and About windows leave the owner undimmed. The browser now follows
+these details. See the [native capture procedure and comparator](../../../../_work/test/PPKSMNVATSN/WINDOWS-REFERENCE.md).
+
+The [gradient swatch replay](../../../../_work/test/PPKSMNVATSN/gradient-swatches/README.md)
+compares eight additional imports on Windows and Chromium. It checks the swatch
+in the main window, the swatch in the editor and the main window after accepting
+the editor. Two finite one-stop configurations also have exactly matching saved
+config and image files.

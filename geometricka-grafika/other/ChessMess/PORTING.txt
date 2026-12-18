@@ -1,0 +1,143 @@
+# Chessmess 1.1
+
+Status: all application features and all 65 Pascal procedures are translated. Chromium and the archived Windows executable produced byte-identical project and bitmap outputs in the paired workflows below.
+
+ChessMess generates a sequence of geometric glyphs and places it in a square grid using one of forty routes. The original is Delphi 7/VCL on Windows. Original source and bundled files were read only during porting. Native verification later ran an unchanged executable in an isolated Windows session. The previous HTML placeholder was replaced. Previous embedded-image drafts were checked byte-for-byte against the DFM resources before reuse.
+
+## Source mapping
+
+| Original `app/src/` file | Translation |
+| --- | --- |
+| `Main.pas` / `Main.dfm` | `port/Main.js`: 18 procedures, sequence generation, all forty traversal bodies, all twenty-six motif drawing bodies, main controls, project I/O |
+| `Alphabet.pas` / `Alphabet.dfm` | `port/Alphabet.js`: 37 procedures, custom alphabet, ABC I/O |
+| `Chars.pas` / `Chars.dfm` | `port/Chars.js`: two procedures, twenty-six glyph choices |
+| `Help.pas` / `Help.dfm` | `port/Help.js`: three procedures, all eighteen guide steps and their selection side effects |
+| `InsertingTypes.pas` / `InsertingTypes.dfm` | `port/InsertingTypes.js`: four procedures, forty route choices |
+| `About.pas` / `About.dfm` | `port/About.js`: original close button behavior and text |
+| `Chmess_v2.dpr` | `port/app.js`: original form creation/initialization order |
+
+The Pascal statement order, names, loops, branches, and drawing calls remain in their corresponding JS modules. `_work/test/ChessMess/translate.py` is the reproducible, source-reading translator for the Pascal subset used here. `_work/test/ChessMess/forms.py` rereads all DFM properties, verifies/extracts their bitmap/JPEG resources, and generates `port/forms.json` and `port/manifest.json`. These scripts are development checks, not runtime dependencies.
+
+`UI.js` implements the used VCL control properties, DFM geometry, menus, and events. `Delphi.js`, `Extended.js`, `Graphics.js`, `Runtime.js`, and `Files.js` implement the used language/toolkit operations. Runtime file reads use relative `app/files/…` and `app/pic/…` URLs. Embedded DFM images reside in `port/assets/`. Saved virtual files, including `files/zaloha.bmp`, persist in IndexedDB and override bundled files case-insensitively. Replacing with another spelling updates the existing directory entry rather than creating a second persistence key. Explicit saves also download the original file format.
+
+## Feature checklist
+
+| Original feature/control | Status and behavior |
+| --- | --- |
+| Main window: `Náhled`, status memo, hidden working images/memo | ✔ DFM positions/sizes, proportional preview, original sequence status text; native coverage caveat below |
+| `Soubor` → `Otevřit projekt` | ✔ CMP chooser, bundled/user files, source line order and source errors |
+| `Soubor` → `Uložit projekt` | ✔ CMP with original ten header lines, character lists and optional glyph assignments; Windows-1250/CRLF |
+| `Soubor` → `Uložit obrázek` | ✔ initially disabled, enabled after generation, BMP only; 32-bit BI_RGB with zero reserved bytes, matching the bundled native backup header |
+| `Soubor` → `Ukončit` | ✔ closes the application surface; browser tab itself cannot be closed by an ordinary static page |
+| `Nápověda` → `Průvodce` | ✔ all eighteen exact Czech pages; `>>`, `<<`, `Ukončit průvodce`; font and sequence radio choices; original enabled/visible transitions |
+| `Nápověda` → `O programu` | ✔ all original credits, `Chessmess verze 1.1`, OK and native close behavior |
+| Main and alphabet menu keys | ✔ F10, Alt, heading and popup accelerators, arrow navigation, and two-stage Escape. Ctrl+S and Ctrl+F leave the menu inactive, as observed in the executable. |
+| Font selection | ✔ `anacom`, `nugrs`, `vlastní`; 14/26/custom glyph mappings; original resets and enabled states |
+| Sequence selection | ✔ `normální`, `aritmetická`, `fibonnaciho`, `geometrická`; original period termination and uniqueness logic |
+| First/nultý character controls | ✔ editable choices, original item order, initial index zero, visibility and change handlers. The [paired sequence replay](../../../../_work/test/ChessMess/native-reference/sequence-keys/README.md) matches immediate arrow-key selection, F4 and Alt+Down, Escape and Enter, caret ranges, and exact CMP and BMP exports. |
+| Jump/base spinner | ✔ actual DFM bounds 1–99, default 1; arithmetic default 2, geometric default 2; original labels and visibility |
+| Grid X/Y | ✔ X range 2–100, default 10; Y range 1–100, default 10, disabled; X change sets Y to X |
+| Brush/background swatches | ✔ left/right mouse cycling through all sixteen original entries, including the duplicate maroon and near-white last color |
+| Insertion preview / `Možnosti vkládání` | ✔ all forty embedded previews, nearest-pixel stretching for the native-sized thumbnails, choices, cancel and close. The [paired picker keyboard replay](../../../../_work/test/ChessMess/native-reference/route-keys/README.md) matches focus on Zrušit, Tab and Escape behavior, Enter and Space cancellation, and retained CMP and BMP output. |
+| `Generovat` | ✔ original sequence count, matrix writes, row-major motif drawing, persistent backup reload; no new generation options |
+| Alphabet `Soubor` → `Otevřít` / `Uložit` | ✔ ABC, all thirteen bundled fonts, user upload, original validation and exact text format |
+| Alphabet count / A–Z cells | ✔ editable 1–26 chooser, twenty-six group boxes and individual glyph assignments. The [paired alphabet count replay](../../../../_work/test/ChessMess/native-reference/alphabet-count/README.md) matches initial focus, keyboard and typed count changes, invalid drafts, the locked count after ABC reopen, and exact ABC, CMP and BMP exports. |
+| `Znaky` | ✔ all twenty-six original embedded JPEGs with VCL decoding and placement, assignment to the chosen slot, close behavior |
+| `Smazat abecedu` | ✔ exact `Opravdu chcete vymazat font?` confirmation, clearing, disabled OK and enabled count control |
+| Alphabet `OK` / `Storno` | ✔ original validation, main list updates and enabled states; incomplete-font message unchanged |
+| Unused source handlers | ✔ retained: commented-out route OK body remains inactive; unbound spin/button handlers are not turned into new features |
+
+Original bugs are deliberately retained. Examples include route 3 selecting `S0_2.bmp`; repeated maroon entries; `$FFFFFE` instead of white after palette cycling; sequence clearing only X×Y slots, leaving older higher slots; arithmetic termination by glyph value; CMP loading invoking sequence generation with `a1=1`; and closing About with its titlebar close leaving the main form disabled. The guide's spelling, numbering, and description of Y as width are unchanged.
+
+## Primitive semantics
+
+- **Integers:** signed 32-bit arithmetic wraps, `Math.imul` implements integer multiplication, `div` truncates toward zero and `mod` retains the dividend's sign. Invalid division and strict integer parsing produce errors. Hexadecimal TColor values retain Delphi BGR order.
+- **Int64:** Fibonacci and geometric intermediates use BigInt, with signed 64-bit arithmetic. Fibonacci's exact `10e17` termination cannot be represented safely by ordinary JS integer arithmetic.
+- **Extended:** `Extended.js` implements the x87 64-bit significand with ties-to-even rounding after real arithmetic. Decimal literals are parsed as exact decimal ratios before conversion, instead of first passing through binary64. This covers `/`, real constants, coordinate expressions, comparisons, `Round`, and `Trunc` used by these sources.
+- **Round:** banker's rounding, including negative halves. No JS `Math.round` substitutes for Delphi `Round`.
+- **RNG:** none of these six units calls `Random` or `Randomize`; no replacement RNG or additional randomness was introduced.
+- **Pixels:** software buffers store exact 24-bit COLORREF values with no Canvas premultiplication or antialiasing. The used operations are FillRect, cosmetic solid/clear pens, MoveTo/LineTo, Polygon, PolyBezier, BeginPath/EndPath, SetPolyFillMode, and StrokeAndFillPath. Rectangles exclude right/bottom bounds; LineTo excludes the endpoint; polygon filling supports ALTERNATE and WINDING. Path recording is separate from later immediate polygon drawing. Canvas 2D is used only to display opaque pixels.
+- **Bézier coverage (follow-up):** the old whole-pixel rounding after fine curve subdivision caused the 524-pixel mismatch. Curves now subdivide until each coordinate's second derivative is bounded by 4 (a half-pixel chord-error bound), then quantize vertices to 28.4 fixed-point rather than integer pixels. Cosmetic curve strokes test the pixel's diamond in `x+y` / `x-y` coordinates, excluding the endpoint diamond and including a shared exit at a subdivision vertex. A following chord owns an exit at its start only when the incoming chord approached through the diamond interior. A chord pair touching the diamond from the outside at a subdivision vertex leaves the pixel unpainted. An exact tie within a chord chooses the upper or left pixel, even though its diamond is only touched at the bottom or right tip. This retains the bundled 400-pixel tile results and eliminates eight extra black pixels in the independently captured 171-pixel tiles. Existing integer LineTo/polygon strokes, fills, endpoint exclusion, pen colors and widths remain intact; no ellipse/arc operation is used by this tool. This is a general raster rule, with no glyph, location, size or fixture-specific pixel patches. [Microsoft PATHOBJ documentation](https://learn.microsoft.com/en-us/windows/win32/api/winddi/ns-winddi-pathobj) describes GDI's 28.4 coordinates and GIQ; [Microsoft's hybrid forward-differencing patent](https://patents.google.com/patent/EP0577131B1/en) describes equivalence to subdivision under the same error metric. The bound and edge behavior here were reconstructed by comparison to the bundled native pixels, rather than asserted from those documents.
+- **BMP:** bottom-up, 32-bit uncompressed BITMAPINFOHEADER, BGR plus zero reserved byte, zero DPI fields, as in the original bundled `files/zaloha.bmp`. The working bitmap is created lazily at its first Canvas access; changing TImage client dimensions later does not resize an already allocated bitmap, as in VCL.
+- **Text/files:** Windows-1250 decoding and encoding; CRLF output; Windows-style case-insensitive virtual paths and slash normalization. No lenient JS `parseInt` is used for decimal project/font values. Memo/list out-of-range operations throw instead of quietly ignoring the source operation.
+- **Events:** spinner Value assignments invoke the original change handlers. List/combobox and swatch handlers operate on the original controls, including the disabled Y control and source form enable/disable transitions. There are no application timers or background threads to translate.
+
+## Remaining differences and limitations
+
+1. **Native pixel coverage includes the supplied backup, Pokus, the edited custom-font Fibonacci project, and all 40 routes on two all-motif grids.** `compare-backup.mjs` asserts **zero differing pixels out of 1,440,000**, including tile boundaries, for `[1,5,9; 13,3,7; 11,0,0]`. The backup's original project settings are unknown. The live captures below add exact bitmap matches for two known projects before and after reopening. The [paired route matrix](../../../../_work/test/ChessMess/native-reference/route-matrix/README.md) matches 80 CMPs and 80 BMPs. Standalone Windows line probes confirm the left/upper half-pixel tie rule that fixed 28 of the 6×6 exports. The Node simulation covers nine grid sizes, but native bitmap parity beyond the captured grids, alphabets and sequences remains unverified.
+2. **Native widget/font rendering and file dialogs differ.** Browser controls and in-page dialogs replace Win32 controls/dialogs. MS Sans Serif falls back to Arial/sans-serif where unavailable; native window chrome and text metrics are not identical. File selection exposes bundled/persisted files and a user upload; saving uses a filename dialog plus a download. Enter confirms a populated file choice or Save name, and Escape cancels, as checked by the [paired CMP and ABC keyboard replay](../../../../_work/test/ChessMess/native-reference/keyboard-dialog/README.md). The browser cannot offer unrestricted native filesystem navigation, overwrite an arbitrary OS file, or close an independently opened tab.
+3. **Undefined native memory behavior cannot be reproduced as process memory corruption.** The original has `$R-` / `$Q-`. The port preserves contiguous nested matrix row crossings and integer overflow, but access beyond the allocated emulated array raises an Access violation message. Arbitrary adjacent Win32 memory, crash addresses, and resulting corruption cannot safely be recreated in browser JS. Legal UI inputs in the tested square-grid range do not hit this boundary.
+4. **Preview raster coverage.** The [paired glyph preview replay](../../../../_work/test/ChessMess/native-reference/glyph-previews/README.md) matches all 26 glyphs in the picker, all 26 loaded alphabet cells, the cell after assignment, and the saved ABC. The shared VCL JPEG decoder uses the Borland floating-point transform. The first two picker glyphs are cropped to their original upper-left pixels, and scaled previews sample source pixels at destination cell centers. The [main preview replay](../../../../_work/test/ChessMess/native-reference/main-preview/README.md) matches three complete 497 × 497 Windows previews at 96 DPI, with three byte-identical full-size BMP downloads. Win32 sampling probes cover all 37 bitmap widths generated by the normal grid controls. Other display DPIs and browser/device scaling are outside these comparisons.
+
+The [typed Open replay](../../../../_work/test/ChessMess/native-reference/typed-open/README.md)
+matches four Windows CMP and ABC saves, including mixed-case names without
+extensions and a quoted explicit extension. A missing project closes Open
+and reports the application error. A missing alphabet keeps the chooser
+open for correction. The browser resolves filenames in its virtual files.
+The [wildcard replay](../../../../_work/test/ChessMess/native-reference/wildcard-open/README.md)
+matches ten filtered lists, including empty matches, `*.*` and multi-mask
+filters, and two byte-identical Windows saves after selection.
+The [Save As list replay](../../../../_work/test/ChessMess/native-reference/save-list/README.md)
+matches five local Wine states for filtering and selecting an existing
+destination, plus exact CMP and ABC saves. Declining an ABC replacement
+retains the selected destination and original file bytes.
+The [Save As filename replay](../../../../_work/test/ChessMess/native-reference/save-names/README.md)
+matches 16 Windows filename drafts, output names and payloads across the
+project, image and alphabet dialogs. It covers mixed-case defaults,
+recognized and unregistered suffixes, trailing dots and quoted names.
+
+The [keyboard menu replay](../../../../_work/test/ChessMess/native-reference/menu-keys/README.md)
+matches 20 native project and alphabet menu states and three byte-identical
+keyboard-driven CMP, BMP, and ABC downloads. It includes Tab-independent
+activation, heading and popup accelerators, Escape, and Enter on disabled
+image Save. Menu chrome and window-system shortcuts remain platform-dependent.
+
+The [Fibonacci draft replay](../../../../_work/test/ChessMess/native-reference/sequence-drafts/README.md)
+matches case-insensitive typed selection, deleting and retaining drafts, and the
+result of reopening a saved project in the same session. It compares 13 field
+and sequence states, two exact CMPs, and two exact BMPs.
+
+The [alphabet dropdown replay](../../../../_work/test/ChessMess/native-reference/alphabet-list/README.md)
+matches 23 Windows paging, caret and wheel states. It verifies the first visible
+row and when selection changes the glyph slots, plus exact ABC, CMP and BMP saves.
+
+## Browser sweep follow-up
+
+- **Logged timeout: test expectation bug.** The sweep waits for idle after opening `files/Velky pokus.CMP` immediately after a geometric sequence. `Main.pas` (`fileOpenClick`, `SpinEdit1Change`) clears `uvod_list`, sets the spinner from 2 to 1, and only afterward restores the list index. The spinner's change handler therefore reads `alfabet[0]`, outside the original `[1..26]` array. The original has range checking disabled, so the native result is undefined memory access; the port's documented substitute is an explicit `Access violation at address (array access)` dialog. Waiting for idle without dismissing it times out. The test now requires that exact dialog, dismisses it, and asserts the loaded four glyphs `[8,13,22,5]`. It retains the complete expected application-error list and still fails on every unexpected application error, console error or pageerror. The source bug and port error reporting were preserved.
+- **Harness contract bugs:** removed child-server creation and the fixed port; the test now uses an already running server at `process.env.BASE_URL || 'http://localhost:8765/'`. Upload and output paths resolve from `new URL('.', import.meta.url)`. It can be invoked directly from the repository root without environment-specific tool URLs.
+- **Remaining-work port bug:** corrected fractional Bézier flattening and cosmetic-stroke coverage in `port/Graphics.js`, reducing the native backup comparison from 524 pixels to zero.
+
+## Verification
+
+Run from the repository root, with no installs/build step:
+
+```sh
+node --no-warnings _work/test/ChessMess/core.mjs
+node --no-warnings _work/test/ChessMess/integration.mjs
+node --no-warnings _work/test/ChessMess/routes.mjs
+node --no-warnings _work/test/ChessMess/compare-backup.mjs
+# A static server must already be running; BASE_URL optionally overrides its root URL.
+node _work/test/ChessMess/browser.mjs
+node _work/test/ChessMess/compare-native.mjs
+node _work/test/ChessMess/compare-project-route.mjs
+node _work/test/ChessMess/compare-motifs.mjs
+node _work/test/ChessMess/compare-gdi-lines.mjs
+node _work/test/ChessMess/browser-route-matrix.mjs
+node _work/test/ChessMess/keyboard-dialog-browser.mjs
+```
+
+- `core.mjs`: **passed**. Numeric helpers, signed division/modulo, overflow, BGR, Windows-1250, banker's rounding, Extended precision, four sequence types, exact Int64 reference, stale-sequence and duplicate-glyph behavior, palettes, route thumbnail bug, custom glyph assignment, all eighteen guide pages, hand-derived route matrices, all forty routes, all twenty-six Pascal drawing bodies, pixel boundaries and BMP layout. Produces `motifs.bmp`.
+- `integration.mjs`: **passed again after the follow-up**. Uses actual compatibility controls with minimal DOM/IndexedDB doubles, not a browser. Checks DFM initialization, spinner events/clamping, all **13 ABC + 5 CMP** bundled files and byte-for-byte text save round trips, malformed external data, complete generation, backup persistence, BMP export, and merge after reopening storage. Also reproduces the browser sweep's geometric-to-custom-project transition and asserts its exact error message and loaded glyphs. Canvas screen display and native dialog interaction are not claimed tested by these doubles.
+- `routes.mjs`: **passed**. All forty source routes terminate and populate the grid at sizes 2, 3, 4, 5, 7, 10, 11, 25, and 100. Its loop budget exists only in the test harness; application source loops are not capped or corrected.
+- `compare-backup.mjs`: **passed**, zero pixel mismatches. Reads the original BMP as data, never runs the original application. Produces `backup-comparison.bmp`. `original-backup.png`, `original-motif-previews.png`, and `motifs.png` are prior static inspection artifacts, not fresh browser screenshots.
+- `browser.mjs`: corrected using the exact requested Playwright import and existing-server contract. It fails on console/page errors, exercises the four sequences, forty route selectors, grid/colors, bundled/user project and font opening via `setInputFiles`, the precise project-load error above, custom font validation/assignment, all three exports, guide, About, and screenshots.
+- **Chromium suite passed** against the loopback preview server, including all 40 route selections, project and alphabet dialogs, exports, guide and the expected source-derived error described above.
+- **Live Windows comparison passed.** The original executable on Windows 11 build 26100 loaded the bundled `pokus.CMP`, ran Generovat and exported with Uložit obrázek. The Chromium test does those same actions and compares the real download to the retained original bitmap. All **5,760,054 bytes** match, including the header and all 1,440,000 pixels. It does not certify every route or widget behavior.
+
+- **Native CMP and route-edit comparison passed.** Fresh Windows and Chromium runs reopened and resaved the custom-font Fibonacci project byte-for-byte, changed X to 7 (disabled Y mirrored X), selected spiral route 17, and saved identical edited CMPs. Both generated and exported the same 1,197 × 1,197 BMP before and after a fresh reopen. All 1,432,809 pixels, the 32-bit file header, and the reserved bytes match. [Capture and replay instructions](../../../../_work/test/ChessMess/NATIVE-PROJECT-ROUTE.md).
+
+- **Native all-motif comparisons passed.** Fresh Windows and Chromium runs opened both Nugrs CMPs, generated all 26 motifs, and exported byte-identical BMPs across 2,877,601 total decoded pixels. The two grids use 200- and 109-pixel tiles. The first comparison found eight exact half-pixel curve ties in the larger tiles, all corrected by a general interior-chord tie rule. [Capture and replay instructions](../../../../_work/test/ChessMess/NATIVE-PROJECT-ROUTE.md#all-motifs-at-two-grid-sizes).
+
+- **Native route-picker previews passed.** Fresh Windows and Chromium route 17 and 35 thumbnails match all 1,681 pixels each. The old browser interpolation differed on 1,521 and 1,575 pixels respectively. The unchanged route-35 rendering also matches all 5,731,290 BMP bytes after selecting it through the picker. [Capture and replay instructions](../../../../_work/test/ChessMess/NATIVE-PROJECT-ROUTE.md#route-picker-bitmap-previews).
+
+- **Case-equivalent saves passed.** A case-only name change replaces the same project or alphabet file across browser reloads. The original project and bitmap saves replace without an extra confirmation. The alphabet Save retains its explicit overwrite prompt and allows No without leaving the chooser. Six Chromium project and alphabet downloads match fresh unchanged Wine captures byte for byte, and both bitmap downloads match the archived Windows 11 × 11 BMP. [Capture and replay instructions](../../../../_work/test/ChessMess/NATIVE-PROJECT-ROUTE.md#case-equivalent-saves).

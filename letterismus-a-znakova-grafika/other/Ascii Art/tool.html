@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASCII ART - VIN2007 - Filip Cír, xcirfi00</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../../../_runtime/win32-color-dialog.css"><link rel="stylesheet" href="port/style.css"></head>
+<body><main id="window" aria-label="ASCII ART - VIN2007 - Filip Cír, xcirfi00">
+<nav id="menuStrip1" aria-label="Menu">
+<details><summary>File</summary><div class="menu">
+<button data-action="loadImage" title="Load image">Load image <kbd>Ctrl+O</kbd></button>
+<button data-action="saveImage" title="Save image">Save image <kbd>Ctrl+S</kbd></button>
+<button data-action="loadParameters" title="Load settings parameters">Load parameters <kbd>Ctrl+L</kbd></button>
+<button data-action="saveParameters" title="Save settings parameters">Save parametrs <kbd>Ctrl+K</kbd></button>
+<button data-action="exit">Exit <kbd>Alt+F4</kbd></button></div></details>
+<details><summary>Panels</summary><div class="menu">
+<button data-action="panel1" title="Show/hide Canny edge detection panel">Canny edge detector <kbd>Ctrl+C</kbd></button>
+<button data-action="panel2" title="Show/hide ASCII panel">ASCII Panel <kbd>Ctrl+A</kbd></button>
+<button data-action="panel3" title="Show/hide parameters panel">Parameters Panel <kbd>Ctrl+P</kbd></button></div></details>
+<details><summary>Help</summary><div class="menu"><button data-action="about">About <kbd>Alt+F1</kbd></button></div></details>
+</nav></main>
+<dialog id="fileDialog"><form method="dialog"><h2 id="fileTitle"></h2><div id="openFiles"><div id="bundledFiles"><button type="button" data-sample="K1.Jpg">K1.Jpg</button><button type="button" data-sample="K4.Jpg">K4.Jpg</button></div><input id="fileInput" type="file" aria-label="File name"></div><label>File name: <input id="fileName" autocomplete="off"></label><label>Files of type: <select id="fileType"></select></label><footer><button id="fileOK" value="ok">Open</button><button value="cancel">Cancel</button></footer></form></dialog>
+<dialog id="fontDialog"><form method="dialog"><h2>Font</h2><label>Font: <select id="fontFamily"></select></label><label>Font style: <select id="fontStyle"><option value="0">Regular</option><option value="1">Bold</option><option value="2">Italic</option><option value="3">Bold Italic</option></select></label><label>Size: <input id="fontSize" type="number" min="1" step="any" value="10"></label><fieldset><legend>Effects</legend><label><input type="checkbox" id="fontStrikeout">Strikeout</label><label><input type="checkbox" id="fontUnderline">Underline</label></fieldset><div id="fontSample">AaBbYyZz</div><footer><button value="ok">OK</button><button value="cancel">Cancel</button></footer></form></dialog>
+<dialog id="messageDialog" role="alertdialog" aria-describedby="messageText"><h2 id="messageTitle">ASCII ART</h2><p id="messageText"></p><form method="dialog"><button>OK</button></form></dialog>
+<dialog id="aboutDialog" aria-label="About"><img src="port/aaa2.bmp" width="401" height="316" alt=""><span>VIN2007  - ASCII ART - Filip Cír - xcirfi00</span></dialog>
+<script type="module" src="port/Program.js"></script></body></html>

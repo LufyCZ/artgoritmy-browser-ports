@@ -1,0 +1,50 @@
+{
+  "filters": [
+    "blur.filter",
+    "collage.filter",
+    "comics.filter",
+    "comics2.filter",
+    "contrast.filter",
+    "convolution.filter",
+    "edges.filter",
+    "grayscale.filter",
+    "inversion.filter",
+    "sepia.filter",
+    "threshold.filter"
+  ],
+  "presets": [
+    "comics.preset",
+    "convolution.preset",
+    "edges.preset",
+    "user-defined.preset"
+  ],
+  "images": [
+    "1.jpg",
+    "2.png",
+    "3.png",
+    "4.png",
+    "5.png"
+  ],
+  "imageMetadata": {
+    "1.jpg": {
+      "size": 636015,
+      "modified": "2008-04-21T19:06:48Z"
+    },
+    "2.png": {
+      "size": 259875,
+      "modified": "2008-04-18T14:27:54Z"
+    },
+    "3.png": {
+      "size": 415044,
+      "modified": "2008-04-18T12:02:34Z"
+    },
+    "4.png": {
+      "size": 124310,
+      "modified": "2008-04-18T13:49:26Z"
+    },
+    "5.png": {
+      "size": 823439,
+      "modified": "2008-04-21T12:44:16Z"
+    }
+  }
+}

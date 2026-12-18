@@ -1,0 +1,141 @@
+# Pseudo Pollock generator v1.1
+
+Static browser port of the Delphi/VCL tool: generate colored, randomly positioned cubic Bézier strokes over a solid color or bitmap, edit the four point regions, undo/clear, and save BMP or PPG projects. There is no original Pascal source. The implementation was checked against the recovered forms, Ghidra output, RTTI fields and read-only x86 disassembly; the bundled executable was later exercised in an isolated Windows 11 session for output comparisons.
+
+## Recovery and module map
+
+Read-only evidence: `_work/decompiled/digitalni-improvizace/other/Pollock/{all.c,fields.txt,strings.txt,forms/TFORM1.dfm…TFORM5.dfm}` and `_work/extracted/digitalni-improvizace/other/Pollock/{config.ini,img/}`. No bundled help document is present.
+
+| Evidence | Translation |
+| --- | --- |
+| TForm1, 0046dd50–0046fbec | `port/Unit1.mjs`: canvas state, background bitmaps, PPG loading/saving; `main.mjs`: menus, status, display and file dialogs |
+| TForm2, 0046afac–0046c82c | `port/Unit2.mjs`: regions, coordinate conversion, Rand flags, INI; `main.mjs`: preview and mouse handlers |
+| TForm3, 0046ccac–0046d6a7 | `port/Unit3.mjs`: width distribution, stroke generation, undo, clear, color history, INI |
+| TForm4, 0046a4e8–0046a88d | `Unit1.mjs` canvas settings and `main.mjs` control handlers |
+| TForm5.dfm | `index.html`: original About text |
+| Delphi RTL 0040347c/00403498, 00402ee0, 00403690; TSpinEdit 00469ec8 | `port/Delphi.mjs`: RNG, half-even rounding, Extended arithmetic, numeric parsing, INI and COLORREF helpers |
+| TCanvas/TBitmap, especially 0046e22c, 00423f30 and 004247a8 | `port/GDI.mjs`: opaque pixel buffer, aliased primitives, COLORONCOLOR stretch, BMP reading/writing |
+| All five DFM resources | `index.html`, `port/style.css`, dynamic point groups/palette in `main.mjs` |
+| Bundled img directory | `port/manifest.json`; actual files fetched from relative `app/` URLs |
+
+The Unit names are organizational names for recovered form classes, not a claim that the absent Pascal units were recovered. Named handlers and the original execution/RNG order are retained where recovery permits.
+
+## Feature checklist
+
+✔ = implemented; partial = implemented with a platform limitation described below.
+
+| Menu, window or control | Status and behavior |
+| --- | --- |
+| Soubor → Uložit jako *.ppg | ✔ v1.1 text, CRLF, signed ARGB and integer coordinates; original empty-project warning verbatim; extension appended and replacement prompt |
+| Soubor → Načíst *.ppg | ✔ v1.x header/markers, quoted space-delimited tokens, dot-to-comma conversion, Extended parsing, half-even rounding, partial mutations, original early exits. The [paired typed name replay](../../../../_work/test/Pollock/native-reference/open-names/README.md) matches quotes, casing, trailing spaces, missing files, Cancel and eight exact PPG exports. |
+| Soubor → Uložit jako obrázek *.bmp | Partial: full logical canvas, not its stretched display; uncompressed 32-bit BI_RGB BMP matching the Windows test display, download and persistent virtual file |
+| Zobrazit → Panel s nastavením plátna | ✔ shows/raises Form4, checks menu; close hides it and unchecks menu |
+| Zobrazit → Panel s nastavením bodů | ✔ shows/raises Body, checks menu; close hides/unchecks; reopening reloads its INI settings as the original does |
+| Nápověda → O programu | ✔ original author, both addresses, explanatory text and modal window |
+| Body: Start bod / Control bod1 / Control bod2 / Stop bod | ✔ all 16 Rand checkboxes, x/y/Dx/Dy numeric/??? labels, four dotted regions, canvas outline, labels and Bézier preview |
+| Body mouse interaction | ✔ move; right/bottom/corner resize within original 220-pixel bounds; integer mouse coordinates, strict move versus inclusive resize boundary checks; any mouse button |
+| Barva and five history panels | ✔ choose current color; shift history on successful color selection; history click changes current color only; original hints |
+| Počet křivek spinner and slider | ✔ spinner 1–999, slider 1–500; linked deletion/insertion events, caret resets, and native keyboard steps |
+| minWidth / maxWidth / width-distribution slider | ✔ independent 1–50 spinners, slider 0–99; no swapping of reversed min/max values |
+| Vykresli | ✔ reseeds per click and appends the selected count of strokes |
+| Zpět | ✔ removes the *current* count, not an undo batch; clears when count ≥ list length; negative count leaves list alone |
+| Smazat | ✔ clears strokes only |
+| Form3 close | ✔ refuses closing, matching FormCloseQuery |
+| Velikost | ✔ editable combo with 800x600, 1024x768, 1280x1024, 1600x1200 in DFM order; invalid text produces a conversion error without replacing the committed canvas dimensions |
+| Pozadí: Barva / Obrázek, color panel, “...” | ✔ background selection, original-sized BMP loading/cropping, color fill and resize; image chooser offers the VCL bitmap/icon/metafile filters |
+| Roztáhnout | ✔ for true-color displays: stretch display or show logical pixels with scrolling; software COLORONCOLOR pixel-center deletion/replication, including tie rules |
+| ScrollBox, status panels, floating windows | ✔ sizes/relative locations follow DFM; logical size and stroke count status; movable/translucent panels (100/255 opacity), resizable main frame |
+| INI and files | Partial: bundled config and files fetched without changing `app/`; config stored in localStorage, saved projects/images in IndexedDB and offered as downloads; virtual saved files merge with bundled files |
+| Exceptions/warnings | ✔ app-owned warning “Nebyla vygenerována žádná křivka. Není co ukládat.” verbatim; bitmap/conversion/list/file failures shown in modal messages |
+
+The three bundled PPG examples specify **650x420**, absent from this version's preset list. The original silently aborts loading them after changing the background panel/mode; this is reproduced, not repaired. Their JPEG companions are not loadable as bitmap backgrounds: the recovered handler loads a **TBitmap** directly, despite the broader picture-dialog filter. JPEG/icon/metafile input therefore reports a bitmap error. Nothing is drawn by clicking the main canvas in the original.
+
+Bundled configuration takes precedence over DFM defaults: initially 1600x1200, image background with no loaded image, stretch enabled, 7 strokes, widths 5–13, distribution 55, COLORREF 128 and the supplied point rectangles/flags.
+
+## Primitive-level decisions
+
+- **RNG:** unsigned 32-bit `RandSeed = RandSeed * 134775813 + 1`, exact high-half unsigned multiplication for Random(n), exact unsigned/2^32 real values. Even Random(0) consumes a step. Coordinate calls occur in Start, Stop, CP1, CP2 order; storage is Start, CP1, CP2, Stop. There is no added seed UI.
+- **Width distribution:** x86 confirms the pivot is stored as **Double**, despite Ghidra labeling its intermediate as float. Each non-endpoint width generates 101 Double candidates and consumes Random(100); candidate 100 is never selected. Slider 0/99 returns min/max without RNG calls. Reversed widths are preserved.
+- **Floating point:** BigInt significands emulate x87 arithmetic with 64 significant bits and nearest/even rounding; explicit Double stores are retained. Decimal-comma PPG values are converted without first losing precision to JS Number. Round uses signed Int64 FISTP semantics with low 32 bits assigned to the original Integer fields. No Math.round substitution is used.
+- **Point conversion:** `(left + width/2 - Panel.Width/2) * Double(4000/Panel.Width)` is rounded to even; the **Y** calculation also uses Panel.Width. Width/height deltas are scaled separately. Preview centers use integer `div 2`.
+- **Integers/errors:** ValLong accepts leading ASCII spaces and signed `$`, `x`, `0x` hex, rejects trailing spaces and decimal overflow. TSpinEdit.GetValue catches invalid text and returns MinValue, just as the recovered RTL does. TPen.SetWidth ignores negative values, preserving the preceding width; zero uses a cosmetic one-pixel stroke.
+- **Colors:** Delphi TColor/COLORREF is `$00BBGGRR`; PPG colors are signed opaque ARGB. RGB/BGR conversion is explicit. Pixels stay in an opaque software buffer; Canvas is used only to blit the artwork and draw preview text.
+- **Rasterization:** artwork uses aliased integer lines/software cubic subdivision and software round-width strokes, not antialiased Canvas paths. Bresenham cosmetic lines exclude their final point, resolve exact diagonal ties toward the upper/left pixel in all eight octants, and clip pixels without restarting the error phase. `Bitmap.rectangle` normalizes bounds, excludes right/bottom and separates pen from brush coverage; the preview now calls it directly. `Bitmap.ellipse` implements integer midpoint coverage with reflected even/odd bounds, exclusive right/bottom, optional brush and narrow-ellipse tips. The recovered TShape switch supports Ellipse, but the four region shapes use its default rectangle branch. See Microsoft's [LineTo](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-lineto), [Rectangle](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-rectangle) and [Ellipse](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-ellipse) contracts; integer tie and midpoint behavior was also checked against the [Wine line implementation](https://github.com/wine-mirror/wine/blob/master/dlls/win32u/dibdrv/objects.c) and [midpoint ellipse implementation](https://github.com/wine-mirror/wine/blob/wine-10.0/dlls/win32u/dibdrv/graphics.c). For Bézier strokes, the [Microsoft hybrid forward differencing patent](https://patents.google.com/patent/US5367617A/en) provides the second-difference criterion for selecting the dyadic chord intervals. The port uses that criterion with the two measured cutoffs around the 1,024-pixel control-point extent boundary, and rounds chord vertices to the [28.4 grid documented for GDI paths](https://learn.microsoft.com/en-us/windows/win32/api/winddi/ns-winddi-pathobj). The public integer FlattenPath vertices and direct PolyBezier pixel spans were captured independently. Direct cosmetic strokes preserve fractional coordinates and quantize endpoints before sampling major-axis grid crossings, while wide strokes build one 28.4 outline from measured per-width pen support points, round caps, and round outer joins. The caps use the original cubic endpoint tangents. The inside of each corner returns to the centerline. The renderer fills the combined outline by nonzero winding with upper/left edges included and lower/right edges excluded.
+- **StretchBlt mode recovery:** read-only disassembly of **00423f30–00424179** (a routine omitted from `all.c`) shows `BITSPIXEL * PLANES <= 8 && destinationDepth < sourceDepth` selecting **HALFTONE (4)** at 00423fda and restoring the brush origin with SetBrushOrgEx. Otherwise a non-monochrome source selects **COLORONCOLOR (3)** at 0042400d. Pollock's composed artwork is a true-color device bitmap, so the browser's RGBA display follows COLORONCOLOR. `Bitmap.stretch` implements source-center scan deletion on reduction (the last source pixel assigned to each destination bin survives) and replication on expansion (an exact boundary chooses the preceding source pixel). For example, 4→2 selects indices `[1,3]`, 3→2 selects `[1,2]`, and 2→3 selects `[0,0,1]`; the former `floor(destination * source / size)` mapping was wrong. Both axes are sampled independently before the opaque buffer is blitted. The sampling rules were cross-checked with [Wine's StretchBlt DDA](https://github.com/wine-mirror/wine/blob/master/dlls/win32u/dibdrv/bitblt.c) and [pixel copy loops](https://github.com/wine-mirror/wine/blob/master/dlls/win32u/dibdrv/primitives.c). [Microsoft's mode documentation](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setstretchbltmode) describes the distinct deletion and halftone paths. No averaging filter is substituted for COLORONCOLOR. Legacy ≤8-bit device palettes/HALFTONE conversion are not emulated; browser RGBA has no equivalent device-depth branch.
+- **BMP:** bottom-up/top-down rows, DWORD padding, 1/4/8-bit palettes, 16/24/32-bit pixels, BI_RGB/BI_BITFIELDS and RLE4/RLE8 are decoded in software. Packed channels follow measured GDI bit expansion/truncation. Unwritten source pixels in compressed RLE regions are black, distinct from a written palette index zero. Planes must equal 1. The recovered VCL reader ignores `bfOffBits` and reads sequentially after header, masks and palette. For uncompressed images a short raster leaves zero bytes in the original DIB allocation. The browser now reproduces these rules, including a partial pixel and truncated row padding. Export is bottom-up BGRX. The browser ignores the fourth byte for display but preserves it in copied 32-bit BI_RGB backgrounds. Native bitmap exports clear it where a pen draws and leave it at 255 in the untouched white area outside a smaller background.
+- **PPG:** validates only what the original validates; a malformed marker or unsupported preset causes the original silent EAbort-style exit. The strange preliminary conversion of the **second character** of the canvas line is preserved, including mutation before a later size rejection. Parse failures can leave the list cleared or partially populated. The Delphi splitter recognizes ASCII whitespace and quoted fields, drops the last byte of an unclosed quoted field, and respects DOS text EOF. Save writes logical dimensions and background-panel color, even when image background is active. Images are not embedded in PPG.
+- **Text/files:** bundled config and projects are decoded as Windows-1250. Saved PPG/INI content is ASCII with CRLF. UI strings preserve Czech text. The app unconditionally replaces decimal dots in stroke lines with commas, then parses with the host decimal separator. Browser locale supplies that separator. The original dot-locale runner rejects those fractions, while a Czech browser locale accepts them. No image-decoder JPEG variation is introduced because the original bitmap handler rejects JPEG.
+- **Timing:** generation is synchronous, as in the original button handler. Randomize is called once per click. There is no artwork animation/timer to translate.
+
+## Remaining differences and recovery limits
+
+1. **Windows GDI coverage is exact for the paired workflows, not exhaustive.** Cosmetic line endpoint quantization, exclusive Rectangle/Ellipse bounds and true-color COLORONCOLOR sampling have explicit software rules and pixel tests. The fixed-point Bézier walk matches all 51,890 fractional vertices in 1,204 Win32 probes, including translated curves, both sides of the 1,024-pixel cutoff and long curves that use a coarse pass. All 17 paired desktop PPG/BMP export workflows, all 60 fresh wide-curve masks and all 256 fresh width-two masks match exactly. Widths 2–256 use measured pen geometry. Widths 257–8,191 use cubic rings corrected by an independent Windows sweep of all 7,935 integer widths. Larger widths still use approximate cubic rings. Other unmeasured outline geometries can still differ. The Ellipse helper does not establish parity for native wide-pen regions, and legacy ≤8-bit display palette/HALFTONE conversion is outside the browser's true-color device model.
+2. **BMP device details:** native TBitmap uses the Windows display's device format and palette. The web export reproduces the observed 32-bit BI_RGB Windows 11 output header and reserved bytes. It does not adapt to devices with different bit depths, palettes or resolution metadata. Ten [paired background exports](../../../../_work/test/Pollock/native-reference/bmp-background/README.md) match byte for byte, including packed channels, RLE holes, varied BI_RGB reserved bytes and strokes crossing a background edge. The [paired canvas resize replay](../../../../_work/test/Pollock/native-reference/background-resize/README.md) matches seven exports after valid resizing, rejected size edits and recovery. The [BMP compatibility replay](../../../../_work/test/Pollock/native-reference/bmp-compat/README.md) matches 19 more Windows exports, including short raster data, declared image length, inaccurate offset and size fields, and the original invalid-planes dialog with retention and recovery. Other malformed-file histories and compression combinations remain unverified.
+3. **Randomize clock:** the original uses the low DWORD of QueryPerformanceCounter, falling back to GetTickCount. The browser supplies a performance-clock seed. Both are time-seeded per click; the clocks/counter frequencies cannot be shared, so clicking at the same wall time does not imply the same seed. Given the same explicit seed, the translated core has deterministic tested output.
+4. **Native desktop services:** file/color dialogs, window chrome/focus/dragging, topmost/translucent panels and fonts are browser/HTML equivalents. MS Sans Serif may be unavailable and text metrics differ. The page cannot create desktop windows, write arbitrary OS paths, access Windows custom-color slots or use native picture previews. Config persists on pagehide rather than a VCL main-window close; browser termination may prevent that event. Saved files use origin-scoped storage plus downloads, so OS path, locking, access errors and platform-localized messages differ. The save picker reproduces the tested Windows name resolution and overwrite order within that saved-file list. It does not read the Downloads folder, and Chromium may remove a leading dot from the delivered filename.
+5. **Locale and exceptional inputs:** The browser locale approximates Windows regional settings. A dot locale reproduces the original invalid-fraction errors. The Windows replay uses a dot decimal separator. A [paired comma-decimal replay](../../../../_work/test/Pollock/native-reference/ppg-decimal/README.md) matches eight PPGs and eight BMPs, including long half-integer fields, scaling in three exponent blocks, and separate conversion and integer overflow dialogs. Integer exports cannot resolve differences in the last bits of x87 subnormals. Very large canvas sizes are limited by browser typed-array memory rather than Windows bitmap allocation limits.
+
+The decompiled generation, width pivot and PPG save expressions contain misleading types/missing x87 data flow; these were resolved with read-only `objdump -d -Mintel` at the addresses above. Native results are recorded per fixture rather than treated as evidence of general GDI parity.
+
+The [paired RLE background replay](../../../../_work/test/Pollock/native-reference/bmp-rle/README.md)
+matches Windows bitmap bytes for complete and truncated RLE4/RLE8 inputs.
+It also verifies that rejecting a top-down compressed image preserves the
+previous background and reports the original Windows error.
+
+## Verification
+
+- `node _work/test/Pollock/core.test.mjs` passed all 44 groups, including the independent GDI stroke masks, imported pen widths, packed bitmap inputs and Windows filename rules.
+- `node _work/test/Pollock/browser.test.mjs` passed the desktop workflow and matched all 17 Windows PPG/BMP pairs byte for byte. It exercises generation, Undo, Clear, palette and point editing, canvas resize and stretch, invalid file recovery, About, and persistence. Start the preview server first. Set `BASE_URL` for another preview address and `TEST_ARTIFACTS` to an existing directory to collect screenshots and exports there.
+
+The live Windows 11 run uses a temporary copy of the bundled original and a 13-stroke integer fixture covering cosmetic and wide pens, horizontal segments, curves and clipping. The original opened `BezierProbe.ppg` and saved its BMP and PPG through the native menus. All three are in `_work/test/Pollock/native-reference/`. The independent `PollockHoldout.ppg` uses a different background, canvas size and set of 12 strokes, with widths 1–33, reversed axes and steep or clipped curves. It was opened in the unmodified original through its native file dialog, then the original saved BMP and PPG through its native menus. The BMP is stored with lossless gzip compression. Its uncompressed SHA-256 is `5175cc3742d58aa05fb50261f5e98ca0af99dd23e0d4e58c534d5bff04e63479`. Chromium repeats both workflows using file selection and actual downloads. Both resaved PPGs and both complete BMPs match byte for byte. The fixed-point walk removes the previous 4- and 6-pixel differences.
+
+A separate [PowerShell GDI32 probe](../../../../_work/test/Pollock/native-reference/Probe-Gdi.ps1) captures native FlattenPath vertices and direct PolyBezier pixel spans from a private 32-bit device-independent bitmap. Run it on Windows with `powershell -NoProfile -File Probe-Gdi.ps1 GdiProbe.json`. Its 62 cases vary direction, width, curvature and clipping independently. All 62 integer vertex sequences match exactly. All 62 direct cosmetic and wide stroke masks also match pixel for pixel. A separate 42-case probe checks widths 2, 3, 6, 9, 16 and 24, including forward/reverse straight strokes, loops and clipping. All 42 masks now match, down from a combined 654 differing pixels. Recreate it with `powershell -NoProfile -File Probe-Gdi.ps1 GdiRoundCapHoldout.json -RoundCapHoldout`. These tests are separate from the desktop app's own 13-stroke BMP.
+
+The updated probe reads the widened device path on the 28.4 grid by applying a reciprocal world transform only for the `GetPath` query. Using those captured outlines as independent inputs, the browser's scan conversion matches all 93 direct native wide-pen masks across both probe sets exactly. This separates any remaining outline-construction differences from the conversion of a known native outline to spans. The fraction-preserving paths are archived in `GdiWidenedPaths.json.gz`. The shipped pen geometry is derived separately from six straight strokes per width, not from either artwork fixture or any curved probe. Generate it with `powershell -NoProfile -File Probe-Gdi.ps1 GdiPenTable.json -PenTable`, then pass the JSON on stdin to `Make-PenTable.py` and write its stdout to `port/GdiPenData.mjs`.
+
+The [round-join replay](../../../../_work/test/Pollock/native-reference/round-joins/README.md) matches the saved PPG and all 480,000 pixels of the new Windows BMP. The [pen support follow-up](../../../../_work/test/Pollock/native-reference/pen-support/README.md) extends exact GDI32 coverage to all 588 round-join and support masks across widths 2–50, including the independent holdout. The two new desktop projects and BMPs match byte for byte. The [subdivision cutoff replay](../../../../_work/test/Pollock/native-reference/subdivision-cutoff/README.md) matches all 35,883 archived vertices and another 16,007 fresh vertices. It includes a three-stroke clipped desktop project that previously differed by 30 pixels and now produces byte-identical Windows BMP and PPG files.
+
+The [imported-width replay](../../../../_work/test/Pollock/native-reference/imported-widths/README.md) matches all three native PPGs and BMPs across widths 50–256. All 80 independent GDI stroke masks also match. The [horizontal-axis tie follow-up](../../../../_work/test/Pollock/native-reference/horizontal-ties/README.md) resolves the last width-53 boundary pixel and verifies 83 exact GDI masks and 44 straight support choices. Selecting the outside support for width two also resolves seven known diagnostic pixels and matches 256 independent Windows masks and a new three-stroke project export. The [wide-pen sweep](../../../../_work/test/Pollock/native-reference/generated-wide-pens/README.md) reproduces the off-axis rings for every integer width from 257 to 8,191. All 184 prior Windows masks now match. All 60 fresh wide-curve masks are exact, including the formerly two-pixel-off width-263 case. Four desktop BMPs and PPGs match byte for byte, including the previously one-pixel-off width-1,600 export and a new clipping test at width 8,191.
+
+
+
+The [paired PPG compatibility replay](../../../../_work/test/Pollock/native-reference/ppg-compat/README.md)
+matches the selected size, original notices, all 20 bitmap exports and
+all 18 PPG files that the unchanged Windows app could save. It covers
+partly loaded lists and the difference between the selected preset and
+committed canvas dimensions after an invalid background color, plus
+silent rejection, quoted fields, whitespace, DOS EOF and numeric errors.
+An empty project shows the original Information message and cannot save
+a PPG. The general GDI stroke differences above remain.
+
+
+The [paired Save dialog replay](../../../../_work/test/Pollock/native-reference/save-dialog/README.md)
+matches 33 native PPG and BMP workflows and all 27 download byte streams.
+It verifies the last successful draft, uppercase and alternative extensions,
+quotes, trailing dots, Cancel and empty submission. It also checks that
+declining overwrite retains existing bytes, accepting writes the changed
+project, and the original picker does not prompt when only Pollock's
+later suffixed filename exists. Chromium removes a leading dot from the
+actual download name but the saved-file list retains the original name.
+
+The [paired point-editor replay](../../../../_work/test/Pollock/native-reference/points/README.md)
+matches 2,510 Windows dotted-outline pixels across seven states. It verifies
+the Start handle taking precedence over the overlapping control point, the
+different edge rules for movement and resizing, and all four point settings
+after closing and reopening. The Windows preview font and full Bézier pixels
+are outside this comparison.
+
+The [fractional line-grid replay](../../../../_work/test/Pollock/native-reference/grid-lines/README.md)
+matches all 5,760 directed Windows line masks, including half-grid diagonal
+ties, chord endpoints and clipped lines. An additional 24-stroke PPG opened
+and resaved through the original Windows app and Chromium matches both native
+exports byte for byte. The two older mixed-width fixture differences above
+remain, since bounding the rasterizer's line behavior does not determine the
+upstream curve subdivision or wide-pen outlines.
+
+The [paired spin control replay](../../../../_work/test/Pollock/native-reference/spin-controls/README.md)
+matches 59 Windows edit, caret, arrow, pointer and slider checkpoints. The
+original and browser both generate the same three width-two strokes and
+produce byte-identical PPG and BMP files. This also verifies that image mode
+without a loaded BMP keeps the untouched white reserved bytes at 255 while
+the pen clears those bytes where it draws.

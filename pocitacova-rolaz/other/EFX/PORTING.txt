@@ -1,0 +1,1248 @@
+# EFX web port — recovered handlers with documented parity limits
+
+The previously missing Sharpen, Shear, LIC int2, LIC float, LIC float & BW, generator execution/editor,
+`.gst` settings, and drag/combine operations are translated. Seven deterministic BMP exports match
+the unchanged Windows original byte for byte on the 3×3 fixture. The expanded browser and Node
+algorithm tests pass. This is not a claim of complete Windows parity:
+unknown native heap contents, remaining dialog-state details, and platform differences are listed below.
+
+## Original and source mapping
+
+EFX editor 1.1.0, by Čestmír Ondráček, is a Delphi/VCL Windows MDI BMP image editor. It combines,
+filters, deforms, quantizes and generates images, including line integral convolution (LIC) and a
+random-generator command tool. There is no original Pascal source. The inputs were read-only:
+
+- `_work/decompiled/pocitacova-rolaz/other/EFX/all.c`, `forms/*.dfm`, `strings.txt`;
+  `fields.txt` is empty, and handler names are absent from the C function headers.
+- `_work/extracted/pocitacova-rolaz/other/EFX/EFX.EXE`, read as PE bytes and disassembled with
+  `objdump`, never executed. Published VMT method records resolve additional event addresses.
+- `_work/extracted/pocitacova-rolaz/other/EFX/EFX.HLP`, decoded as WinHelp data, never executed.
+
+| Recovered material | Port |
+| --- | --- |
+| Image class, 00448f98–004499a4; BMP/palette conversion | `port/image.mjs` |
+| Image methods/dispatcher, 00449a7c–00450b55 | `port/effects.mjs` |
+| Direction fields, 0043a710–0043ac60; integer LIC, 0044e464 | `port/lic.mjs` |
+| System.Random/Randomize/Round/Trunc; x87 luminance/matrices | `port/numeric.mjs` |
+| MainForm, MDIChild, X/XY/XYZValForm, RGBForm, FilterForm, BHSForm, AboutForm | `port/app.mjs`, `port/ui.mjs`, `port/style.css` |
+| CommandForm, 00455afc–00458569 | `port/app.mjs`, `port/command.mjs` (execution, parameter mapping, native INI settings) |
+| Generator classes, 00438be0–0043a1ef; GenForm, 00437c24–004387b9 | `port/generators.mjs`, `port/generator-form.mjs` |
+| HSV/Sharpen, 0044d550–0044dd78; Shear, 0044c38c | `port/sharpen.mjs` |
+| Combine factors, 00448b6c–00448e20; blending/mask, 0044b880/0044b9c0/0044bdc0 | `port/combine.mjs` |
+| 5x5 direction kernels, floating LIC steps, generator slot/INI names | `port/recovered.json`, extracted by `_work/test/EFX/recover-extra.py` |
+| DM open/save dialogs | Browser file inputs/downloads in `app.mjs` |
+| 12 component-bearing DFMs, plus empty TApplication DFM | `port/resources.json` (geometry, captions, events, defaults and choices) |
+| 75 operation records at 004603b0; 17 filter kernels at 0045f8d8 onward | `port/resources.json` |
+| DFM glyph bitmaps | `port/*-Glyph.png`, with original transparent key and glyph strip frames |
+| DFM source-preview pictures | `port/*-Picture.bmp` |
+| WinHelp topics | `port/help.json` (plain extraction), `port/help-layout.json` (formatted viewer and links) |
+
+`_work/test/EFX/extract.py` regenerates only this port's resources. It resolves the WinHelp internal
+files and checks `|SYSTEM`: this particular HLP is version 3.1, **compression flags 0**; there is
+**no `|Phrases` stream**. Its `|TOPIC` blocks are uncompressed, so LZ77/phrase substitution must NOT
+be applied. The extractor reads 4096-byte physical blocks with 12-byte headers and 16384-byte
+logical address spacing, joins records across headers and decodes CP1250 text. It recovered all
+176 linked records: 15 topic records, 13 with nonempty titles, and the full paragraph text.
+
+## Feature checklist
+
+“✔” below means the translation is present, **not necessarily verified against Windows**. “Partial”
+means a listed behavioral difference or unverified recovery detail remains. Menu groups and
+separators are reproduced from DFM; the Transform and image context menus use the same effect IDs.
+
+### Main menu
+
+| Menu command | Status |
+| --- | --- |
+| File / New | ✔ — implemented. |
+| File / Open | ✔ Opens a BMP. Open editable picture… attaches a local writable file on browsers with a file picker. |
+| File / Reload | ✔ — implemented. |
+| File / Save | ✔ Native dirty-only shortcut. Saves to the attached local file or downloads a BMP from a regular Open. |
+| File / Save As... | ✔ Native filename keys and implicit .BMP in the download dialog. Save to file… uses the browser picker and attaches the destination for later saves. |
+| File / Close | ✔ — menu, image close button and Ctrl+F4 when delivered to the page. |
+| File / Close All | ✔ — implemented. |
+| File / Exit | Native dirty-document approvals and cancellation. Closes all documents after approval, but cannot terminate a browser tab/process. |
+| Edit / Copy | Paired — whole image or current selection. Publishes a system PNG when clipboard writes are available. |
+| Edit / Paste | Paired — keyboard or toolbar/menu, preserves the destination document and selection. External images depend on browser clipboard access. |
+| Edit / Paste As New | Paired — external or internal image gives the next untitled document. Requires an open document, as in the original. |
+| Edit / Edit mode / Select mode | ✔ — per-image select mode. |
+| Edit / Edit mode / Drag Mode | Partial — per-image drag with paired overlap, combine, mask and drop placement; some native selection edge details remain unverified. |
+| Edit / Last Effect | ✔ — implemented. |
+| Options / Mode / Whole Image | Partial — whole image/selection/bars; native selection rectangle raster/focus differs. |
+| Options / Mode / Selection | Partial — paired selection outline, edges, and effect repaint. Other native focus and placement details remain unpaired. |
+| Options / Mode / Bars | Partial — whole image/selection/bars; native selection rectangle raster/focus differs. |
+| Options / Bar Size | Paired — per-image default 40, clamped in the dialog and applied on Cancel. Below 10 pixels the original reports a range error without changing the existing size. |
+| Options / Bar Type / Columns | Partial — per-image Columns/Rows/Squares, with Rows initially selected. Paired edge operations and guide raster below. |
+| Options / Bar Type / Rows | Partial — per-image Columns/Rows/Squares, with Rows initially selected. Paired edge operations and guide raster below. |
+| Options / Bar Type / Squares | Partial — per-image Columns/Rows/Squares, with Rows initially selected. Paired edge operations and guide raster below. |
+| Options / Bar Action / Exchange | Partial — paired edge exchange/copy and operation results below. Cross-document cancellation is paired below. |
+| Options / Bar Action / Copy | Partial — paired edge exchange/copy and operation results below. Cross-document cancellation is paired below. |
+| Options / Bar Action / Operation | Partial — paired edge exchange/copy and operation results below. Cross-document cancellation is paired below. |
+| Options / Bar Action / Operation On All Parts | Partial — paired edge exchange/copy and operation results below. Cross-document cancellation is paired below. |
+| Options / LIC / Fixed Length LIC | Paired in Lines, ChessBoard, Circles and LIC int. The native Panels dispatcher ignores this check. |
+| Options / LIC / Override Singularities | Paired in LIC int and Panels. Checked carries the prior gradient direction across flat areas and selects variable-length Panels. |
+| Options / Command Tool | Partial — generator editing, generation, placement, progress/abort and settings are translated. The [keyboard replay](../../../../_work/test/EFX/native-command-keys/README.md) verifies startup focus, Tab and Ctrl+Tab, iteration editing, and focus restored from settings pickers. Native paint timing differs. |
+| Window / Cascade | Partial — native work-area sizing, stacking order and wrap paired for ordinary windows. Cascade from a maximized view and mixed docked/ordinary arrangements also match the native replays. |
+| Window / Tile Horizontally | Partial — native ordinary-window grids, stacking order and focus paired. |
+| Window / Tile Vertically | Partial — native ordinary-window grids, stacking order and focus paired. |
+| Window / Minimize All | Partial — native bottom docks, two-row wrap, focus and restore paired for ordinary source windows. |
+| Window / Size All | Partial — native ordinary frame sizing and unchanged positions paired. Minimized windows stay docked, and a maximized window returns to ordinary layout before sizing. |
+| Window / Next Window | Paired — activates the next child and moves the previous active child behind its siblings. Ctrl+F6 and Ctrl+Tab use the same order. |
+| Window / Previous Window | Paired — activates the last child in the stack. Shift reverses the keyboard shortcuts. |
+| Help / Help | ✔ Thirteen topics, all jumps and popup definitions, Summary, Back and F1 paired with WinHelp. Browser text metrics and system chrome differ. |
+| Help / About | ✔ — original text/geometry and pointer-avoiding OK button (00453a84). |
+
+### Transform and matching image-context effects
+
+The operation table supplies exact dialog names, default values, min/max ranges and parameter
+labels. Main-menu spelling (including Geomeric, Brigtness, Constast and Treshold) comes from DFM.
+The repeated Factor entries in Stretch/Shrink are deliberately retained.
+
+| ID | Operation/dialog name | Status |
+| --- | --- | --- |
+| 100 | Stretch 2x | ✔ — translated.  |
+| 101 | Stretch 2x interpol. | ✔ — translated.  |
+| 102 | Stretch factor | ✔ — translated. Stretch factor 1..8 (default 2) |
+| 110 | Shrink 2x | ✔ — translated.  |
+| 111 | Shrink factor | ✔ — translated. Shrink factor 1..8 (default 2) |
+| 210 | Flip horizontal | ✔ — translated.  |
+| 211 | Flip vertical | ✔ — translated.  |
+| 220 | Mirror horizontal | ✔ — translated.  |
+| 221 | Mirror vertical | ✔ — translated.  |
+| 230 | Rotate 90 deg. CW | ✔ — translated.  |
+| 231 | Rotate 90 deg. CCW | ✔ — translated.  |
+| 232 | Rotate alpha | Twelve [paired Windows BMP exports](../../../../_work/test/EFX/native-rotation/README.md) match byte for byte. Bounds and half-pixel sampling use extended arithmetic. Transcendental last bits can vary. Rotation angle 0..360 (default 0) |
+| 240 | Stretch | ✔ — translated. X stretch factor 1..8 (default 1); Y stretch factor 1..8 (default 1) |
+| 250 | Shrink | ✔ — translated. X shrink factor 1..8 (default 1); Y shrink factor 1..8 (default 1) |
+| 310 | Whirl positive | Matches the [paired Windows BMP exports](../../../../_work/test/EFX/native-distortion/README.md). Angular displacement falls off toward the outer radius. Transcendental last bits can vary. Whirl angle 0..360 (default 0) |
+| 320 | Whirl negative | Matches the [paired Windows BMP exports](../../../../_work/test/EFX/native-distortion/README.md). Angular displacement falls off toward the center. Transcendental last bits can vary. Whirl angle 0..360 (default 0) |
+| 411 | Filter: Soften light | ✔ — translated.  |
+| 412 | Filter: Soften medium | ✔ — translated.  |
+| 413 | Filter: Soften heavy | ✔ — translated.  |
+| 421 | Filter: Sharpen light | ✔ — translated.  |
+| 422 | Filter: Sharpen medium | ✔ — translated.  |
+| 423 | Filter: Sharpen heavy | ✔ — translated.  |
+| 431 | Filter: Relief X | ✔ — translated.  |
+| 432 | Filter: Relief Y | ✔ — translated.  |
+| 433 | Filter: Relief Embosse | ✔ — translated.  |
+| 441 | Filter: Find edges light | ✔ — translated.  |
+| 442 | Filter: Find edges medium | ✔ — translated.  |
+| 443 | Filter: Find edges heavy | ✔ — translated.  |
+| 450 | Filter: Enhance edges | ✔ — translated.  |
+| 460 | Filter: Enhance focus | ✔ — translated.  |
+| 470 | Filter: Blur | ✔ — translated.  |
+| 480 | Filter: Jaggies | ✔ — translated.  |
+| 490 | Filter: PenDraw | ✔ — translated.  |
+| 511 | Pixelize minimum | ✔ — translated. Pixel size 1..20 (default 1) |
+| 512 | Pixelize average | ✔ — translated. Pixel size 1..20 (default 1) |
+| 513 | Pixelize maximum | ✔ — translated. Pixel size 1..20 (default 1) |
+| 521 | Spherize positive | Matches the [paired Windows BMP exports](../../../../_work/test/EFX/native-distortion/README.md). Keeps the original scale and nearest-even half-pixel rounding. Transcendental last bits can vary. Factor 1..100 (default 1) |
+| 522 | Spherize negative | Matches the [paired Windows BMP exports](../../../../_work/test/EFX/native-distortion/README.md). Keeps the original center and inverse radial mapping. Transcendental last bits can vary. Factor 1..30 (default 1) |
+| 530 | Solarisation (left) | ✔ — translated.  |
+| 531 | Solarisation (top) | ✔ — translated.  |
+| 532 | Solarisation (right) | ✔ — translated.  |
+| 533 | Solarisation (bottom) | ✔ — translated.  |
+| 580 | Bathroom | ✔ — translated. Factor 1..50 (default 15) |
+| 581 | Blur | Partial — translated; original uninitialized/out-of-bounds regions use zero-filled storage or an access-violation message. Factor 1..100 (default 10) |
+| 582 | Faceted glass | ✔ — translated. Segment size 1..100 (default 10) |
+| 583 | Matte | Matches four [native GUI exports](../../../../_work/test/EFX/native-effect-boundaries/README.md), with all byte parameters checked by the x87 cutoff probe. Treshold level 1..99 (default 50) |
+| 585 | Oil paint | Partial — translated; original uninitialized/out-of-bounds regions use zero-filled storage or an access-violation message. X factor 1..30 (default 1); Y factor 1..30 (default 1) |
+| 587 | Sharpen | ✔ — HSV conversion, shifted row buffers/output columns and x87 truncation translated. Factor 1..99 (default 1) |
+| 588 | Shear | Partial — random-walk offsets translated; unknown one-past-end heap DWORD modeled as zero.  |
+| 589 | Slice | ✔ — translated.  |
+| 590 | Spray | ✔ — translated. X factor 1..20 (default 1); Y factor 1..20 (default 1) |
+| 591 | Relief map | Matches seven [native GUI exports](../../../../_work/test/EFX/native-effect-boundaries/README.md), including the BMP resolution bytes for one-row inputs. The original wide one-row case raises an access violation on Close. The browser closes safely. Factor 40..160 (default 128) |
+| 592 | Tile | Partial — translated; original uninitialized/out-of-bounds regions use zero-filled storage or an access-violation message. Segment size 1..40 (default 1); Distance 1..40 (default 1) |
+| 593 | Threshold | The [asymmetric native export](../../../../_work/test/EFX/native-effect-boundaries/README.md) verifies channel order and the strict cutoff. R - factor 1..255 (default 128); G - factor 1..255 (default 128); B - factor 1..255 (default 128) |
+| 594 | Posterize | The [asymmetric native export](../../../../_work/test/EFX/native-effect-boundaries/README.md) verifies per-channel integer quantization. R - factor 1..255 (default 128); G - factor 1..255 (default 128); B - factor 1..255 (default 128) |
+| 595 | Noise | ✔ — translated. % 1..100 (default 20); Level 1..255 (default 30) |
+| 610 | Brightness | ✔ — translated. Level -100..100 (default 0) |
+| 620 | Contrast | ✔ — translated. Level -100..100 (default 0) |
+| 640 | Value | ✔ — translated. Level 0..200 (default 100) |
+| 650 | RGB -> BRG | ✔ — translated.  |
+| 710 | LIC int | Partial — translated; original grayscale over-read outside allocation uses zero; see primitive notes. Length 0..255 (default 10) |
+| 720 | LIC int2 | Partial — 5x5 field and integer integration translated; native field overrun retained in bounded storage; out-of-image reads raise Access violation. Length 0..255 (default 10) |
+| 730 | LIC float | Partial — 12 gradients/24 floating directions, pixel-centre integration and reverse pass translated; native out-of-buffer reads raise Access violation. Length 0..255 (default 10) |
+| 740 | LIC int & BW | Partial — translated; original grayscale over-read outside allocation uses zero; see primitive notes. Length 1..255 (default 20); BW Level 1..255 (default 30) |
+| 750 | LIC float & BW | Partial — original field-before-BW ordering and floating integration translated; same heap limits as LIC float. Length 1..255 (default 20); BW Level 1..255 (default 30) |
+| 760 | LIC ChessBoard | ✔ — original direction-field and integer LIC loops translated. Length 1..255 (default 20); Edge length 1..255 (default 30) |
+| 770 | LIC lines | ✔ — original direction-field and integer LIC loops translated. Length 1..255 (default 20); Direction 1..8 (default 8) |
+| 780 | LIC circles | ✔ — original direction-field and integer LIC loops translated. Length 1..255 (default 20) |
+| 790 | LIC panels | ✔ — original direction-field and integer LIC loops translated. Length 1..255 (default 20); Panel size 10..100 (default 30) |
+| 800 | Convert to gray | ✔ — translated.  |
+| 900 | Convert to BW | ✔ — translated. Treshold level -255..255 (default 40) |
+| 1000 | White noise | ✔ — translated. Level 0..255 (default 40) |
+| 1100 | Negative | ✔ — translated.  |
+| 2495 | User defined filter | Partial — native drafts, size tabs, column-first `.uf`, filtering, integer validation, grid navigation and in-place editing paired. Additional VCL editor gestures remain unpaired. |
+| 2630 | User defined color transformation | Partial — native matrix draft, last valid coefficients, and CTM load/save verified. Period and comma decimal syntax, keyboard traversal, focus persistence, default buttons, and preset reopening are paired. |
+
+“Random transformation” is **not a random effect**: the recovered 0045e4c0 → 0045a5c0 handler
+shows the Command Tool. The web command does the same.
+
+### Drag/drop combine context menu
+
+| Command | Status |
+| --- | --- |
+| Replace | ✔ — replaces the target image with the dragged image/selection. |
+| Paste | ✔ — original clipped BGR block copy. |
+| Combine / Constant | ✔ — original target/source weighting and Trunc, including byte factor wrapping. |
+| X incremental / Y incremental / X decremental / Y decremental | ✔ — one-based coordinates, clipping, bounds and floating-point errors retained. |
+| Chess Board / Eye / Hor. Lines / Vert. Lines / Masc | ✔ — integer division/parity, squared radius, line remainder, per-BGR-byte BMP mask. |
+| At ... | ✔ — X/Y dialog with original bounds/defaults; reopens the drop menu, including after Cancel. |
+
+### Forms and controls
+
+| Form/control group | Status |
+| --- | --- |
+| Main titlebar, all 16 toolbar buttons, tooltips, three status panels | Partial — DFM positions and native glyphs. The [paired status replay](../../../../_work/test/EFX/native-status/README.md) matches toolbar hints, file, coordinate and effect states. Browser chrome, icon focus, hint timing and full paths differ. |
+| File chooser, file drop, reload, 24-bit BMP download | Partial — works with browser file objects; see BMP restrictions below. There are no standalone bundled example BMPs in the distribution. |
+| Image child: scroll, select, drag, right-click menus | Partial — paired scrollbar arrow and page actions, wheel behavior and scrolled selection. Select/drag chords and selection edges are paired below. |
+| XValForm: Label1–3, Edit1, TrackBar1, OK/Cancel | Paired in Brightness and Contrast — edit/trackbar coupling, validation, focus, page and arrow keys, Home/End, rail clicks, Enter and Escape. Held rail paging and thumb dragging are paired in Brightness. Thumb styling remains approximate. |
+| XYValForm: inherited controls, Label4–6, Edit2, TrackBar2, Same values | Partial — immediate linking and reset paired for New Picture, Stretch and Shrink. Not all callers paired. |
+| XYZValForm: inherited controls, Label7–9, Edit3, TrackBar3, Same values | Partial — immediate linking paired for Posterize. Other effects not individually paired. |
+| RGBForm: RED/GREEN/BLUE, OK/Cancel | Native channel order and session draft retention paired, including Cancel and title close. |
+| FilterForm: coefficient, bias, 3x3/5x5/7x7/9x9 grid/tabs, OK/Cancel, File Save/Load | Paired — dimension changes clear weights, the selected tab preserves them, and Cancel retains the draft. Grid selection and in-place editing follow measured keyboard behavior. Native INI saves preserve literal drafts; Apply validates integer values. |
+| BHSForm: B/G/R/D labels, 12 edits, OK/Cancel, hidden Do not clear values, File Save/Load | Partial — initial empty edits, live valid coefficients, Cancel/title-close draft, literal CTM and valid/invalid separation paired. Locale and hidden checkbox remain unpaired. |
+| AboutForm: labels, bevel, moving OK button | ✔ — text and recovered moving-button logic retained; font metrics differ. |
+| GenForm: Param1–4 tabs, min/max/current fields, scrollbar, graph toggle/paint box | Partial — per-family parameter tabs, original bounds/defaults, Enter/Escape, scrollbar scaling, 2001-sample histogram and show/hide. Uniform configuration retains the original Params out of range error. Beta and Exponential edit focus, repeated gear activation and Command Tool restore are paired. The seeded Double Exponential, Erlang, Gama and Fisher-Snedecor replay matches parameter edits and 13 histogram ink masks. Arbitrary desktop exposure timing remains outside the browser replay. |
+| Command Source Image: multiselect source list, two bundled preview pictures, gauge | Partial — source selection, original pictures, execution/progress present; browser paint timing differs. |
+| Command Random Part / Whole Image: checkbox, X/Y/width/height generator combos and buttons | Partial — original generators and validation; sampled coordinates, minimum-10 clamp and repeated Height sampling for both dimensions retained. |
+| Command Effect: operation combo, three parameter generators/buttons/labels, add/remove, operation list | Partial — up to ten operations, per-step generator ownership/editing, original 0..255 parameter remapping and execution. |
+| Command Place Method: use combine checkbox, Constant, X/Y incremental/decremental, ChessBoard, Eye, Hor./Vert. lines, nine generator combos/buttons | Partial — all nine operations, validation, random operation choice and original generator-to-factor scaling. |
+| Command Target Image: New/Existing image, use only selection, target combo, random coordinates, X/Y combos/buttons | Partial — new/existing/selected target execution, random centre coordinates and negative-position cropping; native focus/enabling rules remain partly unverified. |
+| Command Load/Save, iterations 0..100000/increment 10, GO | Partial — native .gst sections/keys/classes, reopening locally saved presets, generation loop, progress, abort confirmation/User abort message, 0..100000 number input and increment 10. Browser spinbox appearance and event timing differ. |
+| DM: all original dialog filters/extensions/titles | Partial — file inputs and download dialogs replace OS dialogs; native .gst implemented; matrix saves default to .ctf if extensionless and accept explicit .ctm. |
+
+All generator combos preserve this order: Uniform, Beta, Double Exponential, Exponential, Erlang,
+Gama, Fisher-Snedecor, CONSTANT value, blank. Sampling follows the recovered routines, not generic distribution-library replacements.
+Erlang samples Alpha+1 uniforms; Fisher retains the original unusual chi helper and normalization.
+Command parameter sampling and histogram painting consume the same global Delphi RNG.
+
+## Primitive-level issues
+
+- **BGR and row orientation:** the original owns 24-bit, bottom-up DIB storage with four-byte row
+  alignment. The port uses that layout directly, including padding and a 20-byte allocation tail.
+  No image processing uses premultiplied Canvas pixels. Canvas is only the final opaque RGBA blit.
+- **Integers:** `Math.imul`, signed 32-bit accumulation, explicit byte/word masking and truncating
+  integer division reproduce the recovered casts/overflow. Division by zero opens “Division by zero”.
+  Noninteger edits get Delphi's own integer diagnostic; filter-specific diagnostics are verbatim.
+- **RNG:** Delphi's unsigned 32-bit LCG `seed = seed*134775813+1`, with exact BigInt high-product
+  `Random(n)` and unsigned `Random()` division by 2^32. Randomize uses UTC hour/minute/second/ms,
+  as the binary calls GetSystemTime, not GetLocalTime. Re-seeding occurs in White Noise, Noise,
+  Slice and gradient-field routines where recovered calls occur. Synthetic test seeds are not UI options.
+- **Round vs Trunc:** banker's rounding is separate from truncation. Grayscale uses Round;
+  matrix transforms and contrast use Trunc. Contrast truncates before adding 128.
+- **x87 Extended:** exact dyadic arithmetic rounded to a 64-bit significand reproduces the
+  luminance constants recovered from 00449a58/64/70 and matrix operations. This matters at ties.
+  The 0.299, 0.587, 0.114 weights apply to B,G,R bytes, not R,G,B. Value coefficients and contrast's
+  1.01 offset also preserve Extended arithmetic and explicit double stores.
+- **Geometry quirks:** horizontal Flip reverses rows and includes an extra middle swap for even
+  heights; Mirror doubles a dimension; Interpol. 2x produces `2*(width-3)` by `2*(height-3)` and
+  clamps interpolated bytes to at least 16. Arbitrary rotate/whirl/spherize omit the final source row.
+- **Convolution:** built-in kernels are extracted from the PE data, not approximated. Original
+  borders remain unchanged. The 3x3 specialized routine skips division for coefficients 0/1;
+  the general user-filter routine divides for 0 (and raises) and skips only 1. Bias and coefficient
+  wrap to bytes. Incomplete pixel blocks in Pixelize remain untouched.
+- **LIC:** uses the original discrete/floating direction orders and centre/reverse sample counts. Fixed
+  length and singularity options affect the integer variants. The [paired LIC replay](../../../../_work/test/EFX/native-lic/README.md) matches fifteen BMPs byte for byte and documents five heap-dependent edge pixels across two repeated inputs. Panels uses the inverse singularity checkbox for fixed length instead of the Fixed Length checkbox. Floating positions start at x+0.5/y+0.5,
+  truncate for sampling and use the recovered 80-bit rounded constants (.966/.259/.866/.707),
+  with an explicit double store after each step. The 5x5 field retains the native -6 column offset,
+  two extra written rows and lack of Randomize. The first gradient routine
+  uses ±3 columns even though grayscale pixels are one byte; the port retains those indices.
+- **Undefined native memory:** some original routines allocate without initializing, over-read
+  grayscale/masks or write beyond allocation. A browser cannot reproduce the process heap or native
+  memory corruption. New typed arrays contain zeros; reads outside the known grayscale allocation
+  return zero in both gradient routines; other out-of-buffer image accesses show “Access violation”.
+  Shear reads one DWORD beyond its displacement allocation on each row; this unknowable value
+  is zero in the browser model, and its uninitialized output pixels are also zero. The 5x5 LIC field
+  retains its extra writes in a bounded two-row tail; image reads beyond the image allocation raise
+  Access violation. No claim of exact corrupted/garbage output is made. Exception addresses cannot be the same in JS.
+- **BMP:** direct parsing avoids browser codec/Canvas colour changes. 24-bit input/output is implemented;
+  1/4/8-bit palette conversion retains original DWORD-at-three-byte writes and the monochrome
+  palette-ignoring quirk, with bounds-error reporting instead of native heap corruption. 16-bit BI_BITFIELDS
+  follows the original fixed shift formulas; 16-bit BI_RGB has uninitialized masks and is reported
+  explicitly. 32-bit/other depths are left zero-filled where the original leaves uninitialized pixels.
+  The original reads the fixed 40-byte DIB header and treats RLE-tagged input
+  as packed rows rather than decompressing it. The [bitmap reader replay](../../../../_work/test/EFX/native-bitmap-reader/README.md)
+  matches ten native BMP saves, including these raw reads, fixed palette
+  offset, and the 16-bit color-table offset. Five short inputs reproduce the
+  warning and blank MDI child, with an exact save of the previous image
+  after closing the failed child. The browser does not expose the original
+  absolute path in that warning.
+- **Sharpen/HSV:** recovered 80-bit constants, double-store boundaries, FDIV, HSV value-only
+  sharpening and Trunc are implemented. Gray 128 round-trips through HSV as 127, as in the binary.
+  The third row buffer reads one source column to the right; output begins at column 2.
+- **Combining:** target factor f / source factor 1-f, one-based F(x,y), explicit x87 arithmetic and
+  Trunc; Constant stores its complement as double while dynamic factors keep it Extended. Clipped
+  combines read the top source rows; Paste reads the bottom source rows. Masc uses the three mask
+  channels separately. Zero divisors display Delphi-style arithmetic errors.
+- **Command Tool:** preserves source-choice RNG before crop/effect/placement RNG, generator-to-byte
+  truncation before the original effect-specific mapping, x87 Extended products (including the
+  35% double becoming blend parameter 34), and the bug that validates Width but
+  samples Height twice for crop dimensions. Integer LIC commands reset their first generated
+  parameter to zero where 00453090 does. Histogram rendering samples 2001 values into 256 bins
+  but draws only bins 0..254 and omits one-sample bars. `.gst` stores operation-table indexes, not effect IDs, and all 48
+  generator slots with their original section names, GenType class names and parameter keys.
+  The hidden Rayle class is also accepted by the `.gst` loader; selecting the blank ninth combo
+  entry still clears the generator, as in the native UI. Source/target document choices are not
+  persisted because the native format does not persist them.
+- **No sorting:** effect ordering comes from the DFM menu and binary operation table. Pixel order
+  is bottom-up and left-to-right, including RNG call order. There is no antialiased shape output.
+
+## Remaining differences and unfinished work
+
+All explicitly requested missing effect/command/combine handlers now have translations. Remaining
+implementation/parity work, **not claimed unavoidable**, is:
+
+1. Exact native selection/bar edge behavior, persistent dialog state, keyboard/default-button handling,
+   additional filter-grid gestures, extreme matrix decimal parsing, precise enabled-state/
+   focus rules and native window chrome. The generator editor supports Enter/Escape,
+   and the paired Beta/Exponential replay matches parameter navigation and explicit repaint triggers. Native
+   histogram repaint timing from arbitrary desktop exposure remains unpaired. The seeded generator replay below tests four further families.
+   The [native scrollbar replay](../../../../_work/test/EFX/native-generator-pointer/README.md)
+   matches one-step track clicks, held repeats, live thumb tracking and out-of-area snap-back,
+   and verifies three exact Beta and Exponential recipe saves.
+   The [filter-grid pointer replay](../../../../_work/test/EFX/native-filter-pointer/README.md)
+   verifies separate single clicks, a double-click, dragging without
+   extending selection, and keeping an active editor across 3×3, 5×5
+   and 7×7 changes. Two filter presets and both output BMPs match exactly.
+   The [filter-grid keyboard replay](../../../../_work/test/EFX/native-filter-grid/README.md)
+   also verifies page navigation, modified arrows, and single-line
+   clipboard behavior in 3×3 and 9×9 grids, with two exact preset and
+   two exact BMP downloads. It also checks multiline clipboard input,
+   validation, and preset reopening in six exact preset and three
+   exact BMP downloads. Embedded line endings are written as CRLF.
+   The [UF preset reader replay](../../../../_work/test/EFX/native-filter-preset-reader/README.md)
+   verifies original defaults, dimension-to-tab conversion including
+   1×1, quoted and duplicate values, and draft retention after a rejected
+   tab. It matches 16 re-saved presets, four filtered BMPs and three
+   native validation dialogs.
+2. Command Tool, user defined filter and color-transformation matrix Load list presets
+   saved in the current origin that match the corresponding `.gst`, `.uf`, or `.ctf` filter.
+   A typed name resolves case-insensitively, with an exact stored name taking priority
+   over an implied suffix. Missing names keep the chooser open and select the draft
+   after the warning. Matrix and filter Load remember the last loaded stem. Command
+   Tool takes its next Load draft from Save. Browse opens external files. The
+   [Windows preset Load replay](../../../../_work/test/EFX/native-preset-open/README.md)
+   compares 36 chooser and form states and three byte-identical preset re-saves.
+3. Browser-only checks do not establish visual/UI fidelity or comparison against the original
+   Windows process. Native comparison covers only the specific cases listed under Verification.
+
+Browser/platform differences that cannot directly reproduce Win32:
+
+- The [WinHelp replay](../../../../_work/test/EFX/native-help/README.md) follows all
+  12 jumps and opens all five definitions. The archive has no embedded bitmaps
+  or keyword index. The port retains the formatting structure and text without
+  recreating the WinHelp shell's system menus or exact font metrics.
+- Native MDI/dialog borders, menus, controls, font availability/metrics and cursor bitmaps are CSS/native
+  browser equivalents. Main application starts filling the browser viewport; its original 574x390 size
+  can be selected using the titlebar size button. Original DFM control geometry is retained in dialogs
+  and toolbar, rather than introducing a new application layout.
+- Browser file inputs and downloads use browser-managed paths. In download mode, Save Picture prompts before replacing a name already opened or saved in the current EFX instance. The browser controls the download destination and duplicate-name policy. Reload uses the most recent bytes EFX has for the filename in that mode. With an attached file handle, Save and Reload use the file itself. Exit closes documents within the browser.
+- File Open accepts one picture. Dropping files onto the workspace opens each in order. Unsupported suffixes and short BMPs leave blank child windows during drop. Chromium can attach a file handle to each valid dropped BMP for direct Save and Reload. The paired replay matches five child windows, their Save As eligibility, both valid exports, the on-disk Ctrl+S, and the export after an external file replacement. [File drop capture and replay](../../../../_work/test/EFX/native-picture-drop/README.md)
+- The system clipboard uses browser image MIME data instead of Win32 `CF_DIB`. The app exports opaque PNG
+  and converts a readable pasted image to its opaque 24-bit surface. The browser controls which image
+  types it exposes and may convert or sanitize them. Keyboard paste uses the browser's paste event.
+  Menu and toolbar paste use the secure-context Clipboard API and may trigger a browser permission
+  prompt. If the read is denied or unavailable, they use the internal image copy. Browsers do not reveal
+  clipboard formats synchronously, so menu paste can remain enabled for an empty or text-only system
+  clipboard and then do nothing.
+- Time seeds depend on browser clock resolution and the moment of execution. JS sqrt/trigonometric/
+  log/exp routines in spatial effects/Matte/generators are not bit-identical to the original x87 transcendental
+  instructions at every rounding boundary. The linear pixel math uses the exact implementation above.
+- Native arbitrary heap contents/corruption and address-bearing crash dialogs are not reproducible
+  without executing/emulating the original environment; explicit errors/zero allocation are documented.
+
+## Verification
+
+Run from repository root, with the orchestrator's server **already running** for the browser test:
+
+```sh
+python _work/test/EFX/recover-extra.py
+node _work/test/EFX/core.test.mjs
+node _work/test/EFX/advanced.test.mjs
+BASE_URL=http://localhost:8765/ node _work/test/EFX/browser.mjs
+BASE_URL=http://localhost:8765/ node _work/test/EFX/browser-command-parity.mjs --offset-crop
+BASE_URL=http://localhost:8765/ node _work/test/EFX/browser-command-reopen-parity.mjs
+BASE_URL=http://localhost:8765/ node _work/test/EFX/browser-effect-presets-parity.mjs
+BASE_URL=http://localhost:8765/ node _work/test/EFX/browser-stochastic-parity.mjs
+BASE_URL=http://localhost:8765/ node _work/test/EFX/browser-rng-dialog-parity.mjs
+```
+
+- The initial extraction checked 176 WinHelp records, 12 forms, 75 operation records and 17 kernels.
+  `recover-extra.py` reads/disassembles PE bytes only; it extracts 4/12 5x5 kernels, all 24 signed
+  floating step vectors, 48 `.gst` generator slot names and nine combine names. It asserts cardinal
+  vectors and representative non-cardinal signs to catch misreading x87 FSUBR.
+- `core.test.mjs` passes the original RNG/arithmetic/BMP/geometry/filter/help assertions and all
+  72 nonspecial-dialog effect checks. The patterned-image cases for the three new LIC variants
+  explicitly assert Access violation at native out-of-buffer accesses; safe zero-field cases are
+  exercised separately. No prior valid-output assertion was removed.
+- `advanced.test.mjs` passes hand-derived checks for all eight generator branches and RNG draw
+  counts, HSV truncation, shifted Sharpen, Shear walk/clipping, x87 division/blending, safe floating
+  LIC integration, native command parameter mapping/cropping/execution, all nine combine factors,
+  mask channel order and distinct Paste/blend clipping. The independently authored `settings.gst`
+  uses native INI keys and operation index 56; parsing, execution and round-trip serialization pass.
+- All port/test JS modules pass `node --check`.
+- The expanded browser test passed against the loopback server on 2026-12-06. It exercises generator
+  editing, command generation with a pixel comparison, and `.gst` save/load in addition to the earlier
+  editor, BMP and help paths. The test directory contains refreshed editor, help and generator images.
+- [Deterministic capture instructions](../../../../_work/test/EFX/PARITY.md) define seven BMP cases
+  and the exact-pixel comparator. The live Windows original and Chromium matched both pixels and
+  complete BMP bytes for open/Save As, all-channel Negative, grayscale, 90° CW rotate, Threshold
+  128/128/128, Sharpen 1 and Pixelize average 2. Use the trackbar for the native Pixelize 2 test.
+  The first keyboard-edit attempt exported the unchanged fixture and is preserved separately.
+- [Paired Command Tool replay](../../../../_work/test/EFX/COMMAND-PARITY.md)
+  validates opening a GST, using one source, applying the constant Brightness
+  operation, and placing the result in an existing non-square target. Windows
+  and Chromium produced byte-identical 5×4 BMP and 2,156-byte GST downloads,
+  and Chromium reopened the native GST. The native writer's consecutive CRLF
+  sections replace the browser writer's extra blank separators. An independent
+  19×17 target case also matches both files byte for byte with generated
+  crop, destination, and blend settings. Both random choices are singletons,
+  so unconstrained stochastic recipes and other Command Tool
+  branches are not certified by these completed runs. The same document also
+  records the independently paired New picture cancellation and stopped whole
+  or selected target workflows, plus a completed two-source replay with
+  random placement and an independent held-out continuation. The same tests
+  also verify selection-only eligibility and retained check state across
+  three completed placements on selected and unselected targets. A separate
+  close/reopen comparison verifies retained controls and open generator drafts,
+  including the different output before and after committing a draft value.
+  The Save As comparison verifies native source list reordering and
+  selection on rename without losing the existing target.
+- [Paired time-seeded effects](../../../../_work/test/EFX/STOCHASTIC-PARITY.md)
+  matched all 2,139 pixels and all file bytes across two White Noise captures
+  and one color Noise capture. The original ran unmodified on Windows. The
+  test recovered each unique native UTC-millisecond seed from the first 100
+  pixels, verified the other 613, and set only Chromium's test clock before
+  replay. The port uses its normal clock in production. The continuation
+  test below also pairs Spray. Other stochastic effects and Command Tool
+  choices remain unpaired.
+- Native screenshots exposed two browser UI differences. The merged Transform menu now sits after
+  Options and before Window, using the original menu group ordering. File → Save and its toolbar
+  equivalent now require a modified document, and Reload requires both modifications and a saved
+  copy. Save As is available on an unchanged document. Paired screenshots show the matching
+  control order and states. Windows chrome, dialog position and widget styling still differ.
+
+### Numeric effect controls and stochastic continuation
+
+The original keeps out-of-range or malformed text editable without an error
+dialog. An out-of-range number pins its slider and disables OK, while malformed
+text leaves the slider where it was and also disables OK. Moving the slider
+restores valid text. In a multi-value form, the last edited control determines
+whether OK is enabled. The operation reads the sliders, so in the captured
+Spray dialog, entering X `99` and then `abc`, followed by Y `8`, applies 20/8.
+
+[The public browser replay](../../../../_work/test/EFX/browser-rng-dialog-parity.mjs)
+recovers the unique seed for a White Noise capture and sets only Chromium's
+test clock. It then cancels modified Spray and Noise dialogs, checking that
+the target stays clean and that the Edit menu still offers the previous
+effect. Accepted Spray and menu Repeat match the unchanged Wine original over
+the same uninterrupted random stream. A separate Brightness holdout types
+malformed text, restores a valid value via the slider, and cancels. Its next
+Spray repeat, the accepted 20/8 case, and the four preceding outputs all
+match the six retained native BMPs byte for byte.
+
+### Close All follows the MDI stack
+
+The original processes image windows from back to front, not in creation
+order. A Warning prompt's Cancel protects only that document. Close All
+continues to the next window, and a document also survives if its nested
+Save picture dialog is cancelled.
+
+[The paired replay](../../../../_work/test/EFX/browser-close-all-parity.mjs)
+uses the unchanged Wine original's selected-copy and direct Paste
+workflow. It makes three existing documents dirty, brings the oldest to
+the front, then cancels one close, discards a second, and saves the third.
+A separate order holdout opens a new document over the older survivor.
+The older document is prompted first and saves, while the front document
+remains dirty after cancelling Save picture. The four actual Chromium
+BMP downloads match the original byte for byte.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-close-all-parity.mjs
+```
+
+### File → Exit with several dirty windows
+
+Exit differs from Close All. The unchanged Windows executable under Wine 10.0
+checks dirty images from front to back without closing any window until all
+checks pass. Cancel aborts the whole operation, including when it comes from
+an untitled image's nested Save picture dialog. An earlier No leaves that
+image dirty if a later document vetoes the exit. An earlier Yes writes its
+BMP and clears that image's dirty flag even when a later document vetoes.
+
+The paired replay opens `bars-column-source.bmp`, then `bars-square-source.bmp`
+from `native-bars`. Copy the whole second image, Paste into both, and return the
+first to the front. Try Cancel, then No/Cancel, then Yes/Cancel. The first
+accepted BMP is byte-identical to the original GUI save in `native-exit`.
+Paste As New adds an untitled third image for the nested Save picture veto
+and a successful retry. The native application exits. Chromium closes the
+images and leaves the tab available. This covers the explicit File menu path,
+not closing the browser tab or navigating away.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-exit-parity.mjs
+```
+
+### Keyboard behavior in warnings and errors
+
+The [Windows capture](../../../../_work/test/EFX/native-message-keys/message-keys.json)
+and [Chromium replay](../../../../_work/test/EFX/browser-message-keys-parity.mjs)
+verify three responses to closing an edited bitmap. Escape cancels the close.
+Shift+Tab from the default Yes goes to Cancel, and Enter then cancels the
+close as well. Both leave the edited bitmap unsaved. Enter on the default Yes
+saves and closes the bitmap. The Chromium download matches the original BMP
+byte for byte. Escape also dismisses the single-button error for a malformed
+BMP.
+
+Run `capture-lic.ps1 -MessageKeys -App <exe> -Fixtures <native-bars> -Out <directory>`
+from Windows PowerShell with `-STA` to recapture. The harness overwrites a copy
+of the input BMP in the output directory.
+
+### Reload and copying an unchanged selection
+
+In the unchanged Windows executable under Wine 10.0, Ctrl+R follows the
+same eligibility as File → Reload and the toolbar. On a modified image it
+restores the saved raster and disables both Save and Reload. On a clean
+image it does nothing, which matters when a rectangle is selected. Before
+the fix, the Chromium shortcut cleared the rectangle even though both
+Reload controls were disabled. Copy → Paste As New then produced the whole
+57 × 39 raster instead of the selected 22 × 19 crop.
+
+The paired replay saves an RGB → BRG checkpoint, repeats the operation,
+reloads with Ctrl+R, and exports again. A separate image exercises toolbar
+Reload and the clean-image selection path. All four real Chromium BMP
+downloads match the original GUI exports in `native-reload` byte for byte.
+The browser restores uploaded or exported bytes and cannot reread external
+changes to a local BMP through the ordinary file picker.
+
+On a modified picture with a marquee, Reload restores the source raster
+and redraws the same rectangle. Copy and Repeat Last Effect still use that
+selection. A rectangle extending beyond a smaller restored bitmap is
+clipped when copied. The [paired replay](../../../../_work/test/EFX/native-reload-selection/README.md)
+matches both marquee frames and three BMP exports.
+
+If the marquee lies entirely outside the restored raster, Copy displays
+the native error and preserves the previous clipboard picture. Repeat
+Last Effect does nothing when the selection starts past either limit.
+When the origin is exactly on the right or bottom edge and remains within
+the other limit, both commands display the native zero-size error. The
+[boundary replay](../../../../_work/test/EFX/native-reload-outside/README.md)
+matches five cases and verifies clipboard retention and recovery.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-reload-parity.mjs
+```
+
+### Replacing and reloading an open picture
+
+The original Windows EFX asks for confirmation when Save As targets a BMP
+opened in another child window. No returns focus to the selected filename
+and leaves the original file intact. Yes saves the replacement and keeps
+both child windows open. The first child keeps its displayed image until
+Reload. The paired replay switches to that child, applies Negative to
+enable Reload, and exports its restored bitmap. Both saved BMPs match the
+Windows outputs byte for byte. The download workflow shares known files by basename within the current
+page. Editable pictures instead read from their attached files, so images
+from separate folders can share the same basename without sharing data. [Capture and replay](../../../../_work/test/EFX/native-opened-picture/README.md)
+
+### Ctrl+S and the Save picture filename
+
+In the unchanged Windows executable under Wine 10.0, Ctrl+S does nothing on a
+clean picture, even while Save As is available. The native scratch file's
+sentinel modification time stayed unchanged until the first dirty save.
+Chromium ignores the clean shortcut. The dirty shortcut writes back to an
+attached local BMP. **Save to file…** associates a new destination.
+Regular Open and the download route keep their existing behavior. The
+local picker replay checks cancellation, write failure, newer edits
+during a pending write, and Ctrl+R after an external replacement.
+[Local file replay](../../../../_work/test/EFX/native-opened-picture/README.md)
+
+A dirty untitled picture opens Save Picture. Escape cancels without clearing
+the image’s dirty flag. The older Wine replay used lowercase .bmp for a bare
+name. The Windows 11 chooser appends uppercase .BMP, which the browser now
+uses. The dirty named save and the independent 25 × 9 image still match the
+retained BMP contents. [Keyboard save evidence](../../../../_work/test/EFX/native-save-keys/capture.json)
+
+The Windows chooser starts blank and remembers the accepted filename across
+documents, including after an unsupported format error. It hides recognized
+extensions on reopening. An overwrite prompts with No focused, and declining
+it returns to the selected filename draft for correction. The paired
+Windows and Chromium replays verify seven drafts and four exact BMP
+downloads. [Save Picture comparison](../../../../_work/test/EFX/native-picture-save/README.md)
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-save-keys-parity.mjs
+```
+
+### New Picture dimension linking
+
+In the unchanged Windows executable under Wine 10.0, checking Same values
+immediately copies the most recently edited dimension's slider to the other
+dimension. With no edits, the source is Height (200). Unchecking leaves both
+values where they are, and each new dialog starts at 300 × 200 with linking
+off. When the source text is malformed, the checkbox uses its last valid
+slider and leaves the text untouched. A changed peer's valid value re-enables
+OK, while an already-matching peer does not.
+
+The paired replay compares three GUI exports in `native-new-picture`.
+Width-last linking exports 31 × 31, height-last linking followed by unlink
+exports 19 × 23, and the malformed-text case exports 31 × 31 from the
+sliders. The white pixels and zero BMP row padding match byte for byte.
+The New Picture dialog also uses the same behavior when it is opened from
+Command Tool.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-new-picture-parity.mjs
+```
+
+### Same values in effect dialogs
+
+The unchanged Windows executable under Wine 10.0 uses the same immediate
+linking rule in both its two-value and three-value effect dialogs. Stretch
+with X 2 then Y 3 links both to 3. Cancel leaves the image untouched and
+the next dialog resets to 1/1 with the checkbox clear. A separate Shrink
+input with Y 4 then X 2 links to 2/2. For Posterize, Blue 53 then Red 17
+then Green 31 links all three channels to 31.
+
+Chromium produces byte-identical BMP downloads for Stretch (129 × 111),
+Shrink (28 × 19), and Posterize (31 × 23) using the GUI references in
+`native-effect-link`. This verifies the forms used by those effects, not
+every effect or other caller of the shared numeric dialog.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-effect-link-parity.mjs
+```
+
+### Single-value effect controls
+
+The [native Brightness and Contrast replay](../../../../_work/test/EFX/native-xval/README.md)
+matches 33 Windows focus, caret, draft and trackbar states and two
+byte-identical BMP downloads. It verifies VCL Tab ordering, focus retained
+when the dialog reopens, one-unit keyboard and pointer paging, invalid
+draft recovery, and a hexadecimal value accepted by Enter.
+
+The [Brightness trackbar pointer replay](../../../../_work/test/EFX/native-xval-pointer/README.md)
+matches 55 held samples, seven release states, and a byte-identical Windows BMP.
+It covers fixed-interval paging, immediate reentry on the original rail side,
+and thumb dragging beyond the track with the original grab offset.
+
+### Enter and Escape in numeric dialogs
+
+In the unchanged Windows executable under Wine 10.0, pressing Enter in a
+numeric edit uses OK if enabled. A malformed New Picture width leaves the
+dialog open and creates no image. Correcting the inputs to 27 × 13 and
+pressing Enter creates the image. Escape acts like Cancel in Stretch,
+leaving the original clean raster untouched. The Bars dialog is an exception
+in effect only. Its Cancel behavior retains the edited size, so after Escape
+the reopened dialog still shows 13.
+
+The paired Chromium replay uses these keys in the active numeric dialogs
+and verifies the two BMP downloads against `native-numeric-keys` byte for
+byte. This check does not cover keyboard shortcuts or traversal in other
+dialog types.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-numeric-keys-parity.mjs
+```
+
+### User-defined filter drafts and asymmetric kernels
+
+In the unchanged Windows executable under Wine 10.0, Cancel leaves the image
+unchanged but keeps the dialog's draft for the next invocation, even on
+another image. The draft includes the selected size, coefficients, bias, and
+literal cell text. A dimension change clears the weights without clearing the
+coefficient or bias. Clicking the already-selected size leaves the weights
+alone. Loading a `.uf` selects the matching size tab.
+
+The original indexes `.uf` cells by column, then row, and reads visible grid
+cells in that same order for filtering. The paired replay checks a 5 × 5
+draft discarded as an image operation, then reopened and applied, and a
+separate authored asymmetric 7 × 7 load and re-export. Both real Chromium
+`.uf` downloads and both BMPs match the native GUI results byte for byte.
+See `native-filter` for the input, output, and dialog captures.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-filter-parity.mjs
+```
+
+### Universal color matrix drafts and CTM files
+
+In the unchanged Windows executable under Wine 10.0, editing a valid coefficient
+updates its numeric value immediately. A blank or malformed field keeps its
+last valid coefficient and does not prevent applying the matrix. Cancel and
+title-bar close leave the picture unchanged but retain both the draft text
+and the numeric values. CTM saves write the field text in the original order
+of nine entries and three offsets. The measured profile writer strips leading
+spaces and normalizes trailing spaces on all but the last value.
+
+The paired replay cancels a color-changing draft, reopens it, clears the
+displayed blue offset of 7, and still applies that offset. A separate target
+loads a CTM with a blank blue offset and literal `1.00` and `019` initially
+shown. After replacing `1.00` with malformed `q` and closing/reopening, Save
+keeps `q` and `019` in the CTM. The applied BMP still uses the last valid
+green coefficient, the previous blue offset of 7, and the loaded red offset
+of 19. Chromium matches both native CTMs and both BMPs byte for byte. See
+`native-matrix-draft` for screenshots and references.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-matrix-draft-parity.mjs
+```
+
+The [matrix decimal replay](../../../../_work/test/EFX/native-matrix-number/README.md)
+matches eight CTM and eight BMP downloads with Windows period and comma
+decimal separators, plus two exact BMPs after reopening the same preset.
+The browser uses the page's preferred locale for this matrix editor.
+It retains the prior numeric coefficient for invalid drafts, accepts the
+native incomplete exponent forms, and trims surrounding ASCII spaces
+on preset save without changing the displayed draft.
+
+The [matrix decimal precision replay](../../../../_work/test/EFX/native-matrix-precision/README.md)
+matches eight Windows CTF and BMP pairs. Decimal digits accumulate in
+x87 Extended precision and scale in the original power-of-ten order
+before being stored as Double. The exponent scanner preserves the
+previous coefficient when it stops before the end of the draft.
+
+The [matrix conversion limit replay](../../../../_work/test/EFX/native-matrix-extreme/README.md)
+matches five whole-image CTM and BMP downloads and three native overflow notices.
+The original truncates each channel sum to a signed 32-bit integer before clamping
+to a color byte. On overflow, pixels already written remain changed, but the
+failing pixel is not written even if its earlier channel sums were valid.
+
+The [regional matrix replay](../../../../_work/test/EFX/native-matrix-regions/README.md)
+matches six native BMP downloads. Selection and a single bar report overflow
+and discard the failed region. Operation On All Parts discards failed bands
+silently and continues, including into a final short band.
+
+The [matrix keyboard replay](../../../../_work/test/EFX/native-matrix-keys/README.md)
+matches the DFM tab order, both wrap directions, and retained focus
+across dialog openings and images. Enter applies from an edit, Escape
+cancels without losing the draft, and Enter or Space activates the
+focused button. Ctrl+S preserves partial selections. Chromium matches
+two CTM saves and four BMPs for these keyboard workflows.
+
+The [matrix profile replay](../../../../_work/test/EFX/native-matrix-profile/README.md)
+matches eight CTM re-saves and eight processed BMPs. It checks that an
+omitted key retains the prior draft, while an explicitly blank or invalid
+key changes the text without overwriting the last numeric coefficient.
+It also verifies the native first-key rule, quoted literals, ANSI text
+and UTF-8/UTF-16 inputs with byte-order marks.
+
+### User defined filter keyboard validation
+
+Enter in Coefficient or Bias invokes the original filter validation. An
+invalid coefficient, bias or grid cell leaves the dialog open with its
+draft intact. Enter in a grid cell does not apply the filter. Escape from
+a numeric field cancels and preserves the draft. The [paired workflow](../../../../_work/test/EFX/native-filter-keys/README.md)
+checks all three native messages and compares both corrected BMP exports byte
+for byte. The [filter-grid replay](../../../../_work/test/EFX/native-filter-grid/README.md)
+also covers cell navigation, F2, caret editing, Escape, Tab, and Ctrl+S
+with two matching preset and BMP pairs. Other VCL editor gestures remain
+unpaired.
+
+The [in-place editor menu replay](../../../../_work/test/EFX/native-filter-editor-menu/README.md)
+matches 26 editor states, two exact filter presets, and two exact BMPs.
+Right-click and Shift+F10 expose the standard editing commands while the cell
+editor is active. The paired cases cover command availability, selection, text,
+clipboard changes, a Cut followed by Undo, and Escape preserving the active draft.
+Windows IME commands and longer Undo sequences remain outside the replay.
+
+### Window → Cascade
+
+In the unchanged Windows executable under Wine 10.0, Cascade places the
+ordinary image windows in existing back-to-front order, without changing
+which is active. The diagonal step is 29 pixels. In the 286-pixel-tall native
+work area, Cascade reserves 87 pixels in each dimension and uses four slots,
+so the fifth window wraps onto the first slot. With the main frame maximized
+and an 806-pixel-tall work area, it reserves 261 pixels instead. The port
+previously used creation order and reduced the window size according to the
+number of open images.
+
+The paired Chromium replay checks three windows with the oldest raised,
+five windows that wrap after deliberately changing focus, and the larger work
+area. It compares geometry relative to each work area and verifies the active
+child is unchanged. The native screenshots and measured slots are in
+`native-cascade`. This does not certify platform chrome. The mixed docked-window replay below covers the reserved area and dock compaction. See the maximized-child replay below for the transition into Cascade.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-cascade-parity.mjs
+```
+
+### Window → Tile Horizontally and Tile Vertically
+
+In the unchanged Windows executable under Wine 10.0, Tile fills each column
+from top to bottom in current front-to-back order without changing the active
+image. Three children make one column of three for Horizontal and three
+single-child columns for Vertical. With five children both commands make
+columns of two and three. With six, Horizontal makes two columns of three,
+and Vertical makes three columns of two. This follows the packing rule in
+[Wine 10.0's MDI implementation](https://github.com/wine-mirror/wine/blob/wine-10.0/dlls/user32/mdi.c#L648-L725).
+
+The paired Chromium replay uses both real menu commands for all three counts
+and verifies geometry relative to the work area, foreground order, and active
+image. The native screenshots and measured column depths are in `native-tile`.
+The mixed docked-window replay below covers the reserved area and dock compaction. The maximized-child replay checks returning to ordinary layout before Tile. Native frame chrome remains unpaired.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-tile-parity.mjs
+```
+
+### Mixed docked and ordinary arrangement
+
+Tile and Cascade reserve different vertical allowances when an image is
+docked. Both compact the remaining docks in front-to-back order while
+preserving the active ordinary image and the docks' saved restore rectangles.
+The [paired replay](../../../../_work/test/EFX/native-mixed-arrange/README.md)
+checks one dock, a two-row dock holdout with holes, and two byte-exact BMP
+exports. These allowances use the captured Wine display metrics.
+
+### Maximized child activation and restore
+
+The unchanged original maximizes the active child across the whole work area,
+puts its name in the parent caption, and moves the image controls into the
+menu row. Changing the active image transfers that presentation. Opening
+another image restores the existing ordinary rectangles. Restoring a moved
+child returns it to its original rectangle. Cascade, Tile, and Size All
+leave maximized presentation. The [paired workflow](../../../../_work/test/EFX/native-maximize/README.md)
+checks these transitions, minimize and close, and a byte-exact Save As of
+the image activated via Next Window. The [Windows keyboard and menu replay](../../../../_work/test/EFX/native-mdi-keys/README.md)
+matches 24 stacking, activation, dock, and maximize states and three BMP
+downloads. It includes activating a docked child while maximized, returning
+it to the dock when cycling away, explicitly restoring its ordinary bounds,
+and activating the frontmost remaining child after Ctrl+F4. Browser or OS
+shortcuts can intercept the keys before the page receives them.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-maximize-parity.mjs
+```
+
+### Window → Minimize All and restore
+
+In the unchanged Windows executable under Wine 10.0, Minimize All keeps the
+active image and docks windows in back-to-front order, starting at the bottom
+left. A dock occupies 160 × 31 pixels in the captured environment. Six images
+wrap to a second row. The Restore button or a double-click on a dock title
+returns the image to its previous rectangle and activates it, without moving
+the remaining docks. Size All leaves the minimized windows alone. Wine's
+[minimized-window metrics](https://github.com/wine-mirror/wine/blob/wine-10.0/dlls/win32u/sysparams.c#L6056-L6096)
+are system-dependent.
+
+The paired Chromium replay checks three ordinary windows including double-click
+restore, then six tiled windows with two individual restores and stable dock
+positions. The restored image's BMP is byte-identical to the native export.
+See `native-minimize` for screenshots, measured dock order, and BMP. This does
+not verify resizing the desktop with docks open. See the mixed docked-window replay below for work-area reservation.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-minimize-parity.mjs
+```
+
+### Window → Size All
+
+In the unchanged Windows executable under Wine 10.0, Size All fits ordinary
+window frames without changing their positions, stacking order, or active
+image. With the captured window metrics, the outer width is the larger of
+119 pixels and the image width plus 8. Outer height is the image height plus
+34, with no extra minimum. A 3 × 3 image fits into 119 × 37, a 43 × 37 image
+into 119 × 71, and a 161 × 117 image into 169 × 151.
+
+The paired Chromium replay fits those images after tiling in both directions
+and verifies that title buttons remain reachable. A separate 644 × 468 raster
+made with two 2× stretches fits into 652 × 502 even when larger than the work
+area. Enlarging only the parent reveals that full frame without another fit.
+The post-fit 3 × 3 BMP is byte-identical to the native Save As output. See
+`native-size-all` for screenshots and measured frames. Size All leaves docked
+images alone. This comparison does not certify maximized child behavior or
+native scrollbar styling outside the visible work area.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-size-all-parity.mjs
+```
+
+### Selection rectangle at picture edges
+
+In the unchanged Windows executable under Wine 10.0, selection rectangles
+exclude the ending coordinate. Dragging beyond the right or bottom edge
+clamps to the image width or height, so the final column or row is included.
+Ending on the last pixel itself still excludes that terminal coordinate.
+Before the fix Chromium clamped to the last pixel in both cases, dropping
+one or two strips of pixels from copied selections.
+
+The paired replay uses Selection, Copy, Paste As New, and Save As. The
+43 × 37 source gives a 36 × 31 crop when dragged beyond right and bottom.
+An independent reverse-height drag on a 57 × 39 source gives 38 × 24 when
+it crosses the right edge, or 37 × 24 when it stops on the last pixel.
+All three browser BMPs match the native captures in `native-selection-edges`
+byte for byte. Bars, drop positions, and effect pixel coordinates keep their
+separate pixel-index bounds.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-selection-edges-parity.mjs
+```
+
+The [paired Windows outside-drag replay](../../../../_work/test/EFX/native-selection-outside/README.md)
+matches eight signed status coordinates, six exact marquee previews and
+six byte-identical BMPs. The status shows the pointer's actual position
+while the marquee clips to the image, including a release over the frame.
+
+### Panning a clipped picture
+
+The original Windows picture viewport moves eight pixels per scrollbar
+arrow click and one visible width or height per page click. Wheel input
+and Up or Down leave the picture origin in place. The browser now uses
+these scrollbar controls instead of scrolling the picture on wheel input.
+At two viewport sizes, Chromium matches all 26 native positions and
+exports two identical 29 × 20 BMPs through Copy and Paste As New after
+panning. [Capture and replay](../../../../_work/test/EFX/native-picture-viewport/README.md)
+
+The [held scrollbar and thumb replay](../../../../_work/test/EFX/native-viewport-gestures/README.md)
+matches scrollbar arrow and page repeats, pauses when the pointer leaves
+the pressed area, and resumes when it returns. Twelve thumb positions
+match, including the original's rounded scroll position when a drag
+leaves the track area. The two cropped BMPs also match byte for byte.
+
+### Selection marquee and repaint
+
+In the unchanged Windows executable under Wine 10.0, the marquee inverts the
+image under a continuous three-on, three-off dash, starting at the top-right
+and stepping anticlockwise around the selected pixels. The previous browser
+outline drew black and white CSS borders instead. The port now draws the
+native-style marquee in the view only, sharing the drag outline's pixel path.
+
+The paired replay checks the fresh original's ordinary selection while in
+Selection and Whole modes and after Repaint. The original clears the old
+marquee immediately on a new press inside the image, before the pointer moves
+or the button is released. That frame and a separate reverse drag across the
+right edge also match Chromium exactly. Whole-image and selected-region BMP
+downloads are byte-identical to the original, with no marquee baked into the
+raster. See `native-selection-marquee` and `native-selection-edges` for the
+unchanged native screenshots and exports.
+
+The [Windows gesture and mouse-shortcut replay](../../../../_work/test/EFX/native-selection-gestures/README.md)
+adds ten byte-identical BMP downloads and exact picture pixels for clicks,
+zero-area drags, and selections one pixel wide or high. Pressing Left
+while holding Right toggles Select/Drag before release and suppresses
+the context menu. The reverse order never toggles, opening the picture
+menu in Select mode or cancelling a pending Drag without a menu.
+
+The [Windows release-order replay](../../../../_work/test/EFX/native-selection-release-order/README.md)
+matches 20 picture-pane snapshots and five BMP downloads. Releasing
+Left commits or clears the selection while Right is still held, including
+at the image edge. Releasing Right first allows Left to continue selecting
+inside the image after the popup is dismissed.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-selection-marquee-parity.mjs
+```
+
+### Immediate repaint after a selected effect
+
+In the unchanged Windows executable under Wine 10.0, an effect on a selection
+updates the bitmap through the entire clipped pasted area. The immediate view
+updates only the interior of that area, leaving the previous display in its
+outer one-pixel ring. Repaint redraws the full result with the selection
+marquee. The stored selection bounds do not grow when a Stretch result spills
+beyond them.
+
+The paired replay applies Stretch 2x to a 19 × 15 rectangle and changes a
+37 × 30 clipped area, whose immediate display keeps 130 prior perimeter
+pixels. It then copies the original 19 × 15 selection. The independent
+RGB → BRG case uses a 22 × 19 selection and keeps 78 perimeter pixels in its
+initial view. Chromium matches all six original display frames (before,
+immediately after, and after Repaint for each operation) and all three
+BMP downloads. See `native-selection-repaint` for screenshots and exports.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-selection-repaint-parity.mjs
+```
+
+### Negative channel choices and per-image Repeat
+
+In the unchanged Windows executable under Wine 10.0, the Negative dialog starts
+with all channels clear. The choice is a session-wide draft and survives both
+Cancel and title-bar close, even when the next dialog is opened for a different
+image. Those dismissals do not run the effect or change the image's last applied
+operation. Repeat still uses that image's previously accepted channel mask.
+
+The paired Chromium replay cancels red plus blue, reopens and applies that
+choice, then drafts green only on another image and closes with the title
+button. Repeat on the first image again inverts red and blue and restores its
+original pixels. Green alone is applied on the second image when reopened.
+All three actual BMP downloads match the native exports in
+`native-negative-draft` byte for byte.
+
+The [Windows keyboard replay](../../../../_work/test/EFX/native-negative-keys/README.md)
+matches 20 initial, Tab, Shift+Tab, Space, Enter, and Escape states. Reopening
+restores the focused control as well as the channel draft. Enter applies from
+a checkbox and activates Cancel when focused. Both downloaded BMPs match the
+Windows outputs, including the save after an Escape-dismissed draft change.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-negative-draft-parity.mjs
+```
+
+### Repeat Last Effect is per image
+
+The unchanged EFX executable in local Wine 10 WoW64 left Edit → Last Effect
+disabled on a newly opened image, even while another document had an effect to
+repeat. Switching back restored the original effect and its parameters. The
+previous web port used one shared record, which could change the wrong pixels
+when repeating after a window switch. The menu, status, Ctrl+L and the Bars
+repeat entry point now use the active document’s record. Bar geometry and
+the broader bar-mode control behavior were not part of this verification.
+
+For the paired replay, apply RGB → BRG to the 31×23 patterned source. Open the
+independent 19×17 target and verify its initially disabled Repeat command.
+Apply Negative with only red and blue checked. Switch back to the first image,
+repeat RGB → BRG, then repeat Negative on the second and save both images.
+The saved native references are 2,262 and 1,074 bytes. Chromium’s public UI
+replay produces byte-identical BMPs. The second image’s two red/blue negations
+also independently restore its original RGB. The native fresh-document menu
+capture is in `_work/test/EFX/native-repeat/fresh-document.png`.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-repeat-parity.mjs
+```
+
+### Bars defaults, partial bands and tiles
+
+The unchanged EFX executable in local Wine 10 WoW64 stored Bar Type and Bar
+Size per image, while the checked Bar Action was shared when switching between
+open images. A new image starts with Rows selected and nominal size 40. The
+Bar Size dialog showed 40 on a 137×105 document, 37 on a fresh 43×37 document,
+and 39 on a fresh 57×39 document. It retained each edited size separately.
+The original's direct Transform categories are disabled in Bars mode. Set the
+effect in Whole Image mode, then use a Bars Operation action to apply it.
+
+Five original GUI Save As outputs match Chromium byte for byte:
+
+| Fixture | Action and result |
+| --- | --- |
+| 43×37, size 10 | Operation repeats RGB → BRG on rows 10–19. |
+| Same image, Columns | Operation reaches the three-pixel right edge at x=40–42. |
+| Same image, Exchange | The first and last three columns swap; x=3–39 stay unchanged. |
+| Independent 57×39, size 13 | Operation On All Parts flips DIB rows in each square, including the right edge. |
+| Same square image, Copy | The five-pixel-wide right edge tile replaces only the corresponding 5×13 portion of the destination; the source tile is untouched. |
+
+The browser replay exercises both pictures in one session and verifies the
+restored Columns/10 and Squares/13 states after switching, while Copy remains
+the shared action. The prior browser defaulted to Columns and size 10 and
+carried the second image’s type and size back to the first. A [separate native replay](../../../../_work/test/EFX/native-small-bars/README.md) verifies the range error when either dimension is under 10, the normal dialog at exactly 10, and byte-exact column and row outputs after dismissing the error.
+See the next section for cross-document cancellation.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-bars-parity.mjs
+```
+
+### Bars gestures stay in their source image
+
+EFX's native Bars mouse-up handler checks the source image's bounds before
+dispatching Copy or Exchange. A release outside that image is cancelled,
+even if it falls in another open document. This is separate from the ordinary
+inter-image drag/Combine route. A release within the same bar is also a no-op.
+
+The unchanged executable in local Wine 10 WoW64 left both windows clean, with
+the source still active, after each cross-image drop. Chromium now matches four
+native BMP saves byte for byte:
+
+| Native gesture between separate windows | Pre-fix browser pixels changed |
+| --- | ---: |
+| Copy a partial Columns/10 bar to a Whole Image document | 111 target pixels |
+| Copy that bar to a Squares/13 Bars document | 78 target pixels |
+| Reverse direction with Squares/13 Exchange into a Selection document | 65 source and 65 target pixels |
+
+The reverse Exchange uses the independently patterned square image as source
+and the column image as destination. The replay also checks that a same-cell
+Exchange stays clean and that a real same-document Exchange enables the Save
+toolbar button immediately. Overlapping Bars-mode MDI drops are outside this comparison. The separate
+ordinary Combine and overlapping-window paths are covered below.
+
+The [Windows Bars release-order replay](../../../../_work/test/EFX/native-bars-release-order/README.md)
+matches 21 picture states and seven BMP exports. Left release commits Copy
+or Exchange at its current position while Right remains held. Releasing Left
+outside the source or within the same bar leaves the picture unchanged.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-cross-bars-parity.mjs
+```
+
+### Ordinary inter-image Combine keeps the source active
+
+In the unchanged EFX executable in local Wine 10 WoW64, dropping in another
+document opened a pending menu without activating the destination. The source
+remained active while editing or cancelling Drop At, after accepting a blend
+and after cancelling the selected-crop X incremental dialog. Only the
+destination became dirty after a successful operation. The old browser port
+activated the target on every drop, which made menu and Save shortcuts address
+a different image. The browser now keeps the source active and uses the native
+`Drop At:` caption. Replace and masks are verified separately below.
+
+- The 43×37 whole source was grabbed at (13,14) and dropped at (27,15) on the
+  57×39 destination. Drop At moved the origin to (31,19), then a constant
+  factor of 33 affected the clipped 26×20 rectangle. Cancel in Drop At
+  reopened the pending menu without applying anything.
+- In the reverse direction, a 23×24 selection from the differently patterned
+  destination was dragged into the original source at (35,27). The first
+  X incremental dialog was cancelled, leaving the image clean. A second drag
+  with span 9 affected only the clipped 8×10 rectangle.
+
+Both Chromium downloads match the original BMPs byte for byte. The replay also
+switches between document windows repeatedly and verifies that File → Save As
+remains clickable. Previously, a window's increasing z-order could place its
+canvas above the main menu. The MDI desktop now contains that stacking order.
+
+`Up` and `Down` navigate the pending drop menu. `Enter` activates the
+highlighted command and `Escape` dismisses the menu. The
+[Windows keyboard replay](../../../../_work/test/EFX/native-drag-mode/README.md)
+matches four BMPs for pointer Replace, keyboard Replace, keyboard cancellation
+and keyboard Paste. Whole Image mode retains the selection for dragging. The
+[Windows release-order replay](../../../../_work/test/EFX/native-drag-release-order/README.md)
+matches when the drop menu opens after Left release while Right remains held,
+as well as all three Replace BMPs.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-combine-parity.mjs
+```
+
+### Masked Combine and cropped Replace
+
+The unchanged EFX executable in local Wine 10 WoW64 and Chromium produced
+byte-identical BMPs for four additional GUI workflows:
+
+| Workflow | Compared behavior |
+| --- | --- |
+| Masc with a 16×12 color BMP | Only the mask-sized rectangle at the drop point is affected. Each BGR mask channel controls its own blend. Cancelling leaves both documents clean and keeps the drag source active. |
+| Reverse Masc with a 12×18 color BMP | A selected 23×24 source and the second mask clip to an 8×10 rectangle at the far edge of the destination. |
+| Replace from that selected crop | The 23×24 crop becomes the whole destination bitmap regardless of the drop offset. Destination window dimensions and Selection mode are retained. |
+| Copy then Paste As New after Replace | The pre-existing destination selection clips against the new bitmap, giving an 18×19 copy. |
+
+Replace also exposed a display discrepancy. Even though the original retained
+the destination window, its smaller image was centered inside it, while the
+previous browser port pinned it in the top-left (0/94 horizontal and 0/24
+vertical spare pixels in the paired viewport). The browser now centers the
+image on both axes with spare room, including the independent pasted
+selection. Axes without spare room remain scrollable from the leading edge.
+Native window borders and sizing chrome are not pixel-matched.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-mask-replace-parity.mjs
+```
+
+### Bars guide raster
+
+The unchanged EFX executable in a private local Wine 10 WoW64 display draws a
+one-pixel 3-on/3-off inverted-color guide at each bar boundary, including the
+leading image edge. Its line primitive excludes the end pixel. At a square
+grid crossing a pixel hit by both dashed strokes is inverted twice and
+returns to its original color. The earlier web overlay instead added
+translucent white lines one pixel before each boundary.
+
+The 65×47 four-color original was captured in Whole, Rows, Columns and
+Squares at size 10. An independent 43×37 patterned image tested size-13
+Squares, including seven trailing-edge pixels that would have incorrectly
+been inverted if endpoints were included. The old Chromium screenshots
+differed at 425, 450 and 797 pixels for Rows, Columns and Squares respectively,
+and 295 pixels in the independently sized square grid. The corrected visual
+replay matches every pixel of all four guide screenshots and of the plain
+views after leaving Bars mode. Both apps save the unmodified bitmap even
+while guides are visible. Their exported BMPs match byte for byte.
+
+The fixtures compare the raster inside the canvas at 1×. Native window
+chrome, zoom and scroll edge presentation are not included.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-bars-guides-parity.mjs
+```
+
+### Drag previews and overlapping image windows
+
+The unchanged EFX executable in a private local Wine 10 WoW64 display draws a
+temporary inverted dashed rectangle on the frontmost image under an ordinary
+drag. It erases the previous rectangle when the pointer leaves or enters
+another image. The clipped outline follows the size of the whole dragged
+image or selected crop and is erased before the drop menu. The stroke starts
+at the top-right and goes anticlockwise without resetting its dash phase at
+the corners. [Wine 10 Rectangle raster path](https://github.com/wine-mirror/wine/blob/wine-10.0/dlls/win32u/dibdrv/graphics.c#L1270-L1312)
+
+The Chromium port previously drew no footprint at all. It also rejected an
+in-image drop near the lower-right corner because its resize grip won the
+browser hit test. Drop targeting now uses the visible canvas bounds of the
+topmost image window, without passing a drop through to a covered window.
+The resize grip no longer paints over image pixels. The preview only inverts
+display pixels and never changes the bitmap or its dirty state.
+
+The paired replay crosses from an exposed lower canvas onto an overlapping
+upper target, dismisses the first menu, then repeats the drag and pastes.
+The 16×12 source lands at (39,32) in the upper image only. For the independent
+holdout, reverse the target stacking, drag an 11×8 selection to (131,100)
+on the now-front 137×105 image, leave its canvas, then return and paste.
+The outline and Paste clip at the bottom and right. Only the expected
+6×5 rectangle is modified. All nine cropped viewport comparisons and all
+three completed BMP downloads match the original exactly.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/EFX/browser-overlap-parity.mjs
+```
+
+### Command Tool preset reopening
+
+The isolated Wine original and Chromium saved two byte-identical `.gst` recipes. Reopening
+the three-iteration recipe and running it against the same source and target picture also
+produced a byte-identical BMP. The browser replay additionally verifies Cancel, restoration
+after a page reload, selection of either preset, and Browse for an external file. See
+`_work/test/EFX/native-command-reopen/README.md` for the native steps and retained evidence.
+
+The [Command Tool profile replay](../../../../_work/test/EFX/native-command-profile/README.md)
+matches twelve recipe re-saves and the BMP generated from a UTF-16 recipe.
+It covers integer flags, hexadecimal and quoted values, sparse operations,
+generator defaults, and a comma decimal separator. A rejected operation
+retains the first settings applied by the original loader and leaves the
+previous filename in place. The browser does not reproduce Win32 process
+addresses in its access violation dialog.
+
+### Named filter and matrix presets
+
+Ctrl+S and Ctrl+L now open the filter/matrix Save and Load workflows. The paired isolated
+Wine and Chromium replay verifies an extensionless `.uf` filter, an extensionless matrix
+saved as `.ctf`, and an explicit `.ctm` matrix. All three preset files and both result BMPs
+match byte for byte. The replay also verifies cancellation and reopening the local filter
+after a page reload. The matrix chooser lists `.ctf` by default and opens
+explicitly typed `.ctm` names without listing them. See
+`_work/test/EFX/native-effect-presets/README.md`.
+
+The [Windows Save As replay](../../../../_work/test/EFX/native-preset-save-names/README.md)
+compares 18 filename and payload pairs across matrix, filter and Command Tool
+presets. The matrix and filter dialogs remember the last accepted filename
+and use the active filter for implicit extensions. Command Tool starts each
+save from its last loaded recipe. Quoted filenames keep their literal suffix,
+including `.ctm`, or lack of a suffix. The browser asks before overwriting
+presets it has saved or opened in the current page, matches their names without regard to case, and keeps
+the draft when the user declines. Typing the alternate names into Load
+restores the matrix, the extensionless filter, and the Command Tool recipe.
+The six changed and restored presets match Windows byte for byte.
+The browser uses basenames and downloads.
+Its local cache covers EFX presets saved in this origin. Files elsewhere on
+the host use the browser's download and Browse dialogs.
+
+The [imported preset replay](../../../../_work/test/EFX/native-imported-preset-save/README.md)
+compares overwrite refusal and confirmation after loading a GST or UF from
+disk. The previous preset stays intact on No. Both accepted downloads
+match Windows byte for byte, including the GST's unrelated notes section.
+
+### External system clipboard
+
+The original under Wine and Chromium matched three BMP saves byte for byte after external
+Paste As New, Ctrl+V replacement, and an attempted paste from a text-only clipboard.
+An independent clipboard reader recovered all 187 matching RGB pixels from Copy as
+Win32 `CF_DIB` and browser PNG, respectively. The browser also verifies that toolbar
+Paste takes a newer external image over a previous EFX copy when clipboard read is
+granted. See `_work/test/EFX/native-system-clipboard/README.md`.
+
+### Generator editor keyboard and saved recipes
+
+The [paired native replay](../../../../_work/test/EFX/native-generator-keys/README.md) verifies focus cycling, Ctrl+Tab parameter navigation, fractional commits, Escape draft restoration, validation warnings and histogram repaint triggers for Beta and Exponential. Seven Command Tool recipes match byte for byte, including empty operation lists. The replay compares when the graphs repaint, not their random bins.
+
+The [Windows exposure replay](../../../../_work/test/EFX/native-generator-exposure/README.md) pairs restoring one or two expanded editors, leaving a collapsed graph untouched, and reactivating a gear without repainting. Gear activation returns to the first parameter, discards drafts, and refreshes the Escape baseline. Command Tool restoration retains drafts and window placement. One GST matches byte for byte.
+
+The [seeded generator replay](../../../../_work/test/EFX/native-generator-families/README.md) matches one Windows noise BMP, 13 histogram ink masks and one GST. It checks the Double Exponential subtraction order and shows that Enter paints the fractional draft before the scrollbar quantizes it and paints again, preserving the original consumption of the shared random stream.

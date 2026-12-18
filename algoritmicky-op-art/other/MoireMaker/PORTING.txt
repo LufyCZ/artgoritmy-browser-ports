@@ -1,0 +1,168 @@
+# MoireMaker
+
+MoireMaker generates moiré images by evaluating one of six polynomials, mapping the low eight bits through one of ten color tables, and optionally blending a second function. The desktop application is C++/CLI, .NET Framework Windows Forms, MSVC 2008 Win32, and OpenCV 2.0. Full images are always 1200 × 1200; previews are always 300 × 300.
+
+## Sources and translation
+
+Original sources are read-only under `_work/extracted/algoritmicky-op-art/other/MoireMaker/src/MoireMaker/`.
+
+| Original | Port |
+| --- | --- |
+| `main.cpp` (`WinMain`, `STAmain`) | `port/main.js`, static module entry and UI event loop |
+| `mainWindow.h` constructor, `computePattern`, six graphics functions, `setActualPixel`, MMR parser/writer | `port/mainWindow.js` |
+| `mainWindow.h` designer and GUI event handlers | `index.html`, `port/style.css`, `port/main.js` |
+| `mainWindow.cpp` | Contains only the header include; no separate executable logic to translate |
+| `aboutWindow.h`, `aboutWindow.cpp` | `port/aboutWindow.js`, `#aboutWindow`; the CPP contains only its header include |
+| Ten `unsigned char[256][3]` tables in `mainWindow.h` | `port/colormaps.js`; all 768 bytes of every table checked against the source |
+| .NET numeric primitives | `ported/_runtime/winforms-decimal.mjs` and `int()` in `port/mainWindow.js` |
+| OpenCV calls actually made by the application | `port/cv.js` |
+| File picker access to the six original examples | `port/manifest.json`; files fetched from `app/img/`, never copied or modified |
+
+The previous placeholder HTML was replaced. Existing draft color tables were verified exhaustively and retained. Draft rounding, blending, decimal parsing, and resize code were checked, corrected, or replaced. No dependencies were added. The initial source and archive checks did not execute the original; the live Windows verification below did. The original PDFs were read as documentation, and the DLL was inspected statically to resolve blending semantics.
+
+## Feature checklist
+
+| Menu / control / option | Status and behavior |
+| --- | --- |
+| Main menu mouse input | ✔ File and Help support press-to-open, drag-to-command release, and focus retention. Releasing over an already open heading leaves it selected with its popup closed. The [paired mouse replay](../../../../_work/test/MoireMaker/native-reference/menu-pointer/README.md) includes the first hover after a shortcut-opened file dialog and a byte-identical MMR. |
+| File → Load params; Ctrl+O | ✔ Same title/filter and validation messages; atomic loading. Supports typed filenames and case-insensitive lookup, including missing-file retry without closing Open. Lists six bundled examples, in-app saves, and files explicitly chosen through the browser picker in the current page session. |
+| File → Save params; Ctrl+S | ✔ Semicolon-delimited MMR, same field order, decimal scale, no BOM or trailing newline; filename entry and download. Also persists named parameter files in localStorage and merges them into the open dialog. Separate save dialogs remember their previous filenames. |
+| File → Export bitmap; Ctrl+E | ✔ Same BMP-only filter; 24-bit BGR bottom-up BMP with the original 54-byte header and padding. Exports the active preview or full image, including partially stopped work. Preserves the original case-sensitive `.bmp` / `.BMP` extension check. |
+| File → Exit; Alt+X | ✔ Closes the application surface; while rendering, displays `You must stop rendering for exit!` / `Error during exit!`. Browser tab closure differs as described below. |
+| Help → About MoireMaker; F1 | ✔ Original `aboutWindow` title, 305 × 175 client area, all original labels/positions, version 1.0, and author Bc. Michal Doležel. Source text decoded as Windows-1250. |
+| View zoom | ✔ Editable combo with `10 %`, `25 %`, `33 %`, `50 %`, `75 %`, `100 %`, `200 %`, `300 %`, `400 %`, `500 %`, initially `100 %`; truncates display dimensions. Invalid text reports an equivalent exception dialog. |
+| Top left corner | ✔ Y first, X second, both initially −100; each range −65535…65535, displayed with zero decimal places, increment 1. |
+| Bottom right corner | ✔ Y first, X second, both initially 100; same ranges and increment. Reversed/equal bounds remain allowed. |
+| Colormap | ✔ `Blue`, `Gold`, `Green`, `Ice`, `Juteblue`, `Jutemap`, `Jutes`, `Mandmap`, `Phong`, `Rose`; initially Blue. |
+| First Function | ✔ `Circle`, `Anticircle`, `X3Y3`, `X4Y4`, `FUN`, `FUN2`; initially Circle. |
+| First Aditive coef | ✔ Original spelling; −255…255, initially 0, three displayed decimals, increment 1. |
+| First Multiplicative coef | ✔ −20…20, initially 1, three displayed decimals, increment 1. |
+| Multi-image | ✔ Initially unchecked; enables/disables the slider and all three second-function controls together. |
+| Blend slider | ✔ 0…100, step 1, initially 0. Percentage is the second function's weight. |
+| Second Function | ✔ Same six choices/order; initially Circle. |
+| Second Aditive / Multiplicative coef | ✔ Same ranges, precision, defaults and increments as the first pair. |
+| Numeric keyboard editing | ✔ Bare arrows step, modified arrows move or extend the selection, and Enter commits the field. Typing filters individual characters and paste is validated when the edit commits. |
+| Held numeric spinner | ✔ Arrow presses commit pending decimal text. Holding accelerates, leaving the pressed arrow pauses, and returning restarts the delay. The [paired spinner replay](../../../../_work/test/MoireMaker/native-reference/spinner/README.md) matches six edit states, five hold and resume updates, and exact MMR and Preview BMP files. |
+| Keyboard traversal | ✔ Focus starts at the selected zoom text. Tab and Shift+Tab cycle through enabled controls and preserve numeric edit carets. The [paired focus replay](../../../../_work/test/MoireMaker/native-reference/tab-order/README.md) matches 42 states and exact MMR and Preview BMP exports. |
+| Wheel over numeric controls | ✔ Changes the hovered control without requiring focus. A standard notch applies three increments, finer input accumulates, and pending text is parsed before the first step. Values still clamp to that control's limits. Ctrl-wheel also steps these controls and the blend track. The [paired modified edit replay](../../../../_work/test/MoireMaker/native-reference/modified-edit-wheel/README.md) matches 15 states, two MMRs, two Preview BMPs and one full Render BMP. |
+| Wheel over closed dropdowns | ✔ Zoom, Colormap and both Function choices step by full detents while retaining focus. The [paired dropdown replay](../../../../_work/test/MoireMaker/native-reference/combo-wheel/README.md) matches 19 Windows states, an exact MMR and a full blended Preview BMP. |
+| Preview | ✔ Samples the same coordinate ranges at 300 × 300; first resizes the current full image, retaining its pixels until replaced. |
+| Render | ✔ Generates the fixed 1200 × 1200 image. Parameter changes alone never render automatically. |
+| Stop | ✔ Initially disabled, enabled during rendering; stops at the next outer-loop boundary and retains partial pixels and layer buffers. |
+| Render and Stop focus | ✔ Restores zoom when focused Stop becomes disabled and preserves the caret in an active numeric editor. The [paired render-focus replay](../../../../_work/test/MoireMaker/native-reference/render-focus/README.md) matches 19 Windows states, including completion behind Open, and exact MMR and full BMP downloads. |
+| Progress and enabled states | ✔ Original `100*i/height`, integer truncation and final reset to zero; only Preview/Render disabled while working, so other parameters remain editable. |
+| Display / resizing | ✔ Scrollable image, original left-control geometry and 792 × 566 minimum client area; display and lower buttons/progress follow window size. |
+| Preview wheel panning | ✔ A vertical wheel scrolls horizontally when the image can scroll only sideways. The [paired panning replay](../../../../_work/test/MoireMaker/native-reference/preview-wheel/README.md) matches 14 Windows viewport states and four exact crops. |
+| Modified wheel panning | ✔ Ctrl, Shift and Alt keep the drawing panel's vertical-first scroll rule, including over the scrollbars. The [paired modifier-wheel replay](../../../../_work/test/MoireMaker/native-reference/modified-wheel/README.md) matches 16 Windows viewport states and seven exact crops. |
+| Viewport scrollbar controls | ✔ Arrows move five pixels, track clicks page by the visible extent, and both thumbs drag through the original scroll range. The [paired scrollbar replay](../../../../_work/test/MoireMaker/native-reference/zoom/viewport-scrollbar/README.md) matches 12 Windows positions, thumb geometries and image crops. |
+| Viewport focus and repeat | ✔ Holding an arrow or track repeats the original step. Clicking the image preserves the active editor. The [paired repeat and focus replay](../../../../_work/test/MoireMaker/native-reference/zoom/viewport-repeat/README.md) matches three held gestures and seven Windows focus states and crops. |
+| Viewport drag limits | ✔ Moving outside a thumb drag restores the scroll position represented by the original thumb pixel. A held arrow pauses outside the scrollbar and resumes on return. The [paired drag-limit replay](../../../../_work/test/MoireMaker/native-reference/zoom/viewport-drag-limits/README.md) matches 25 viewport states and crops. |
+| Native file errors / exceptions | ✔ App-authored invalid-file, range, read/write and rendering-exit errors retain their text and titles; unexpected failures use an in-page exception message instead of disappearing silently. |
+
+There is no RNG, image import, line/circle/ellipse drawing, color-space conversion API, animation timer, or configurable image size in the original application. `circle()` is a scalar polynomial, not `cvCircle`. Implementing `cvLine`, `cvCircle`, or `cvEllipse` would add unused functionality.
+
+## Primitive-level behavior and preserved quirks
+
+- **Sampling and orientation:** x is incremented before evaluating the first pixel. y starts exactly at yMin and is incremented after each outer iteration. The original calls `cvSet2D(image, j, i, ...)`: the apparent row/column reversal is preserved. Range increments are accumulated in order; coordinates are not recomputed from an index.
+- **Numeric stages:** the polynomial result, addition result, and multiplication result are separately cast to signed Int32 by truncation toward zero. Nonrepresentable conversions reproduce the Win32/CLR integer-indefinite value `−2147483648`; `& 0xff` is applied only after the final cast. Multiplication and addition order in every polynomial is preserved.
+- **Decimals:** an integer mantissa and scale preserve trailing zeroes in saved files. Numeric edits, zoom percentages, and MMR files use the browser's locale with the corresponding Framework parsing styles. NumericUpDown display uses fixed-format half-away-from-zero rounding and keeps the underlying control scale. Assigning an equal numeric value retains the previous scale. Decimal-to-double conversion uses low-64/high-32 mantissa components and correctly rounded powers of ten. The [paired precision replay](../../../../_work/test/MoireMaker/native-reference/decimal-precision/README.md) matches six Windows parameter saves, six Preview BMPs and one full Render BMP for precise coefficients and a typed corner. Spin controls increment by **1**, including controls that display three decimals. [Microsoft NumberStyles reference](https://learn.microsoft.com/en-us/dotnet/api/system.globalization.numberstyles?view=netframework-4.8.1)
+- **Fractional corner quirk:** typed fractional corner values may be retained underneath zero-decimal display and saved, but the original MMR loader requires Int32 corner fields and rejects those files. This has not been repaired.
+- **cvRound / saturation:** half-to-even Int32 rounding, including negative ties and integer indefinite on overflow/nonfinite input. Saturation rounds first, then clamps to 0…255; nonfinite conversion therefore becomes zero, not 255.
+- **BGR and memory:** own Uint8Array pixel buffers, four-byte IplImage row alignment, RGB-table to BGR-pixel reversal, opaque canvas blitting only at the display boundary. Canvas never computes image pixels or encodes exported BMPs.
+- **cvAddWeighted:** the bundled OpenCV 2.0 `cxcore200.dll` export dispatches large 8-bit images to the worker at RVA `0x2790`. Its two lookup tables use 14-bit coefficients, cvRound table entries, a 8192 rounding bias, then an arithmetic 14-bit shift and saturation. That path, not a modern OpenCV implementation or Canvas blending, is reproduced. The small-image float fallback has a separate test. The production alpha/beta values are the same integer percentages divided by 100; gamma is zero.
+- **Blend updates:** the original blends the entire layer buffers after every computed column. The port does the complete blend on the first column and thereafter recomputes the changed column only. All other input bytes are unchanged, so every post-iteration buffer, including stopped renders and retained previous layers, is identical. A stopped-render test specifically checks the first whole-image blend.
+- **cvResize:** the only reachable call is the fixed 1200 → 300 bilinear resize. Coordinates are at `4*x+1.5`, `4*y+1.5`, with exact 1024/1024 11-bit coefficients on both axes. The implementation samples those four pixels and reproduces CV_DESCALE half-up rounding. No edge falls outside the source. Other image sizes/interpolation modes are intentionally not implemented because no original caller can request them.
+- **BMP:** little-endian, 24-bit bottom-up rows, padded to four bytes, original zero-valued optional header fields. Six complete exported files match the supplied original BMPs byte for byte.
+- **File parsing:** exact MMR intro/footer, field order and per-field bounds, no auto-trimming of the footer, C-string NUL termination within fields, and MSVC text-mode CRLF/Ctrl-Z handling. Invalid fields do not partially change the controls. A newline after the footer remains invalid.
+- **Live vs captured values:** functions, palette, coefficients and blend settings are captured at the beginning of rendering; coordinate bounds remain live, as in the original threaded code. Independent full and preview image/layer buffers remain alive between operations.
+
+## Remaining platform differences
+
+1. The browser uses HTML controls and available Microsoft Sans Serif/Tahoma/Arial fonts instead of WinForms/GDI widgets. Native chrome, font metrics, focus/menu appearance, and OS-dependent spinner repeat/wheel behavior cannot be identical across platforms. Layout coordinates, labels, ranges, step values and shortcut actions are retained. The wheel replay uses the original runner's normal three-step setting. Different OS scroll settings and platform trackpad scaling may yield different input rates.
+2. Preview scaling and enlargement use x86 GDI+ rectangle anchoring and clipped-source transforms, with independently rounded horizontal and vertical passes and premultiplied blending at the image edges. All thirteen tested preset preview crops, two enlarged edges, and six typed previews after repaint match the native pixels. The editable zoom list tracks typed text independently of selection. The first typed edit away from a selected item repaints on blur, while later unselected edits wait for a repaint. Twenty-four paired native keyboard and mouse states match selection, text, popup visibility, and the visible image. Full-render shrinking uses 16.16 fixed-point area coverage and rounds after each axis. All five shrinking presets match the native captures exactly, including both the retained pixels and repainted strips in the 75% far-scroll replay. Five additional fractional percentages match Windows, including the blank area of the panel. At 300%, the far horizontal and vertical scroll sequence and both repainted crops are pixel-exact. The [paired full-render viewport replay](../../../../_work/test/MoireMaker/native-reference/zoom/full-viewport/README.md) matches 32 additional crops across eight zoom levels, including fractional reductions after both scrollbars reach their limits. The [fractional reduction replay](../../../../_work/test/MoireMaker/native-reference/zoom/fractional-shrink/README.md) matches 80 more crops across 16 zoom levels, including reductions with only a vertical scrollbar. All 188 synthetic stripe captures match across fractional sizes and translated origins. Other typed scales and repaint sequences are not exhaustively paired. Exported BMPs do not pass through the view filter.
+3. Rendering uses asynchronous batches on the browser event loop instead of a .NET background thread and synchronous UI `Invoke`. Pixel/row order, progress values and stop boundaries are retained; elapsed time, displayed repaint cadence, and which row a human reaches with Stop depend on browser scheduling.
+4. Browser file selection, downloads and origin-local localStorage replace the Windows filesystem dialogs and writable application directory. Native paths, ANSI path failures, disk/permission dialogs and filesystem crash side effects cannot be reproduced on a static page. Equivalent accessible I/O failures are reported; saved parameters remain reopenable on the same origin. Overwrite checks apply to names saved by this port on this origin and files explicitly opened from the system picker in the current page. Bitmap names are remembered without storing another copy of their bytes. The browser manages the actual downloads and can sanitize or rename them, independently of the name retained by the application.
+5. Exit hides the application surface because a script cannot close an ordinary user-opened tab. Closing/navigating away during rendering uses the browser's mandatory before-unload prompt text; the in-app Exit action retains the original application-authored error.
+6. The port uses the browser language for number separators and signs. The original reads the Windows regional format, including any user overrides and the system ANSI code page for MMR files. The period and comma workflows are verified in en-US and cs-CZ. Other locales can differ in their formatting symbols and encoding. The browser writes UTF-8 and also reads legacy Windows-1250 files. It reads virtual files from older port versions as Czech, so changing the browser language preserves access to those saves.
+
+## Verification
+
+Run from the repository root:
+
+```sh
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON _work/test/MoireMaker/core.test.mjs
+```
+
+**Passed: 17 test groups.** Tests cover hand-derived polynomial values, individual truncations, overflow, Int32 parsing, localized Framework numeric inputs, malformed/out-of-range MMR files, all source color-table entries, half-even cvRound/saturation, BGR/row padding, large/small-image blend rounding, hand-derived 4:1 resize values, sampling/transposition, stopped rendering/retained layers, preview's initial resize, area shrinking at both viewport origins, and Windows save suffix handling.
+
+The six bundled `.mmr` files also round-trip exactly and generate BMPs identical to all six bundled original `.bmp` files: **25,920,324 bytes compared, zero differing bytes**, including headers. This archive-only check preceded the live Windows run below. Main JS and Playwright test syntax were checked; HTML control IDs are unique and all literal `main.js` control references resolve.
+
+**Browser end-to-end passed** in Chromium against the local static preview. This includes default and blended previews, changed controls, bundled/local MMR loading, save/reload persistence, exact archived full-render BMP matches for presets 02 and 03, zoom, malformed-file messaging without changing parameters, rendering-exit errors, Stop, keyboard shortcuts, About, and Exit. No browser console, page, or resource errors occurred. The original does not import images.
+
+```sh
+node ported/serve.mjs 8765
+node _work/test/MoireMaker/browser.mjs
+```
+
+The browser script keeps fresh captures under `/tmp/moire-browser` by default. The unchanged Windows executable now also runs on the test runner with temporary exact-version Visual C++ assemblies and CLR 4 activation. An independent live run matched all five browser exports byte for byte: the default preview, the 03 MMR round trip and full render, and the 02 blended preview and full render. The English runner used a scratch copy of preset 02 with the equivalent integer token `1` in place of its only comma decimal `1,00`. The [paired capture procedure](../../../../_work/test/MoireMaker/native-pair.md) records runtime provenance, captures, and comparison commands. In the Stop replay, the first 380 columns of the original Windows result were identical to the new Rose render, and the remaining 820 were identical to the previous Green render. Chromium retained the same prefix/suffix relationship at its own scheduling-dependent cutoff. The subsequent completed Rose render was byte-identical across both applications.
+
+A subsequent live run of the unchanged original under Czech regional formatting used the untouched archive 02.mmr. Three native save histories retained the exact same decimal scales as Chromium. The blended Preview and Render BMPs also matched byte for byte. The [capture notes](../../../../_work/test/MoireMaker/native-pair.md#untouched-02mmr-on-the-czech-original) record the actual Czech MMRs, native image digests, and replay commands.
+
+The [Multi-image blend replay](../../../../_work/test/MoireMaker/native-reference/blend-track/README.md)
+matches 25 WinForms states for track clicks, held paging, keyboard directions,
+wheel accumulation and dragging. The original MMR and blended Preview BMP
+match byte for byte.
+
+The [numeric wheel replay](../../../../_work/test/MoireMaker/native-reference/wheel/README.md)
+compares two original Windows editing workflows with Chromium using en-US.
+The primary and 42% blended preview downloads and their two MMR files match
+byte for byte. A separate [English parameter replay](../../../../_work/test/MoireMaker/native-pair.md#us-english-mmr-replay)
+matches two saved scales and both Preview and Render BMPs, then checks that the changed
+project and a legacy Czech browser save both reopen.
+
+The [numeric keyboard replay](../../../../_work/test/MoireMaker/native-reference/numeric-keyboard/README.md)
+matches 18 original text and selection states across typed, pasted and
+modified-arrow edits. Three saved MMR files and three preview BMPs match
+Windows byte for byte.
+
+Retyping or pasting the rounded number replaces the underlying value
+when the field is committed. Focusing and leaving the display untouched
+preserves its precision. Four MMR saves and four Preview BMPs match the
+original. [Paired rounded-number replay](../../../../_work/test/MoireMaker/native-reference/retyped-number/README.md)
+
+Numeric Undo follows the Win32 edit control. Ctrl+Z alternates between the
+last edit and its reversal, and Ctrl+Y leaves the draft unchanged. The replay
+matches 14 Windows text and selection states, six saved MMRs and six
+Preview BMPs. [Paired numeric Undo](../../../../_work/test/MoireMaker/native-reference/numeric-undo/README.md)
+
+Right-click and Shift+F10 open the numeric edit menu without moving the caret
+or committing the draft. Menu Undo uses the same record as Ctrl+Z. The replay
+matches eight popup openings, nine Windows text and selection states, and
+three exact MMRs and Preview BMPs. [Paired numeric edit menu](../../../../_work/test/MoireMaker/native-reference/numeric-menu/README.md)
+
+The [Windows save-dialog replay](../../../../_work/test/MoireMaker/native-reference/save-dialog/README.md)
+matches 34 Chromium cases and all 28 downloads byte for byte. It covers
+remembered filenames, mixed-case and quoted suffixes, Cancel and empty
+drafts, case-insensitive overwrite prompts, retained files on decline,
+and reopening the replacement MMR. Windows checks for replacement before
+WinForms adds a default suffix to a quoted bare name and before the bitmap
+writer appends its own lowercase suffix. The port keeps that order. The [paired opened-file replacement replay](../../../../_work/test/MoireMaker/native-reference/chosen-overwrite/README.md) checks both confirmation decisions for an already opened local file, the original filename casing, and exact reopened MMR and Preview bytes.
+
+The [Windows Open-dialog replay](../../../../_work/test/MoireMaker/native-reference/open-dialog/README.md)
+matches nine original workflows and nine byte-identical MMR state exports.
+Missing filenames leave the picker open for correction. Malformed files
+produce a separate parser error and retain the current parameters. The
+fixtures include a DOS EOF before and after the footer, a quoted alternate
+extension, and filename draft restoration on Cancel. The [paired invalid-name replay](../../../../_work/test/MoireMaker/native-reference/invalid-names/README.md) checks the original notices and retained drafts in Open, Save params and bitmap export, plus successful retries and exact saved output.
+
+The Open dialog prefers an existing `.mmr` for a bare name, including a
+quoted name or one ending in a single dot. It keeps existing dotted names
+literal and can infer `.mmr` after an unfamiliar suffix. Fifteen Windows
+workflows match the chosen project, drafts, errors and retries, with two
+exact Preview exports. [Paired Open suffix replay](../../../../_work/test/MoireMaker/native-reference/open-suffix/README.md)
+
+The [Windows menu replay](../../../../_work/test/MoireMaker/native-reference/menu/README.md)
+matches 19 menu and focus states in Chromium. It covers Alt, F10, Alt+F,
+arrow navigation, two-stage Escape, opening on mouse press, and hover
+switching between open menus. The underlying zoom editor retains focus
+throughout.

@@ -1,0 +1,250 @@
+# Astrid port
+
+Full-size browser exports match eight of the nine archived example images pixel for pixel.
+The first archived image uses a different indexing rule than the executable. The port retains
+the executable rule, and all nine browser exports match fresh exports from the unchanged
+Windows application byte for byte.
+
+## Original and translation map
+
+Astrid deterministically distributes an ordered alphabet of monochrome bitmap symbols over a
+rectangular grid. The original is a .NET Framework 4 C# WinForms application by Martin Váňa
+(PV097, fall 2011). There is no original source distribution: the authority used here is the
+ILSpy recovery under `_work/decompiled/geometricka-grafika/featured/Astrid/`, checked against
+bundled data and `doc/UserManual.pdf` under `_work/extracted/geometricka-grafika/featured/Astrid/`.
+The manual contradicts itself about tile size; the recovered handler's **69×69, 1-bit BMP**
+validation is authoritative.
+
+| Recovered source | Translation |
+| --- | --- |
+| `VI_Projekt_GenerovaneFormy/Form1.cs`: InitializeComponent | `index.html`, `port/style.css`, original client geometry 870×569 and anchor behavior |
+| Form1 constructor and event handlers | `port/Form1.js` |
+| Form1.inserting | `port/Insertion.js`, all 24 switch cases in recovered order |
+| Form1.getNextBitmap / listUsedTiles | `port/Selection.js`, shared mutable sequence fields |
+| Form1.recolor / Graphics.DrawImage / Bitmap operations | `port/Bitmap.js` |
+| `VI_Projekt_GenerovaneFormy/Settings.cs` | `port/Settings.js`, inert NRBF reader/writer for the original BinaryFormatter Settings/Color records |
+| `VI_Projekt_GenerovaneFormy.Properties.Resources.resx` | `port/resources/0.bmp` … `23.bmp`, exact embedded BMP bytes |
+| `Program.cs`: startup | module startup at the end of `port/Form1.js` |
+| WinForms NumericUpDown / Decimal calls used by Form1 | `port/NumericUpDown.js` |
+| Filesystem adaptation | `port/Archive.js` and `port/manifest.json` |
+
+The application settings/resources boilerplate and assembly attributes do not supply additional
+application behavior. All default and bundled example tiles/configurations are fetched from their
+original relative `app/` locations. No changes were made to `app/` or shared runtime files.
+
+## Feature checklist
+
+| Original feature/control | Status and details |
+| --- | --- |
+| File → Export as... | ✔ Re-renders at 69 pixels per tile. The active filter determines BMP or JPEG bytes, including when a typed suffix differs. Enter accepts the filename. Both formats have byte-identical Windows export fixtures. |
+| File → Save settings | ✔ Enter saves the original binary settings and accompanying `Tiles` files. The ZIP download retains a typed suffix such as `.txt` and can be reopened through Load settings. |
+| File → Load settings | ✔ Nine bundled configurations, locally saved settings, and folder or ZIP imports. Tile filenames are resolved case-insensitively alongside the selected configuration. Original missing-file prompts and assignment order are retained. |
+| File → Exit | ✔ Closes the application surface. Browser tab closure restriction below. |
+| Help → About | ✔ Exact original two-line author/course message. The original has no Help/manual command. |
+| Preview group/panel | ✔ Blank initially, Generate required, native anchor positions, clears on resize. Scaled tile rectangles overlap by one pixel exactly as in the source. |
+| Image properties / Alphabet tabs | ✔ Switching, selected states and keyboard navigation. The untrusted draft's missing tab event wiring was corrected. |
+| Tiles X / Tiles Y | ✔ Defaults 19, bounds 1–199, increment 1. Fractional Decimal values are retained even when the spinner display rounds to zero decimal places. |
+| Foreground / Background color buttons | ✔ Black/white defaults, fresh black-initialized Win32-style chooser with basic swatches, RGB/HLS fields, gradients, and per-dialog custom colors. OK or Enter on a swatch applies the color and Escape preserves the previous color. |
+| Tile insertion method panel | ✔ Original horizontal scrolling, icons and selection border; exactly **23 buttons**, indexed 0–22, because the original population loop is `i < 23`. |
+| Tile selection | ✔ Arithmetic, Geometric, Fibonacci, By Coordinates, in that order; default Arithmetic. |
+| Selection parameters | ✔ Both bounds 1–50, default 1; original visibility, labels and `+`, `-`, `*`, `/` operator order/default. Coordinates mode disables the insertion panel without changing insertion. |
+| Tiles used text | ✔ Read-only, original separators/trailing comma and original geometric-list discrepancy. Hidden label, empty text in Coordinates mode. |
+| Alphabet list | ✔ Fourteen default tiles in the recovered order; one selected item; original numbered 16×16 thumbnails. The [paired replay](../../../../_work/test/Astrid/native-alphabet/README.md) matches default, imported and reordered tiles and the Windows icon pitch. |
+| Alphabet + | ✔ One-time warning verbatim; bundled/user BMP choice; exact 69×69, monochrome validation; exact error text on rejection. |
+| Alphabet - | ✔ Removes selected item, renumbers and clears selection as the original regeneration does. No selection is a no-op in the original too. |
+| Alphabet up / down | ✔ Copy-and-swap, restored selection, original first/last error messages. The [paired translucent move replay](../../../../_work/test/Astrid/native-move/README.md) matches four BMPs and all selected items, tile rasters and thumbnails. |
+| Alphabet keyboard | ✔ Plus and minus are restricted to the list. Arrow, Home, End, page and Space navigation follow the icon grid, including a short final row, independent caret and selection, and continued keyboard input after removing a tile. The [paired replay](../../../../_work/test/Astrid/native-alphabet-keys/README.md) matches 67 Windows states and the resulting BMP. |
+| Generate Preview | ✔ Recolor, clear, traversal, sequence-reset order and original status messages; exact `No tiles to draw!` message. |
+| Status strip | ✔ Original spelling, including `succesfully saved.` and `succesfuly loaded.` |
+| Configuration persistence | ✔ Saved settings and tile data merged with the bundled choices in the open dialog. |
+
+## Primitive semantics and preserved quirks
+
+- **No RNG:** the recovered application has no System.Random, other random calls, or seed.
+  Adding an unused RNG would not reproduce any Astrid behavior.
+- **Numbers:** integer casts truncate toward zero. Coordinate subtraction and `num2 - 1`
+  wrap as UInt32 before the remainder. Integer division in the coordinate `/` expression
+  happens before the final multiplication; it is not an algebraically rearranged fraction.
+- **Decimal:** BigInt coefficient/scale implements the used 96-bit Decimal operations, scale
+  reduction with ties to even, integer casts, and Decimal preview division before truncation.
+  Decimal status multiplication preserves trailing decimal zeros. Parsing/display uses the
+  browser's locale in place of Windows CurrentCulture. A spinner retains its fractional Value
+  even after its displayed text rounds; .NET Framework's zero-place numeric **formatting**
+  rounds halfway away from zero. See Microsoft's [NumericUpDown documentation](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.numericupdown?view=netframework-4.8.1)
+  and [numeric format documentation](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings).
+  The app itself does not call Math.Round.
+- **Colors/pixels:** BMP palette indices and bottom-up padded scanlines are decoded explicitly.
+  Pixel buffers are ordinary Uint8Arrays, not canvas round-trips. Recolor clones to opaque
+  24-bit RGB and replaces only exact black and white within the original hard-coded 69×69
+  loop. Other colors remain. The color chooser converts RGB and HLS independently of tile recoloring.
+- **Rasterization:** this application draws bitmap tiles, not GDI+ vector lines/polygons.
+  Full-resolution 69×69 tiles are copied exactly, with clipping. Preview rectangles preserve
+  integer positions, integer dimensions plus one, clipping and draw order. The preview uses
+  the 32-bit Windows GDI+ fixed-point transform and rounds horizontal and vertical blends separately.
+- **Sequence state:** the first tile in each new recolored list is always the first symbol,
+  including in Coordinates mode. That tile bypasses its coordinate formula. Fibonacci and
+  arithmetic progression state, resets and the geometric Tiles-used display bug remain.
+- **Traversals:** all 24 cases are retained, including rectangular/one-cell-wide spiral
+  overdraw due to the original's missing inner-loop count guards. Case 23 has no UI button.
+  Loading insertion 23 updates earlier settings, then produces the original load error when
+  trying to select the nonexistent button; it is not silently made available.
+- **Settings:** original NRBF bytes are read as inert data; no CLR object construction or code
+  execution. Saved files contain original field names, assembly identity, Color records and
+  bitmap names, rather than JSON renamed to `.conf`. Loading does not restore Image.Tag,
+  so saving a loaded alphabet fails with `Error saving setting file`, as in the original.
+  Moving an image creates a memory bitmap whose default save encoding is PNG, retaining its
+  `.bmp` filename, just as the original Bitmap copy/save path does. The copied PNG and
+  the re-encoded one-bit BMPs use the measured GDI+ settings-save formats.
+  The ARGB move copy discards hidden RGB and applies the original integer alpha
+  conversion on each move. The swapped neighbor is not converted.
+- **Errors:** app-owned messages, including missing sidecars, invalid images/settings, empty
+  alphabet and reorder boundaries, are shown modally. An uncaught native-style error also
+  becomes a message; failed exports retain the disabled application state rather than
+  quietly treating the action as successful. Negative settings bitmap counts are accepted
+  as an empty loop; oversized counts reproduce the original fixed 100-name-array failure.
+
+## Remaining platform differences
+
+1. **Scaled preview sampling follows 32-bit Windows GDI+.** The [native replay](../../../../_work/test/Astrid/NATIVE-PREVIEW.md)
+   matches every pixel of five Windows previews and ten primitive grid/edge samples. The original
+   executable requires x86. Its 16.16 image transform and two rounded 8-bit blends differ from
+   the 64-bit implementation. Other Windows versions, very large transforms and nonstandard
+   device scaling are not exhaustively paired. The full-size export still copies tiles directly.
+2. **Image decoding varies by platform.** JPEG exports use the measured GDI+ default
+   IJG quantization, chroma sampling, and density, and match the three captured files
+   byte-for-byte. The Windows settings-sidecar replay also verifies straight
+   RGB in RGBA and transparent indexed PNGs and bit replication for RGB555 and
+   RGB565 BMPs. [Three JPEG sidecar cases](../../../../_work/test/Astrid/native-jpeg-tiles/README.md)
+   now match the original stored RGB or grayscale pixels and the complete BMP
+   exports, including progressive EXIF orientation and multipart ICC.
+   The [JPEG recovery replay](../../../../_work/test/Astrid/native-jpeg-recovery/README.md)
+   adds 12 exact imported rasters and BMP exports, including seven shortened
+   files. Two incomplete headers show the original settings error, and the
+   next valid import saves successfully.
+   [Four TIFF sidecar cases](../../../../_work/test/Astrid/native-tiff-tiles/README.md)
+   match the original stored pixels, the 24-bit clones and complete BMP
+   exports. These cover RGB LZW, RGBA Deflate, indexed PackBits and first-frame
+   selection. [Five additional TIFF sidecars](../../../../_work/test/Astrid/native-wide-tiff/README.md)
+   verify 16-bit grayscale, RGB and RGBA and 8-bit CMYK with exact Windows
+   tile colors and BMP downloads.
+   [Five GIF sidecars](../../../../_work/test/Astrid/native-gif-sidecars/README.md)
+   also match every loaded and cloned pixel and the complete BMP exports.
+   The Windows GIF reader preserves straight RGB in transparent pixels and
+   uses either the first frame or a composite, matching the original for
+   the tested indexed, timed, unmarked zero-delay, and looping cases.
+   [Four CMYK/YCCK sidecar workflows](../../../../_work/test/Astrid/native-jpeg-tiles/README.md#cmyk-and-ycck)
+   match every loaded pixel and the complete exported BMP bytes with the
+   shared Windows ICM transform. The independent CMYK fixture embeds a
+   nondefault ICC profile, which the original loader does not apply.
+   Other Windows color profiles and image variants without a local decoder
+   remain outside this comparison.
+3. **Native widgets and environment.** Windows fonts/text metrics, native dialog chrome,
+   ListView selection paint, system control colors and input-repeat timing cannot be
+   identical on every browser/OS. Microsoft Sans Serif/Tahoma/Arial fallbacks are used. Browser
+   locale replaces the unavailable Windows locale. Windows system-color records resolve through browser CSS system colors; gradient/menu
+   palette entries without exact CSS counterparts use the corresponding caption/menu color.
+   The unavailable Windows theme can therefore produce different RGB values for such records.
+   Spinner wheel scaling uses Windows' default three lines per notch; a customized Windows
+   wheel-line setting cannot be queried by a static web page.
+   The supplied configurations use ordinary supported colors.
+4. **Browser filesystem/window policy.** Saves download a ZIP containing the original `.conf`
+   and `Tiles/` files and persist those files in localStorage. Load accepts that ZIP or a folder
+   containing the `.conf` and its sidecars; a standalone upload cannot read arbitrary adjacent
+   files. Missing-file messages show available relative paths rather than a private Windows
+   absolute path. Failed saves do not leave Windows-style locked/partially written files.
+   Exit hides the application because script cannot close a user-opened browser tab.
+5. **Native repaint delivery.** Resizing erases the immediate-mode preview, as in the original.
+   Browser compositing/occlusion events do not map exactly to WinForms expose/paint events.
+   Very large exports also encounter browser-dependent memory/canvas limits; failures are
+   reported rather than reducing resolution.
+
+These differences require native Windows renderer/codecs/filesystem information or capabilities
+that a static browser page does not provide; no replacement artwork algorithms were introduced.
+Image-decoder coverage depends on the browser for formats outside the supplied bitmap set.
+
+## Verification
+
+Tests and generated artifacts are confined to `_work/test/Astrid/`:
+
+- `node _work/test/Astrid/core.mjs` — PASS: 24 hand-traced 3×3 traversal orders, 2,400 grid cases,
+  degenerate spiral overdraw, all selection modes, UInt32 wrap/division, opaque recoloring,
+  BMP encoding/decoding/clipping, nine original binary settings fixtures, NRBF round-trips,
+  negative bitmap counts, ZIP/CRC round-trips and corrupt-input rejection.
+- `node _work/test/Astrid/numeric-and-ui.mjs` — PASS: Decimal truncation, ties-to-even precision
+  reduction, high-precision division boundaries, locale parsing, status product scale,
+  fractional spinner state, zero-place display rounding, wheel-delta accumulation,
+  clamping/invalid edits; controller
+  event and tab tests using a small DOM stand-in. This does not claim browser rendering coverage.
+- `node _work/test/Astrid/render-fixtures.mjs`, then
+  `python3 _work/test/Astrid/compare-fixtures.py` — the source-derived renderer uses the original
+  sidecars in each example's own `Tiles/` directory. **Examples 2–9 match every RGB pixel** of
+  their untouched bundled PNG exports (1311×1311, 1449×1449 or 1449×1311). For example 1, all
+  361 tiles were identified by their pixel patterns. Its bundled PNG uses the zero-based
+  index `(2*x+4*y)%8`, while the supplied `.conf` and recovered code select
+  `(2*(x+1)+4*(y+1)-1)%8` after the first tile. The first tile matches and each of the other
+  360 differs. See `fixture-results.txt`.
+- The insertion body was mechanically compared with the recovered C# after only type/signature
+  substitutions: all cases match. All 24 extracted icons match the embedded resource bytes,
+  and manifest entries match the bundled files.
+- `BASE_URL=http://127.0.0.1:8765/ node _work/test/Astrid/browser.mjs` — exercises the live
+  Chromium UI with the existing preview server and fails on page or console errors. It covers
+  default and fractional previews, all four selection modes, 23 selectable insertion methods,
+  color confirm and Escape, alphabet editing, valid/invalid BMPs, settings ZIP, every bundled
+  example, BMP/JPEG export, About and Exit. The Windows 11 build 26100 run loaded each bundled
+  `.conf`, generated the preview, and used Export as Bitmap. All nine browser BMPs match the
+  corresponding live Windows files **byte for byte**, including example 1. This confirms that
+  the old bundled PNG for example 1 reflects different indexing, not a bug in the port.
+  Windows writes zero for BITMAPINFOHEADER's optional BI_RGB image size, which the port also
+  now does. Exact Windows export hashes are in `native-bmp-sha256.json`. The default and example 2 previews are
+  captured as `preview.png` and `example-2.png`. See `browser-result.txt`.
+- Five exact Windows/Chromium GUI previews and ten x86 GDI+ scale probes are described in
+  [the native preview recipe](../../../../_work/test/Astrid/NATIVE-PREVIEW.md).
+- The [native settings recipe](../../../../_work/test/Astrid/NATIVE-SETTINGS.md) covers
+  four exact configuration and sidecar sets, cross-platform reopen in both directions,
+  exact BMP exports, and the original save-after-load error. PNG sidecars use the bundled
+  pako package for level-4 zlib compression, with its license retained adjacent to the module.
+- The [settings path replay](../../../../_work/test/Astrid/native-settings-paths/README.md)
+  matches native previews and BMP exports after a case-only folder rename, a missing tile
+  that exists in a neighboring folder, and a valid retry. Chromium also pairs these paths
+  through nested ZIP imports and folder selection with multiple configurations.
+- The [native JPEG comparison](../../../../_work/test/Astrid/NATIVE-JPEG.md) covers three byte-identical
+  downloads, including suffix insertion and a colored tile. The [Save As replay](../../../../_work/test/Astrid/native-save-dialog/README.md)
+  also pairs Enter and Escape, eight image filenames and payloads, four settings saves and
+  their sidecars, and reopening the settings saved with a `.txt` suffix.
+- The [color chooser replay](../../../../_work/test/Astrid/native-color/README.md) matches
+  six Windows RGB/HLS states and two exact BMPs. It checks foreground palette choice,
+  background custom swatch recall and Enter, and fresh state with Escape preserving
+  the applied color. Native dialog chrome, full tab order, and Astrid gradient pointer
+  coordinates are outside the paired cases.
+
+- The [insertion strip wheel replay](../../../../_work/test/Astrid/native-insertion-scroll/README.md)
+  matches ten native Windows and Chromium strip states and an exact 207×138 BMP.
+  It covers wheel movement in both directions, the right-edge clamp, selection
+  of the 23rd insertion method, and preserving selection and strip position
+  across By Coordinates and Arithmetic.
+- The [direct scrollbar replay](../../../../_work/test/Astrid/native-insertion-scrollbar/README.md)
+  matches 14 strip states and two exact BMPs. It checks five-pixel arrow steps,
+  visible-width page steps, thumb drags in both directions, retained focus, and
+  disabled-strip behavior. The two BMPs use insertion methods reached by the
+  drags. Held-repeat timing, theme pixels, and other wheel devices are unpaired.
+
+### Compressed and explicit-alpha BMP settings sidecars
+
+The unchanged Windows app and Chromium produced three byte-identical
+207×138 BMP exports after loading RLE4, RLE8 and top-down V4 ARGB settings
+tiles. RLE skips leave opaque black rather than palette index zero. The V4
+sidecar preserves RGB even at zero alpha before the original's opaque clone.
+See the [Windows and Chromium comparison](../../../../_work/test/Astrid/native-bmp-sidecars/README.md).
+
+Eight additional BMP bitfield settings sidecars and a valid retry matched
+Windows tile pixels and BMP exports byte for byte. Both apps rejected the
+tested 52-byte V2 header and zero red mask with the settings load error.
+See the [bitfield capture and replay](../../../../_work/test/Astrid/native-bmp-bitfields/README.md).
+
+### ICO settings sidecars
+
+Thirteen ICO settings inputs and a valid retry match Windows tile pixels,
+visible previews, and complete BMP exports. Single-frame icons preserve straight RGB for
+the 24-bit tile clone, and the tested multiframe icons reactivate ARGB
+when drawn. Two rejected icons show the original settings error.
+See the [Windows and Chromium comparison](../../../../_work/test/Astrid/native-ico-sidecars/README.md).

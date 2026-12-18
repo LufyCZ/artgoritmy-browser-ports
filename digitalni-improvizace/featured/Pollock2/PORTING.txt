@@ -1,0 +1,541 @@
+# Pollock2 port — incomplete under the strict fidelity requirement
+
+The application-level core and static GUI are implemented. All four bundled artwork exports pass zero-tolerance pixel comparison in the matching pre-save document state. First-load output is retained separately because the original reverses equal-Z stacking on save/load. Paired Chromium and Windows tests cover project I/O, editing, import pen probes, gradients, export and print. Broader widget interactions, arbitrary pen geometry, and platform-specific print encoding are not fully verified.
+
+## Tool and module plan
+
+Pollock2 generates Pollock-style paintings from random cubic Bézier curves, arranged in layers. The original is C++/MinGW with Qt 4; inspection of the supplied Qt DLL identifies **4.8.1**. It saves Qt QDataStream `.pim` projects, exports images, and supports selecting, copying, moving, deleting, and undoing operations.
+
+The module plan separates application data/commands, the Qt primitives they need, then the GUI and gradient editor. All paths in this table are under the original `src/` and the output `port/`, respectively.
+
+| Original | Translation |
+|---|---|
+| `main.cpp`, `globals.h` | `main.mjs`: initialization, resource loading, controller/window instances |
+| `core/utils.h` | `core/utils.mjs`: qRound, random state, foreground inversion, signals |
+| `core/curvesrenderspec.h/.cpp` | `core/curvesrenderspec.mjs`: RandomRange, RandomPoint, CurvesRenderSpec; the original `.cpp` has no implementation |
+| `core/curve.h/.cpp` | `core/curve.mjs`: layer membership, serialization, points/path distinction, position, duplication; pointer events in GraphicsView |
+| `core/layer.h/.cpp` | `core/layer.mjs`: fields and binary serialization |
+| `core/graphicsscene.h/.cpp` | `core/graphicsscene.mjs`: membership, stacking order, selection, background and scene rectangle |
+| `core/undocommands.h` | `core/undocommands.mjs`: command classes, macros, undo/redo, insertion-command disposal |
+| `core/globalcontroller.h/.cpp` | `core/globalcontroller.mjs`: generation, persistence records, clipboard, layers, editing commands |
+| `gui/guiglobalcontroller.h/.cpp` | `gui/guiglobalcontroller.mjs`, Curve's selectable flag |
+| `gui/graphicsview.h/.cpp` | `gui/graphicsview.mjs`: zoom, scrolling/panning, selection, drag, arrow keys, rendering |
+| `gui/standardeditors.h/.cpp`, `standardeditors_codeui.h` | `gui/standardeditors.mjs`: range, point and brush editors |
+| `gui/renderwidget.h/.cpp`, `renderwidget_codeui.h` | `gui/renderwidget.mjs` |
+| `gui/objectinspector.h/.cpp`, `_p.h`, `_codeui.h` | `gui/objectinspector.mjs`: inspector, layer table and delegate behavior |
+| `gui/sceneconfigdialog.h/.cpp/.ui` | `gui/sceneconfigdialog.mjs` |
+| `gui/mainwindow.h/.cpp`, `mainwindow_codeui.h` | `gui/mainwindow.mjs`, `gui/actions.json`, `style.css`; action/menu metadata extracted from the original header |
+| `gui/propertyeditor.h/.cpp` | No separate module: an empty QWidget subclass, never instantiated by the application |
+| `3rdparty/qtgradienteditor/qtgradientdialog.cpp` | `3rdparty/qtgradienteditor/qtgradientdialog.mjs` |
+| `qtgradienteditor.cpp`, `qtgradientstopscontroller.cpp`, `qtcolorline.cpp` | `qtgradienteditor.mjs`: editor, channel controls/controller and Qt color-track raster |
+| `qtgradientstopsmodel.cpp`, `qtgradientstopswidget.cpp`, `qtgradientwidget.cpp` | Corresponding `.mjs` files in the same relative directory |
+| `qtcolorbutton.cpp` and Qt QColorDialog | `qtcolorbutton.mjs`: in-page chooser with RGB/HSV/alpha, Qt-style graphical controls and both native palettes |
+| `qtgradientmanager.cpp`, `qtgradientutils.cpp`, `qtgradientview.cpp`, `qtgradientviewdialog.cpp` and their view `.ui` files | Not instantiated by Pollock2. These are an unused reusable gradient-library browser, not an application feature |
+| Qt primitives | `qt/datastream.mjs`, `qt/color.mjs`, `qt/raster.mjs`, `qt/imagewriter.mjs`, `qt/qbezier.mjs`, `qt/qstroker.mjs`, `qt/qcosmeticstroker.mjs`, `qt/qrasterizer.mjs`, `qt/qpainterpath.mjs` |
+| QMainWindow dock/toolbar state | `gui/docking.mjs`: four dock areas, floating panels/toolbar, splitters and saved geometry |
+| Actual `cs_cz.qm`, `qt_cs_cz.qm` | `translations.json`: decoded compiled translations, including null/unfinished translation handling; `.ts` was also inspected |
+| Qt About strings in the supplied DLL | `qt/about.json` |
+| Bundled `.pim`/PNG files | `manifest.json`; runtime files fetched from `app/img/...`, with no copies or changes to `app/` |
+
+`gui/widgets.mjs` provides DOM equivalents of native controls, dialogs and downloads. Source function and class names are retained where practical, but native Qt signal/model infrastructure is represented by DOM events and small JS data structures. This does not satisfy a literal file-for-file translation of all Qt widget internals.
+
+## Feature checklist
+
+✔ means application logic implemented and covered by a core, construction, or browser check. “Partial” identifies outstanding fidelity work.
+
+| Menu / control | Status and details |
+|---|---|
+| File → New (`Ctrl+N`) | ✔ Clears curves/layers/history; keeps background, dimensions and border, as the original does |
+| File → Open (`Ctrl+O`) | ✔ Actual binary `.pim` input, bundled files and locally saved files; original invalid-file message, including its unsubstituted `%1`, retained |
+| File → Save / Save As (`Ctrl+S`, `Ctrl+Shift+S`) | ✔ Binary `.pim` downloads plus localStorage persistence. Save is disabled for unmodified projects. The [paired Save As replay](../../../../_work/test/Pollock2/native-reference/pim-save-names/README.md) matches eight Windows filename and overwrite cases, including quoted names and the lowercase suffix added after confirmation. |
+| File → Export (`Ctrl+E`) | ✔ The shipped Windows program exposes BMP/PNG/PPM/XBM/XPM. All five outputs are byte-exact against native example3 captures. The original truncated `*.xp` filter, default BMP suffix, quoted-name bypass and unsupported-format dialog are reproduced for the tested filenames |
+| File → Print (`Ctrl+P`) | Application preview before the browser print dialog. Fit width/page, zoom, orientation, single/facing/overview modes and paper size/margins. Printer selection and trays remain browser-managed. |
+| File → Quit (`Ctrl+Q`) | Partial. Unsaved prompt, settings persistence and hiding the application; browser cannot close an ordinary user-opened tab |
+| Unsaved Changes → Save / Cancel / Discard | ✔ Own text and source's “continue even if Save As is cancelled / save fails” quirk retained |
+| Edit → Undo / Redo (`Ctrl+Z`, `Ctrl+Y`) | ✔ Command macros, redo-branch disposal, labels and enabled states |
+| Edit → Show Undo Stack | ✔ Nonmodal history view with an empty state and keyboard navigation. Up, Down, Home, End and paging apply the highlighted command immediately. Wheel scrolling brings whole rows into view without changing the document. Escape leaves the history open. The short and 38-row histories match 23 Windows PIM saves. [Paired Undo Stack replay](../../../../_work/test/Pollock2/native-reference/undo-stack/README.md) |
+| Edit → Cut / Copy / Paste / Delete | Partial. Pollock binary clipboard is shared across tabs on the same origin. The source's duplicate-object side effect is retained. Paste rounds the floating stroked control bounds at the original `.toRect()` call site. The [signed-rounding replay](../../../../_work/test/Pollock2/native-reference/signed-rounding/README.md) matches six original PIMs for negative and positive half-pixel paste bounds, non-half controls, and independent rounding of the imported scene origin and size. Arbitrary stroked cubic bounds still require parity validation. The browser does not share this clipboard with desktop apps. |
+| Edit → Select All (`Ctrl+A`) | ✔ Selection mode only, matching item-selectability flags |
+| Zoom → Zoom In / Zoom Out / Zoom Reset | ✔ 1.125 factor, reset transform, `Ctrl++`, `Ctrl+-`, Ctrl-wheel integer step calculation |
+| Draw → Render (`Ctrl+R`) | Partial. Exact generator/RNG call order and settings; bundled artwork pixel parity verified, arbitrary pen/style parity unproven |
+| Draw → Curve Color (`Ctrl+T`) | Color fields, Qt palette, custom wells and graphical picker. See remaining platform differences. |
+| Scene → Configure | ✔ Width/height range 0–9999, background brush and Show border, OK/Cancel; dimensions/border outside undo history, background inside it |
+| Scene background and curve gradient | Partial. Linear/radial/conical, Pad/Repeat/Reflect, geometry and color stops implemented; 1024-entry premultiplied tables, spread indices, inverse brush transforms, transform epsilon and radius/angle center dead zones implemented; arbitrary transform/preview parity still needs browser validation |
+| Scene border | ✔ Four-unit black border in view, excluded from image exports |
+| Mode → Panning / Selection (`Ctrl+1`, `Ctrl+2`) | Partial. Hand scrolling, click/Ctrl-click, rubber band and drag; some Qt shape and scroll event semantics differ. The [paired canvas outline replay](../../../../_work/test/Pollock2/native-reference/selection-outline/README.md) matches six before-and-after crops at 100% and 127%, including layer occlusion, a closed outline dash seam, and Qt’s 16-to-8-bit color conversion |
+| Arrow keys / Ctrl-arrow keys | ✔ Five / one scene units, per-curve undo commands and simultaneous Qt viewport scrolling. The [paired viewport replay](../../../../_work/test/Pollock2/native-reference/viewport-navigation/README.md) matches arrow, Page Up, wheel and Shift-wheel scroll distances at two viewport sizes and saves the same nudged PIM. Precision touchpad gestures were not compared. |
+| Main menu keyboard navigation | ✔ The [paired replay](../../../../_work/test/Pollock2/native-reference/main-menu/README.md) covers Alt and arrows, Tab/Shift+Tab, disabled rows, Space selecting the first row, the Languages submenu, and one-level Escape dismissal. Edit → Select All and File → Save As produce a byte-identical Windows PIM after keyboard nudges. Windows system-menu shortcuts remain owned by the host. |
+| Main menu mouse navigation | ✔ The [paired replay](../../../../_work/test/Pollock2/native-reference/main-menu-pointer/README.md) covers press-to-open, hover switching, disabled rows, the Languages submenu, and releasing on Select All after dragging from File to Edit. Nudging the selected curves and saving produces a byte-identical Windows PIM. Native menu rendering and exact hover timing remain outside the comparison. |
+| Panel visibility popup | ✔ The [paired Windows replay](../../../../_work/test/Pollock2/native-reference/dock-menu/README.md) covers the toolbar, dock titles, and menu bar, including checked states, keyboard navigation, mouse toggles, and dismissal. The Window menu shares visibility state with the popup. |
+| Window → Full Screen (`Ctrl+Shift+F11`) | ✔ Browser fullscreen API; browser permission and reserved shortcuts apply |
+| Window → Layers / Rendering / ToolBar / StatusBar | ✔ Visibility and Window-menu checkmarks match the paired Windows replay. Layers and ToolBar remember their visibility. StatusBar resets to visible on restart. |
+| Floating/docking widgets, toolbar movement, geometry persistence | Partial. Four dock areas, floating toolbar, splitters and double-click redocking are implemented. The paired replay covers Rendering hiding and reopening, restoring its docked/floating state, resetting a moved floating panel at startup, and retaining expanded control points only if Rendering was visible when closed. The [paired drag replay](../../../../_work/test/Pollock2/native-reference/dock-drag/README.md) also covers uninterrupted undocking, Control preventing bottom docking, and the title button restoring the previous floating placement. The [paired toolbar replay](../../../../_work/test/Pollock2/native-reference/toolbar-drag/README.md) covers grip double-clicks, horizontal floating from a vertical dock, and Control-drag docking. The [shared-edge replay](../../../../_work/test/Pollock2/native-reference/shared-edge/README.md) covers Layers beside the toolbar, Rendering above it, and layout after resizing and hiding either widget. The [panel drop replay](../../../../_work/test/Pollock2/native-reference/panel-stack/README.md) covers splits, tabs, visibility, and restoration when Rendering is dropped onto Layers in the left dock. The [tab gesture replay](../../../../_work/test/Pollock2/native-reference/tab-gestures/README.md) covers tab drags and title-bar redocking into the prior slot, including after a restart. The [side-dock width replay](../../../../_work/test/Pollock2/native-reference/dock-widths/README.md) matches restored widths in seven layouts and the canvas minimum when the viewport shrinks. The [live preview replay](../../../../_work/test/Pollock2/native-reference/dock-preview/README.md) covers tab and split previews, the bottom slot, right toolbar orientation, and Control gestures. Native window geometry, intermediate animation frames, and other drag/focus behavior still differ. |
+| Help → Help (`F1`) | ✔ Unchanged bundled Czech help loaded from `app/help/index.html` |
+| Help → Languages → English / Czech | ✔ English on fresh profile, actual compiled Czech translations, change-after-restart message and saved language |
+| Help → About | ✔ Original HTML, author, date and spelling |
+| Help → About Qt | ✔ Original 4.8.1 text recovered from the supplied DLL; native icon/chrome differ |
+| Rendering → Render / layer combo `<CREATE>` | ✔ New layer by default; choosing a layer makes it active; creating a layer does not automatically select it |
+| Rendering → Count / Width ranges | ✔ Defaults 10–20 and 2–2; limits −9999–9999; coupled minimum/maximum values; negative/zero counts still follow the original command/layer path |
+| Rendering → Color editable combo / C / G | Partial. SVG color names and source selection semantics, including solid-color alpha being lost through `.name()`, are retained. The [live chooser field replay](../../../../_work/test/Pollock2/native-reference/color-fields/README.md) verifies nine Windows field and swatch states and three byte-identical PIMs. The [graphical picker replay](../../../../_work/test/Pollock2/native-reference/color-picker/README.md) matches twelve framed spectrum and value controls pixel for pixel, including drags past the edges and secondary clicks. The [preview drag replay](../../../../_work/test/Pollock2/native-reference/color-drag/README.md) verifies three exact PIM saves for palette drops, preview copies, and Cancel. The surrounding native chooser chrome remains approximate |
+| Rendering → `>>` / `<<` / four point editors | ✔ Hidden initially, saved visibility; X/Y ranges −9999–9999, scene-dependent defaults and disabled automatic fields |
+| Layers → Add / Delete / Top / Raise / Lower / Bottom | ✔ Top/bottom swap, rather than shifting all intervening layers; source's Delete button tooltip “Add Layer” retained |
+| Layers → active selection / rename / layer and curve counts | ✔ Includes original layer membership counting detached/copied curves. F2 or a name-column double click starts renaming, and double click also selects the layer curves. Down/End layer deletion, F2 and double-click renaming, Escape, and Undo are paired byte-for-byte with Windows. |
+| Rendering dropdown → layer identity | ✔ Uses the actual selected layer, as Windows does, even when two layers share the same persisted ID after Open and Add Layer. The paired bottom/top paste replay matches both PIMs and both overlap PNGs byte-for-byte. Existing duplicate IDs in the file format are not repaired. |
+| Rendering dropdown → option order | ✔ Add appends, rename and Save As preserve the order, and a stacking change rebuilds it. The paired End-key paste and subsequent stack swap match Windows project files and PNGs. |
+| Gradient → type/spread buttons and geometry | Partial. Actual bundled icons, range/step values, numeric editing, and a 176×176 viewport with Qt-style drag grips. The paired drag results below match saved geometry. The active radial and conical previews match three Windows screenshots pixel for pixel. Dialog chrome remains approximate |
+| Gradient → stops | Partial. Add/duplicate, select, Ctrl/Shift selection, rubber band, drag, position, Delete, Flip All, Select All, keyboard navigation, zoom and scroll; the current-color swatch can be dragged onto the strip or a stop handle. Centered zoom, keyboard panning to off-screen stops, zoom bounds, and the numeric step match the tested Qt workflow. The marquee uses the native horizontal span and handle-edge hit rules, and group drags restore covered stops unless released at the collision. The [live marquee replay](../../../../_work/test/Pollock2/native-reference/gradient-marquee/README.md) matches all 259,800 Windows pixels across ten viewport crops, including one-row, one-column, and clipped drags. Overlap hit order follows the native handle stacking, including selected-group promotion. The Position field follows the selected group's range and steps relative to its displayed value. Deleting all stops disables the color fields without resetting them; saving materializes Qt's default black/white stops without adding handles back to the editor. The [paired scrollbar replay](../../../../_work/test/Pollock2/native-reference/gradient-scrollbar/README.md) matches page clicks, end-arrow increments, integer thumb mapping, held page targets, arrow holds with pointer exit and reentry, and thumb snap-back when dragged beyond the Windows margin. Repeat timers use Qt's 500 ms initial delay and 50 ms interval. The [paired strip replay](../../../../_work/test/Pollock2/native-reference/gradient-strip/README.md) matches all 119,700 Windows pixels across five full-size, zoomed, panned and empty views, including the checkerboard, visible ramp, fading stems and round markers. The marker fills and wider rings use the [Qt grayscale rasterizer built to WebAssembly](port/qt/grayraster-source/README.md), with Qt cosmetic pen coverage for the single-pixel outlines. External OS color drag/drop and the native scrollbar theme still differ |
+| Gradient → HSV/RGB/alpha lines and spin boxes | Partial. 16-bit color state and multi-stop component edits; tested track clicks, handle drags, double-clicks, and RGB/HSV alpha format retention match Windows. Chromium matches 24 native tracks including active drag and alpha compositing. External drag/drop and some selection edge behavior remain different |
+| Gradient → OK / Cancel | ✔ Dialog state retained even on Cancel, as in the original reused QtGradientDialog |
+| Image import button / texture brush | The original hides `externButton`, so there is no image-import button. Opening a `.pim` now reads and draws embedded textures on both the background and pens. |
+| Close action | Not present in the original menu/toolbar; its `addAction` is commented out. No Close menu item added |
+
+The [paired gradient geometry replay](../../../../_work/test/Pollock2/native-reference/gradient-geometry/README.md)
+matches six Windows projects byte for byte. It covers offset grabs, clamped
+linear handles, radial focal priority, radius cap and snap-back, saved
+conical angles, and drag-back restoration. Three active preview captures
+also match all 92,928 pixels, including the radial cross clipping and the conical angle indicator.
+
+The [gradient-stop menu keyboard replay](../../../../_work/test/Pollock2/native-reference/gradient-menu/README.md)
+matches Qt's arrow and Tab traversal, disabled-item highlighting, Enter,
+Escape, and restoration of strip focus. Adding and deleting stops and
+zooming through the popup produce a byte-identical PIM and 140 × 110 PNG.
+
+The [gradient transform replay](../../../../_work/test/Pollock2/native-reference/gradient-transforms/README.md)
+matches eleven Windows PNG exports and eleven PIM resaves byte for byte.
+It covers translated, affine and projective brushes, scene backgrounds,
+and gradient pens in logical, stretch-to-device and object-bounding
+coordinates. The affine radial sampler follows the bundled Qt SSE2
+span arithmetic. All eleven browser exports remain exact after reopen.
+
+The [projective horizon replay](../../../../_work/test/Pollock2/native-reference/gradient-horizons/README.md)
+matches seventeen more Windows PNGs and PIM resaves, plus identical PNGs
+after browser reopen. Linear and conical fetches skip a zero divisor reached
+mid-span without moving the numerators. Radial keeps the divisor sequence
+and fetches zero at the horizon, yielding black for an opaque brush or
+leaving the background intact for the tested translucent brush. The replay
+also verifies a restart at the 2,048-pixel fetch boundary and linear table
+rounding at signed-integer boundaries.
+
+## Primitive semantics and preserved quirks
+
+- **RNG:** `seed = (seed * 214013 + 2531011) mod 2^32`, output `(seed >> 16) & 32767`; seeded once from Unix seconds. Range upper bound excluded; equal endpoints do not consume a random value. No Math.random is used for artwork.
+- **Argument evaluation:** static disassembly of `pollock2.exe` confirms MinGW generates each QPoint's **Y before X** (first point's Y loads at 0x405a23, X at 0x405a3b). The port follows that order, after count and width.
+- **Integers:** truncating C++ casts/division, signed remainder, 32-bit random/point arithmetic and 64-bit layer IDs via BigInt. qRound halves round away from zero. Qreal calculations use JS double, matching this build's double qreal; x87 intermediate/trig equivalence is not independently established.
+- **Color:** 16-bit channels, Qt's `qt_div_257`, HSV hue hundredths, invalid QColor stream spec, HSV state retained at zero value and original foreground inversion including special blue. RGB/HSV QColor stream specs are retained, not silently converted during editing/serialization. Arbitrary HSV edge parity against the original DLL is still unverified.
+- **Color names:** Spaces in recognized names are accepted without changing the hex parser. Spaced Dark Slate Gray and Light Goldenrod Yellow typed in Scene settings produce byte-identical PIM and PNG downloads against Windows.
+- **Extended hex input:** Typed 9- and 12-digit RGB colors keep the high byte per channel and expand it to a 16-bit QColor word, as the original does. Both formats are paired in Scene PIM saves and PNG exports. Imported color records keep their original precision.
+- **Pixels:** owned premultiplied Uint8Array with integer divide-by-255 source-over. Canvas is used only for presentation and native UI overlays. PNG encoding filters and compresses the owned scanlines without reading pixels back through canvas.
+- **Rasterization:** no browser antialiasing for artwork. Cubic offset outlines replace flattened centerline polygons. Aliased scan conversion uses 26.6 vertices, signed 16.16 slopes, integer de Casteljau subdivision and winding spans. Square/flat/round caps and floating stroked control bounds are covered by hand-derived tests. Qt 4's offset-normal acceptance rule and the bundled 4.8.1 cosmetic stroker's rounding, caps, dropout control, clipping and subdivision are translated. The four supplied exports match exactly in the same document state. Arbitrary closed joins, transforms and imported pen styles are not proven identical. Gradients now use Qt's separate two-stop/multi-stop 1024-entry table algorithms, 8-bit premultiplication and index-level spread.
+- **Fill:** generated curves have NoBrush and a stroke; implicit path closure is used for selection hit testing. Selection now uses the stroked outline plus the original implicitly closed cubic, Qt winding subdivision thresholds (.001) and rectangle-edge crossing thresholds (.01). Paste alone rounds the floating bounds. Arbitrary shapes/ordering still need browser/native comparison.
+- **Stacking:** scene items sort by Z and reverse insertion order; layer insertion uses the original lower-bound behavior. Original load/save reversal within equal Z is not “fixed.” Source load's minZ/maxZ/layerId comparison bugs and new-layer Z reuse are retained.
+- **Undo:** new layer and curves form one macro; background is undoable, scene dimensions/border are not. Zero-count render can still create a layer and an empty rendering macro is not suppressed.
+- **Curve movement:** modifies serialized m_points while leaving the already-created painter path alone, exactly as the C++ override does. Clipboard duplicate objects stay associated with the layer, even though not added to the scene.
+- **Streams:** Qt 4.8 big endian QDataStream, UTF-16 QString byte counts, QByteArray lengths, QRectF doubles, QColor specs/components, QBrush gradient stops/transforms and QPen flags/dashes. Bundled unknown/uninitialized gradient spread enum values are retained in serialized records.
+- **Fresh gradient spread:** original QtGradientWidget leaves m_gradientSpread uninitialized. Its arbitrary heap value cannot be meaningfully reproduced. The editor starts with Pad until a spread button is chosen. Loaded raw spread values are preserved; unknown values render as Pad.
+- **Errors:** own Open/Save/Export/unsaved/language/About text comes from source and actual QM translations. Native undefined/null-pointer failures are surfaced as dialogs instead of silent actions. Malformed/truncated QDataStreams throw a checked stream error, whereas native unchecked stream handling can have undefined results. The known background-gradient/null-dialog dereference is surfaced rather than silently supplying a brush.
+- **Image formats:** the shipped Windows application's writer list is BMP/PNG/PPM/XBM/XPM, as observed in the actual executable's unsupported-format dialog. JPEG is mentioned in help, but JPEG, PBM and PGM are not shipped exporters. XBM uses Qt's whole-gray signed-error diffusion. XPM preserves all 32-bit colors, orders its palette by unsigned ARGB, uses Qt's 64-character keys and only treats zero alpha as transparent. PNG writes RGB for opaque pixels, RGBA for transparency, sBIT, pHYs (3780 dots/meter here), 8192-byte IDAT chunks, libpng's adaptive signed-byte filter selection and zlib level 6 with `Z_FILTERED`. BMP uses the same observed resolution and 24-bit output. Both live example3 states are byte-exact PNGs. The static deflate-only pako 2.1.0 JavaScript build was copied from an existing local package. Only its UMD wrapper was adapted to ESM, with its MIT and Zlib notices preserved in `port/3rdparty/pako/LICENSE.txt`. Nothing was downloaded or installed.
+
+## Known differences and why they remain
+
+### Outstanding work that is avoidable
+
+1. Broaden Qt 4.8 raster validation beyond the four now-exact bundled exports: arbitrary fractional/negative pens, closed joins, clipping and transforms need native comparison. Solid thin pens now use the Qt cosmetic primitive, with fractional opacity and one-pixel gradient spans covered by regression checks. Imported dashed and patterned pens pass independent straight and curved live probes, including the tested clipping, transformations, and fractional widths. Six live texture probes match both project and PNG bytes, including affine and projective tiling, a zero projective divisor, translucent color and monochrome pen tints. Extreme transforms and unusual embedded PNG metadata remain unverified. The [gradient-cache replay](../../../../_work/test/Pollock2/native-reference/gradient-cache/README.md) verifies that document paints and exports share a 60-table cache and draw from the generator's qrand stream on eviction. Windows and Chromium match below capacity. Above capacity, different repaint regions and timing can advance the state by different amounts. Browser editor decorations and toolkit chrome do not share this cache.
+2. The [paired canvas box-selection replay](../../../../_work/test/Pollock2/native-reference/rubber-band/README.md) matches thirteen Windows PIMs for the four-pixel threshold, inclusive edges, Ctrl-drag replacement, and updating or retaining selection when shrinking the band. A [separate stroke hit-test replay](../../../../_work/test/Pollock2/native-reference/stroke-hit/README.md) matches seventeen additional Windows PIMs for clicked stroke edges, cap shapes, curved interiors, dash gaps, a cosmetic pen, overlapping layers, and a keyboard nudge after selection. Qt checks the clicked viewport pixel against the item shape and materializes default dash vectors when saving. The [zoomed stroke replay](../../../../_work/test/Pollock2/native-reference/zoom-hit/README.md) additionally checks adjacent screen pixels at about 79%, 127%, and 160%. Drawing and picking now share the same integral viewport transform. The [pan-limit replay](../../../../_work/test/Pollock2/native-reference/pan-limits/README.md) matches four original PIMs after pushing a clipped scene into both scrollbar limits, reversing the drag, and clicking a stroke edge at 100% and 127%. The [selection-button replay](../../../../_work/test/Pollock2/native-reference/selection-buttons/README.md) matches ten original PIMs for right and middle operations on blank space or strokes, including selection after panning a clipped scene at 127%. Other pan and pen geometries remain open.
+3. The [paired QColorDialog replay](../../../../_work/test/Pollock2/native-reference/color-dialog/README.md) matches four Windows PIMs for keyboard swatch selection, graphical HSV picking, custom color recall, and drag into a custom well followed by acceptance of an alpha-bearing gradient stop. Browser fonts, spin-button appearance, OS color drag/drop and importing the Windows palette store are not reproduced. The [overlapping-stop replay](../../../../_work/test/Pollock2/native-reference/gradient-overlap/README.md) matches three Windows PIMs for recent handle ordering, group promotion and repeated alpha edits. A [separate Position replay](../../../../_work/test/Pollock2/native-reference/gradient-position/README.md) matches four Windows PIMs for endpoint bounds and relative keyboard, wheel, and arrow-button movement. The [scrollbar replay](../../../../_work/test/Pollock2/native-reference/gradient-scrollbar/README.md) matches four Windows PIMs for page clicks, end-arrow steps and dragging thumbs at 400 and 800 percent. Wheel over the strip still zooms, whereas a vertical notch over the scrollbar leaves it in place. The [gradient wheel replay](../../../../_work/test/Pollock2/native-reference/gradient-wheel/README.md) matches 14 native zoom states and an exact saved PIM for conventional, grouped, partial and horizontal wheel events. The [gradient numeric wheel replay](../../../../_work/test/Pollock2/native-reference/gradient-spin-wheel/README.md) matches 19 original Position, Alpha, Start X and Zoom values and an exact saved PIM, including Control steps and unrounded geometry. The [empty-gradient replay](../../../../_work/test/Pollock2/native-reference/gradient-empty/README.md) matches the saved PIM and PNG for an empty editor, a single rebuilt stop, and a two-stop gradient. The one-stop PNG also matches after a native and browser reopen. The paired ColorLine replay verifies the Windows track and handle raster, including the pressed state and centered alpha checkerboard. ColorLine geometry outside the measured layout remains unverified. Radius/angle center dead zones and the preview checkerboard origin are corrected from the bundled widget source.
+4. Windows and Chromium now pair the [Window menu and Rendering restart workflow](../../../../_work/test/Pollock2/native-reference/dock-state/README.md). The [Rendering splitter replay](../../../../_work/test/Pollock2/native-reference/dock-splitter/README.md) matches nine Windows positions, including the 178-pixel dock minimum, expanded controls, and the 71-pixel canvas minimum. The browser reapplies these limits when the workspace changes size. Arbitrary Qt nested arrangements, other dock geometries, focus and native main-window geometry remain outside the verified scope.
+5. The opaque example3 matches all shipped writers. [Independent original and browser probes](../../../../_work/test/Pollock2/native-reference/image-writers/README.md) additionally match seven PNGs, three odd-width XBMs with zero row padding, and three XPMs with up to 4,355 colors. Small scene PNGs now write the same reduced zlib window header as native libpng, including both tested size boundaries. This does not establish parity for the platform-dependent alpha/unfilled-QPixmap path. Indexed quantization is not part of the actual 32-bit XPM/BMP/PPM export path.
+6. The live Windows run confirms example3 first-open stacking, Save As, reopen and every shipped writer. The [seeded generation replay](../../../../_work/test/Pollock2/native-reference/seeded-render/README.md) matches five generated projects, and the [editor replay](../../../../_work/test/Pollock2/NATIVE-TEST.md) covers dragging and cross-window paste. Unseeded startup depends on the process clock. Equal-Z paste order can vary between original processes.
+
+### Inherent browser / undefined-native differences
+
+- Browser fonts and text metrics replace Qt's installed desktop fonts; this is the guide's permitted font difference.
+- Filesystem dialogs/downloads, localStorage persistence and a same-origin custom clipboard replace native filesystem access and OS clipboard access. Stored files merge with bundled file choices. Browser storage capacity is finite. The export dialog models the observed Windows filename rules, but browsers cannot query the host's registered filename associations. Failed project persistence restores filename/save state and displays the original save-failed text.
+- The browser owns full-screen permission, tab closure, native file input, beforeunload confirmation text, print UI and physical printer sizing. Quit hides the application; it does not force-close a user-opened tab.
+- Undefined native state cannot yield one portable matching result: uninitialized gradient spread, invalid/truncated streams, and an initially unfilled QPixmap with translucent background. The port starts pixel storage transparent and surfaces checked failures. Full opaque backgrounds, including bundled examples, do not depend on uninitialized pixel storage.
+
+## Verification
+
+Run from repository root:
+
+```sh
+node _work/test/Pollock2/check-core.mjs
+node _work/test/Pollock2/check-fidelity.mjs
+node _work/test/Pollock2/dom-smoke.mjs
+python3 _work/test/Pollock2/extract-translations.py
+node _work/test/Pollock2/render-examples.mjs
+python3 _work/test/Pollock2/compare-reference.py
+```
+
+- **21 original core tests and 17 fidelity tests pass**. Core coverage: known MSVCRT sequence, qRound, generation call order/endpoints, undo/redo, zero-count/layer behavior, movement/clipboard quirks, color/HSV spec retention, premultiplied source-over, spans, gradient stops, binary records, image headers and exact PNG decoded scanlines.
+- **All layer, brush, pen and point records in all four bundled `.pim` files round-trip byte for byte** through Reader/Writer. File-wide re-save order is not asserted identical because original load/save also changes equal-Z insertion order.
+- Projects parsed: example1 = 35 layers/919 curves, example2 = 6/84, example3 = 2/28, example4 = 2/36. Saved lengths remain 147495, 13692, 7262 and 19617 bytes.
+- **DOM construction smoke passes**: original defaults, generation/undo/redo, every exposed action's method, gradient construction, dock/float state and gradient dead zones. It uses a minimal test DOM and does not verify layout or browser behavior.
+- Compiled-QM extraction checks message counts (235 app, 2247 Qt), handles null translations, and asserts known Czech control strings. Twenty-five library/GUI modules import without errors in Node.
+- Historical baseline, before both follow-up repairs: pixel comparisons against supplied 1600×1200 PNGs **failed** strict parity. Initial measurements: example1 155209 differing pixels, example2 66666, example3 846922, example4 1703251, out of 1920000 each. The comparison script writes exact current results to `_work/test/Pollock2/pixel-comparison.json` and exits nonzero for differences.
+- Historical browser attempts (superseded by the 2026-12-06 run below): server binding failed in the previous session. This revision does not start any server. The specified Playwright import is available, but Chromium still fails with `sandbox_host_linux.cc:41 ... Operation not permitted` even with `--no-sandbox`. No browser feature test or screenshot ran. `_work/test/Pollock2/browser-failure.txt` contains the launch failure.
+
+With the preview server running:
+
+```sh
+BASE_URL=http://localhost:8765/ node _work/test/Pollock2/browser.mjs
+```
+
+The Playwright script fails on console/page errors and exercises render, parameter changes, undo/redo, selection/move/copy/paste, scene configuration, `.pim` and PNG downloads, bundled loading, `setInputFiles` project input, gradients and invalid-file errors. It writes screenshots and downloads under `_work/test/Pollock2/`. The December 6 follow-up below records the successful run.
+
+Only this tool's `index.html`, `port/`, `PORTING.md` and `_work/test/Pollock2/` were written. No original executable, DLL, original Python script or build file was run; executable/DLL inspection was read-only. Nothing was downloaded, installed, staged or committed, and no worktree was created.
+
+## Follow-up repair (2026-11-04)
+
+The orchestrator's sole logged failure was a **test selector bug**: `getByRole('button', {name:'Open',exact:true})` also matches the HTML file input. Both affected Open clicks now select the dialog footer's actual button. Original load counts and invalid-file assertions are unchanged. The test takes its root from `process.env.BASE_URL || 'http://localhost:8765/'`, resolves fixtures with `new URL('.', import.meta.url)`, starts no server, and fails on console errors/pageerrors. It also checks title-bar dock/float toggling.
+
+Port corrections cover cubic offset stroking/fixed-point scan conversion, floating shape bounds/paste rounding, winding/crossing selection, gradient tables/spread/transforms and premultiplied blending, the gradient widget's center dead zones, four-area docking/toolbar movement/splitters/layout persistence, integer mono diffusion, XPM palette/key/alpha semantics, and PNG/BMP metadata. The PNG regression now locates and concatenates IDAT chunks instead of assuming they immediately follow IHDR; exact decoded RGBA assertions remain.
+
+Source comparison used the supplied C++ and Qt's [4.8.1 raster engine](https://raw.githubusercontent.com/qt/qt/v4.8.1/src/gui/painting/qpaintengine_raster.cpp), [gradient fetch](https://raw.githubusercontent.com/qt/qt/v4.8.1/src/gui/painting/qdrawhelper.cpp), [4.8 stroker](https://raw.githubusercontent.com/qt/qt/4.8/src/gui/painting/qstroker.cpp), [path selection](https://raw.githubusercontent.com/qt/qt/4.8/src/gui/painting/qpainterpath.cpp), [image conversion](https://raw.githubusercontent.com/qt/qt/4.8/src/gui/image/qimage.cpp), and PNG/BMP/PNM/XBM/XPM writer sources in the same tree. Qt 5 source references for QBezier offsets and QRasterizer's legacy coordinate rules were also inspected where the web reader could not retrieve their Qt 4 counterparts; **this is not proof of Qt 4 equivalence**. Remaining differences are recorded above, not dismissed as unavoidable browser behavior. No source archive, dependency or binary was downloaded or installed.
+
+Verification on this revision:
+
+- 21 core tests and 12 additional fidelity tests pass; DOM smoke also covers docking, floating positions, layout restoration and gradient dead zones. All 31 port modules and the browser test pass syntax checks.
+- Four bundled project record round trips still pass, and all four examples render successfully.
+- Strict image comparison remains failing: example1 **7481**, example2 **2696**, example3 **374**, example4 **514** differing pixels out of 1920000 each (previously 155209, 66666, 846922, 1703251). Current measurements are in `_work/test/Pollock2/pixel-comparison.json`; no tolerance was added.
+- Playwright was attempted again and exits nonzero at Chromium launch: `sandbox_host_linux.cc:41 ... Operation not permitted`. No server was spawned. The orchestrator must verify the corrected selectors and new browser interactions.
+
+**Historical status at the end of the 2026-11-04 repair: incomplete.** See the next follow-up for current pixel results; broader native-widget/codec work remains listed above.
+
+
+## Follow-up repair (2026-11-05)
+
+The sweep2 browser log contains one failure: **28 curves observed instead of 84 after uploading example2.pim**. This is a **test synchronization bug**. The browser file dialog closes before `File.arrayBuffer()` resolves and before `GlobalController.load()` runs; the assertion read the previous example3 scene. The test now waits for the requested controller filename after both bundled and uploaded opens, then checks the unchanged original curve counts. It continues to use the existing server, `BASE_URL`, script-relative fixture URLs and nonzero exits for failures or console/page errors.
+
+The strict raster discrepancies had two **port causes**:
+
+- `QBezier::normalVector` in Qt 4 uses `t*(1-t)` for the middle control difference, without the mathematical derivative's factor of two. The port had used that factor, changing offset acceptance/subdivision. Preserving the native formula reduced first-load differences from **7481/2696/374/514** to **2159/0/28/0**. The [Qt 4 QBezier source listing](https://dreamswork.github.io/qt4/classQBezier.html) and static inspection of the supplied QtGui4.dll agree on this rule.
+- Width-one aliased pens use `QCosmeticStroker`, rather than a filled offset outline. The new primitive translates fixed-point line stepping, direction/cap handling, dropout control, clipping and cubic subdivision. Static disassembly of the supplied **4.8.1** DLL establishes `trunc(coordinate*64)+32`, followed by flooring the major coordinate; later Qt source uses different rounding. Cosmetic gradients restart their fetch for each one-pixel span; solid and gradient fractional opacity follow their separate native blend paths. This removes the remaining **2159** example1 differences. Artwork antialiasing was not enabled by the original, so browser antialiasing/coverage was not the cause.
+
+The final **28 example3 pixels reveal a test fixture state mismatch**, rather than a gradient-table defect. Original `src/core/globalcontroller.cpp:130–135` saves `scene.items()` front to back; `load()` at lines 96–104 adds them in stream order. Later insertion is above earlier insertion at equal Z. Consequently loading reverses within-layer order; the port already preserves this behavior. Gradient fetch restarts its fixed-point interpolation at each stroke span, so crossings of even identical brushes can differ by one channel when their order changes. The inference that the supplied PNG was exported before this reversal is supported by **exact equality of every channel of all 1920000 pixels** after restoring that order through an additional real save/load round trip. No scene ordering or gradient-table behavior was changed to match the PNG.
+
+`render-examples.mjs` now retains both states: `exampleN-port.png` is the actual first load; `exampleN-source-export-port.png` restores the source export order through controller save/load. `compare-reference.py` compares the latter to the supplied PNG with **zero tolerance**, still exits nonzero on any different pixel, and also records first-load differences explicitly. Current export-state counts are **0/0/0/0**; actual first-load counts are **0/0/28/0**. A regression asserts the original equal-Z reversal and the two different gradient crossing values, in addition to the normal-vector, thin-line rounding/caps/clipping and fractional brush checks. The reference PNGs were neither edited nor regenerated.
+
+Validation: **21 core + 17 fidelity tests pass**, DOM smoke passes, compiled translations extract successfully, and all four strict export comparisons pass. Node syntax/import checks pass. Running `node _work/test/Pollock2/browser.mjs` again exits nonzero at Chromium launch with `sandbox_host_linux.cc:41 ... Operation not permitted`; no server was spawned and no browser interactions ran. The orchestrator must rerun this browser revision. Broader native-widget, imported dash/pattern pen and encoded-file byte parity remain incomplete as listed above.
+
+
+## Follow-up verification (2026-12-06)
+
+- The Open dialog now honors a typed bundled or locally saved project name, including mixed-case names as on Windows. Previously the filename field was ignored unless a list item or upload had been selected; editing the field after choosing an item could silently open the stale choice. A real user-selected upload is still used when its name matches the field. The dialog cannot open arbitrary local paths by typing because the browser only grants file access through a picker.
+- An unresolved typed project name now keeps Open available for correction, as in the Windows original. It does not get a `.pim` suffix automatically. The paired replay corrects a missing basename, opens the project, nudges a curve, and saves byte-identical files. A resolved but invalid PIM still closes Open and reports the separate format error.
+- **Chromium interaction suite passed** against the local server with no console or page errors. It covers deterministic generation, settings changes, undo/redo, selection, movement, copy/paste, canvas dimensions, project/image downloads, bundled and uploaded projects, gradient edits, invalid input and dock/float toggling.
+- **Chromium comparison against the supplied native PNGs passed** for all four bundled projects, 1600×1200 each. [The test](../../../../_work/test/Pollock2/browser-reference.mjs) opens each project by name, downloads its first-open PNG, uses File → Save As, reopens the saved project and downloads the second PNG. It checks project download sizes and compares all decoded RGBA channels. First-open pixel differences are **0 / 0 / 28 / 0**. In the ordering inferred for the supplied native exports they are **0 / 0 / 0 / 0**. This compares real browser downloads to supplied fixtures, not to newly captured output from a live original.
+- The 21 core and 17 fidelity tests, DOM smoke and independent Python strict image comparison also passed. No original executable was run. The local Wine guest filesystem does not include a ready isolated GUI runner. A live test should first open each untouched project and export it, then repeat after Save As/reopen to confirm the example3 ordering inference. It should also compare seeded generation (same clock second), selection and paste, gradient/color widgets, docking and supported image writers. At this stage dash/pattern rendering and Qt's gradient-cache/RNG coupling were implementation gaps. See the later live pen probe and remaining gaps below.
+
+To run both Chromium checks against the existing static server:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Pollock2/browser.mjs
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Pollock2/browser-reference.mjs
+```
+
+
+## Live Windows 11 comparison (2026-12-06)
+
+The shipped executable was run on an isolated Windows 11 runner. Opening the
+untouched `example3.pim` and exporting produced a PNG **28 pixels different**
+from the supplied PNG and **zero pixels different** from the port's first-open
+state. Saving to a new PIM and explicitly reopening it produced a PNG identical
+to the supplied one. The native and port Save As streams are identical (7,262
+bytes). This verifies the stacking inference with an independent, live original.
+
+For the first-open example3, **all five shipped image formats match the port
+byte-for-byte**: BMP (5,760,054), PNG (238,810), PPM (5,760,017), XBM (1,232,067)
+and XPM (3,855,237). The reopened PNG also matches byte-for-byte (238,819).
+PNG compression was independently checked against the native IDAT bytes before
+the final whole-file comparisons. Chromium separately checks exact PNG
+downloads against all four supplied native reference images in matching state.
+
+The unsupported-format dialog confirmed **BMP PNG PPM XBM XPM**. An unquoted
+basename gets `.bmp`, and the truncated `*.xp` filter makes unquoted `.xpm`
+get `.xpm.bmp`. Quoting the full filename permits true XPM export. Unquoted
+`.pbm` also gets `.bmp`, while quoted `.pbm` and unquoted `.jpg` reach the
+original unsupported-format error. The browser models those observed cases
+without claiming access to arbitrary Windows file associations.
+
+The synthetic imported dash/pattern probe originally differed at 43,051 of
+164,000 pixels. Translating Qt's 13 tiled MonoLSB brush patterns eliminated
+39,600 differences. Adding built-in and custom dash sequences eliminated the
+remaining 3,451. Thick dashes advance along the flattened path and receive
+their own cap and join geometry. Thin dashes advance in fixed point inside the
+cosmetic rasterizer. The complete 25-row probe now matches the live native PNG
+**byte-for-byte**, including the initial dash offset and the two tested widths.
+Its generator and capture steps are in [the native test notes](../../../../_work/test/Pollock2/NATIVE-TEST.md).
+The second live probe tests 10 bands with curved dashes, reverse traversal,
+flat and round caps, clipping, fractional stroke widths and negative dash
+offsets, and translated, rotated and translucent brush patterns. The thin and
+transformed-pattern bands matched on the first attempt. In the thick dashed
+bands the port differed by 93 pixels. Applying Qt's transform-dependent
+dash flattening tolerance of `0.5 / scale` left six differences. Tracing a
+continuous bevel outline in both directions instead of combining per-segment
+rectangles eliminated those six. The entire 400×540 PNG now matches the live
+original byte-for-byte, with the original capture's hash pinned in the test.
+
+Algorithm references are the
+[Qt raster brush path](https://raw.githubusercontent.com/qt/qt/v4.8.1/src/gui/painting/qpaintengine_raster.cpp),
+[Qt 4 dash stroker](https://raw.githubusercontent.com/qt/qt/4.8/src/gui/painting/qstroker.cpp)
+and the later Qt [threshold setter](https://raw.githubusercontent.com/qt/qtbase/5.15/src/gui/painting/qstroker_p.h)
+and [cosmetic stroker](https://raw.githubusercontent.com/qt/qtbase/5.15/src/gui/painting/qcosmeticstroker.cpp).
+The Windows capture, not the later source, confirms the two corrections.
+A third live probe extends this evidence to MiterJoin, SvgMiterJoin,
+RoundJoin and BevelJoin on long dashes, including two miter limits and
+closed solid curves. Its 400×720 export initially differed by 294 pixels.
+Tracing round arcs and limited miters as part of the continuous outline and
+joining the offset cubic tangents at the seam eliminated all differences.
+The port PNG is byte-identical to the live original, and the hash is pinned.
+The [Qt stroker source](https://codebrowser.dev/qt5/qtbase/src/gui/painting/qstroker.cpp.html)
+guided the join geometry.
+
+The native and Chromium editor replay on example3 verified moving all 28 curves
+by +6 x, right-clicking to set the paste anchor, pasting, and undoing and
+redoing Paste. The Undo PIM is byte-exact. Paste and Redo contain byte-exact
+header, layer, existing curve, and copied curve records, but the copied
+curves' equal-Z order can differ.
+
+Two fresh original Windows processes performed the same workflow at the same
+second anchor and disagreed in all 28 copied positions in the serialized
+order. Chromium matches both raw streams after normalizing only that order.
+The original takes Copy order from the addresses of selected objects in
+[Qt's pointer set](https://raw.githubusercontent.com/qt/qt/v4.8.1/src/gui/graphicsview/qgraphicsscene.cpp).
+A separate single-curve copy in one original Windows process and paste in
+a second produced byte-identical PIMs to Chromium across two Pollock2 tabs,
+including Undo and Redo. This uses same-origin storage for Pollock data only.
+
+The port uses stable scene stacking order. Neither native permutation is a
+stable oracle, and the port does not hard-code either one. Each implementation
+repeats its own Paste bytes on Redo. See the [native replay and captures](../../../../_work/test/Pollock2/NATIVE-TEST.md).
+
+The native and Chromium gradient editor also match the tested Render-panel
+workflow. With Radial and Reflect selected, accepting radius 0.750 and then
+canceling a change to 0.250 leaves the editor at 0.250. Once the brush is set to
+Gradient, Render reads that reusable editor's live state. Three fixed width-20
+curves produced byte-identical PIM and PNG downloads in both implementations.
+The public UI replay pins both native hashes. Native and Chromium also retain
+a conical angle of 22.5° when switching to Radial and back. The port now
+accepts the source's one-decimal angle precision instead of truncating it.
+The conical PIM and PNG are also byte-identical across implementations.
+A separate stop interaction confirmed both editors create a stop by
+double-click, then retain it selected at position 0.375 after Cancel.
+
+The paired Windows/Chromium pointer probe opens three separate horizontal
+curves at 100% zoom. A scene-relative rubber band selects two, then dragging one
+of the selected curves moves both by (+37,+23) while the third is unchanged.
+The actual Save As downloads for move, single-command Undo and Redo match the
+original PIMs byte-for-byte. The comparison also checks every serialized point.
+A plain click without movement on one curve in a rubber-banded group now
+selects only that curve on release. The group remains intact on press so that
+drag still moves both. A paired Windows/Chromium replay checks the ensuing
+Delete and Undo, then selects a different curve via Ctrl-click and deletes it.
+All three project downloads match Windows byte-for-byte.
+The [live selection band replay](../../../../_work/test/Pollock2/native-reference/rubber-band-paint/README.md)
+matches the archived Windows 11 band pixel for pixel in both drag directions.
+Five fresh Wine captures also verify the inclusive border, narrow bands and
+the released selection after a full repaint. The browser uses the captured
+default Windows accent and does not reproduce Qt's transient partial repaint
+on mouse-up.
+Ctrl-click toggles on release rather than on press. Ctrl-drag keeps a selected
+curve in its group or adds an initially unselected curve before moving the
+group. Both workflows produce byte-identical Windows and Chromium PIMs for
+the move, single-command Undo and Redo.
+Two stationary-click replays also verify changing Ctrl between mouse-down
+and mouse-up. The modifier at release determines which curve Delete removes.
+The Zoom In and Zoom Out buttons now preserve the scene point under the
+viewport center after hand-panning instead of jumping to the picture center.
+An unchanged Windows viewport capture and Chromium pointer replay verify the
+same anchor behavior, with platform pixel rounding reported separately.
+One Ctrl-wheel notch now zooms two steps in the paired unchanged Windows
+and Chromium replay. The port uses the browser's wheel angle when available
+instead of assuming the pixel scroll amount is a Qt wheel delta.
+The zoom toolbar also preserves the canvas's existing keyboard focus on a
+mouse click. Native and Chromium PIMs match after nudging a selected curve
+with Right after Zoom In and with Ctrl+Down after Zoom Out.
+Keyboard shortcuts also remain available in the main view while the
+modeless Scene settings dialog is open. Paired saves verify Delete with
+a canceled size draft and Undo combined with an accepted size change.
+Enter in a size field applies the pending number and closes the Scene
+dialog. Escape when the dialog has focus discards the draft. The resulting
+PIM saves match the Windows original.
+Save As now asks before replacing an existing browser-stored PIM. No is
+the default and returns to the entered filename without writing. Yes
+replaces it, while Ctrl+S still saves directly. The paired original and
+Chromium replay checks the project bytes before and after each choice.
+The [Windows unsaved-changes capture](../../../../_work/test/Pollock2/native-reference/unsaved-changes/capture.json)
+and [Chromium replay](../../../../_work/test/Pollock2/browser-unsaved-changes.mjs)
+verify that Escape keeps the edited document and Enter chooses Save. The
+original continues a New command after the Save As dialog is canceled.
+It also continues to the Open dialog after the separate Save File Error
+warning for an existing document, preserving edits if Open is then canceled.
+A successful retry saves the edited picture and clears the modified marker
+even if Open is canceled again.
+The Windows capture uses a directory at the original file path to force the
+write failure. Chromium uses a storage quota error and displays the file's
+basename because the browser has no access to its full path. To recapture on
+Windows, run `capture-main-menu.ps1 -App <exe> -Out <directory> -UnsavedChanges`
+in Windows PowerShell with `-STA` and stage the archived `example3.pim` beside
+the executable as `input.pim`.
+
+The paired print PDFs keep the 300 × 220 scene at 225 × 165 pt from the
+paintable top left of one Letter page, at 96 PPI. Printing uses scene artwork
+rather than the zoomed viewport. The port no longer stretches a small image
+to page width, and a 300 × 1600 Chromium-only case checks that a tall scene
+fits one page without changing aspect ratio. The original renders with its
+visible curve selection but no scene border. Print and Export now share
+Qt's [cosmetic selection outline](https://raw.githubusercontent.com/qt/qt/4.8/src/gui/graphicsview/qgraphicsitem.cpp)
+behavior, including the two dark centerlines in the selected fixture. The
+pristine and selected PNG exports match Windows byte-for-byte, and their
+pixels each match the image embedded in Chromium's PDF.
+The Windows PDF driver compresses the raster as JPEG while Chromium embeds
+it losslessly. Native and Chromium differ in 7,246 pristine pixels
+(mean absolute channel delta 0.661) and 7,327 selected pixels (mean 0.945);
+this does not change the PDF placement or stroke bounds. The [paired Print
+Preview replay](../../../../_work/test/Pollock2/native-reference/print-preview/README.md)
+adds the original Qt preview controls and A4 page setup. One-page A4 output
+matches native artwork size and placement within 0.35 pt and stroke bounds
+within one pixel at 96 PPI. Native printer selection, trays, system dialog
+results and exact driver encoding remain browser or printer dependent.
+
+These tests do not establish pen parity for all geometries and transforms, or
+native parity for selection boundary cases, the full gradient widget,
+and docking. The pointer replay does not cover changing modifiers mid-drag,
+zoom near scroll bounds, precision touchpads or platform selection decorations.
+
+
+### Embedded textures in project files
+
+The archived Windows app does not expose a texture import command, but its
+PIM reader accepts a texture in either the scene background or a pen brush.
+These records contain a Qt pixmap marker and a PNG ending at IEND, not a
+length-prefixed blob. The browser now reads the texture without a canvas
+conversion. A one-bit bitmap is tinted with the brush color. An ordinary
+color pixmap retains its own RGB and alpha. Tiling repeats both axes and
+uses Qt's 16.16 span starts and steps for ordinary affine transforms.
+A projective span steps both texture numerators and the homogeneous divisor
+independently. If the divisor reaches exactly zero while stepping, the
+renderer advances it once more without moving the numerators. If the span
+begins with zero, its first sample instead uses a reciprocal of one. This
+distinction changed 5,052 pixels in the diagonal-horizon export before the
+fix. The regular perspective, interior horizon and first-sample horizon
+cases now match the original PNGs byte for byte.
+
+Save As writes the same normalized PNG bytes as the original in the paired
+cases. This includes Qt's premultiplication round trip, conversion of indexed
+paper to RGB, the normal palette order for black-and-white textures, and the
+unused bits in a partial one-bit row. On reopen the saved texture still
+renders identically in all six browser cases. This does not establish exact
+handling of unusual image metadata, extreme projective coordinates or every
+external PNG encoding.
+
+The unchanged executable under Wine 10 opened six synthetic inputs. Each
+case includes the original input, the downloaded PNG, the native Save As
+file and hashes in the [capture manifest](../../../../_work/test/Pollock2/native-reference/texture/capture.json).
+All six browser PNGs and all six browser Save As files match the native
+files byte for byte.
+
+```sh
+node _work/test/Pollock2/texture-probe.mjs /tmp/pollock2-texture
+BASE_URL=http://127.0.0.1:8765/ node _work/test/Pollock2/browser-textures.mjs
+```
+
+Set `PLAYWRIGHT_MODULE` to an absolute Playwright module path if it isn't
+installed as a Node dependency. The PNG reader uses the existing pako 2.1.0
+inflate distribution with its wrapper adapted to ESM, as for the deflate
+module. See the [license](../../../_runtime/pako/LICENSE.txt).
+
+The [gradient swatch replay](../../../../_work/test/Pollock2/native-reference/gradient-color-drop/README.md) matches two Windows scene PIMs byte for byte. Dropping on the gradient strip adds a stop. Dropping onto a handle replaces its color without changing selection. Hover previews do not commit, and the swatch still opens the color chooser when clicked.
+
+The [gradient zoom replay](../../../../_work/test/Pollock2/native-reference/gradient-zoom/README.md) matches a Windows PIM with stops added at 0.375 and 0.625. It also checks native viewport centering, Home/Right/End navigation, the 400 → 476 → 400 percent wheel sequence, and the numeric zoom step.
+
+The [gradient selection replay](../../../../_work/test/Pollock2/native-reference/gradient-selection/README.md) matches five Windows PIMs. It covers a marquee wholly below the handles, an edge-only handle hit, temporary overlap, permanent replacement when released at an occupied position, and Shift-click after deleting the current stop.
+
+The [gradient double-click replay](../../../../_work/test/Pollock2/native-reference/gradient-double-click/README.md)
+matches four Windows PIMs. A matching second press creates the stop immediately and
+starts its drag. A second press one pixel away uses the ordinary click action.
+
+The [seeded generation replay](../../../../_work/test/Pollock2/native-reference/seeded-render/README.md) matches five Windows PIMs byte for byte, including automatic points, custom count and width ranges, fixed versus random axes, and Undo/Redo. Qt updates a spin box's value on every valid keystroke. Replacing a maximum of 900 with `45` when the minimum is 45 first lowers both bounds to 4. The next digit raises only the maximum to 45. The port now applies that sequence while typing, before either field loses focus.
+
+The [Rendering range replay](../../../../_work/test/Pollock2/native-reference/range-controls/README.md) matches 16 Windows count, width, and point values after vertical and horizontal wheel input, Ctrl-wheel, and Page Up / Page Down. It also reproduces the Windows project download byte for byte after Render and Save As.
+
+The [gradient component replay](../../../../_work/test/Pollock2/native-reference/gradient-colorline/README.md) matches four Windows PIMs for RGB and HSV track gestures, grouped alpha edits, and a numeric alpha edit after an HSV gesture. It also verifies an original limitation in both apps. The first opening of the brush editor shows its default gradient even when the scene renders the imported one.
+
+The [Scene size replay](../../../../_work/test/Pollock2/native-reference/scene-size/README.md)
+matches five Windows Save As files. A blank width or height restores its last
+valid value at acceptance. A literal zero still applies. Page Up and Page Down
+step the focused size by ten, a regular wheel notch steps it by one, and Ctrl
+steps by ten. The replay also opens one of the browser downloads and verifies
+the stored dimensions in the Scene dialog.
+
+The [Rendering shortcut replay](../../../../_work/test/Pollock2/native-reference/render-shortcuts/README.md)
+verifies Ctrl+R, Ctrl+Shift+S, and Ctrl+S while a Count or Width field has focus.
+Ctrl+A is still a text-editing command in those fields. The three generated
+PIMs match Windows byte for byte.
+
+The [typed brush replay](../../../../_work/test/Pollock2/native-reference/brush-draft/README.md)
+matches four Windows field values and PIMs and two PNG exports. Enter in the
+editable palette leaves unlisted text available for QColor parsing, so a typed
+\`transparent\` stroke stays transparent. A listed color such as \`blue\` becomes
+its hex value. The old browser export changed 1,873 pixels of the transparent
+case by drawing the stroke in opaque black.
+
+The [active gradient brush replay](../../../../_work/test/Pollock2/native-reference/gradient-brush-draft/README.md)
+verifies that editing the Rendering color text leaves the gradient selected
+until a listed color is activated. An unlisted hexadecimal text with Enter
+and a transparent draft without Enter both produce gradient strokes. Exact
+listed \`blue\` switches to a solid stroke. All four PIMs and both PNGs match the
+Windows exports byte for byte with Pad Spread explicitly selected.
+
+The [Scene gradient and chooser replay](../../../../_work/test/Pollock2/native-reference/scene-gradient-chooser/README.md)
+verifies chooser cancellation and reopening, and that accepting a color while
+Gradient is selected reopens the gradient editor. Enter in the Scene color
+field applies Scene after resolving the palette text. If Enter opens the
+nested gradient editor, Scene applies after it closes with Cancel or OK.
+The six PIMs and three PNGs match the Windows originals byte for byte.
+
+The [Rendering chooser replay](../../../../_work/test/Pollock2/native-reference/rendering-chooser/README.md)
+verifies Ctrl+T from the Color and Width fields, chooser recall after Cancel,
+and the transition from an active gradient through the nested editor to a
+conical stroke. A listed blue brush initializes the chooser to opaque blue and
+renders a solid stroke. Three PIMs and two PNGs match the Windows files exactly.
+
+The [Rendering Layer shortcut replay](../../../../_work/test/Pollock2/native-reference/layer-chooser/README.md)
+verifies Ctrl+T, Ctrl+R, and Ctrl+Shift+S from the closed Layer dropdown. The
+selected Layer_1 receives the linear, conical, and solid strokes. Three PIMs
+and two PNGs match the Windows files byte for byte.
+
+The [Layer popup and direct Save replay](../../../../_work/test/Pollock2/native-reference/layer-popup/README.md)
+verifies Ctrl+S writes the current project from the focused closed selector.
+An open popup stays open and consumes Ctrl+T, Ctrl+R, Ctrl+Shift+S, and Ctrl+S
+in both Windows and Chromium. Three PIMs and one PNG match Windows byte for byte.
+
+The [inline palette completion replay](../../../../_work/test/Pollock2/native-reference/brush-completion/README.md)
+verifies typed prefixes, suffix selection, case preservation, Backspace, and
+pasting without completion. A completed palette name can switch an active
+gradient to a solid brush. Five PIMs and two PNGs match the Windows files byte
+for byte.
+
+The [selected brush text replay](../../../../_work/test/Pollock2/native-reference/brush-selected-paste/README.md)
+verifies that Enter resolves selected pasted text to the previously typed
+palette match. With a bare caret the pasted draft remains active. Typing an
+unmatched draft clears the palette match. Five PIMs and two PNGs match the
+Windows files byte for byte.
+
+The [fresh brush field replay](../../../../_work/test/Pollock2/native-reference/fresh-brush-paste/README.md)
+verifies the initial completion before any palette typing. Enter with selected
+text opens the gradient editor even when the selection contains a complete
+color name or hex value. A partial paste with a bare caret stays in the Color
+field. Five PIMs and two PNGs match the Windows files byte for byte.
+
+The [numeric draft step replay](../../../../_work/test/Pollock2/native-reference/range-draft-steps/README.md)
+verifies that arrows, Page Down, and the wheel restore the last valid number
+from an incomplete draft. A subsequent arrow steps from the restored value.
+Fifteen Rendering and Scene field values match Windows. The PIM and
+599 × 601 PNG match byte for byte.
+
+The [spinner button replay](../../../../_work/test/Pollock2/native-reference/spinner-steps/README.md)
+verifies mouse clicks on blank drafts, short holds, the first repeat, and
+release in Rendering. The first click on an incomplete draft restores the
+last valid number. Seven native field values match Chromium, and the PIM
+and PNG match byte for byte.

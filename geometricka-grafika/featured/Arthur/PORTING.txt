@@ -1,0 +1,125 @@
+# Arthur static port
+
+The Chromium acceptance test passes. For the English `en_black&white1.pro` preset, the browser and the original Windows application produced byte-identical BMP exports at load, after repeat on the populated picture, and after clear and repeat with the stored seed. The live information evaluation text export also matched byte for byte. These comparisons cover the captured workflow, not all presets or desktop presentation.
+
+Arthur (ART Happening by Using Rules) composes square symbols into geometric abstract pictures using a construction grammar, global evocation constraints, symmetry, and seeded randomness. It evaluates pictures with information and pattern metrics and searches for a maximum of a user expression.
+
+Original: Petr Machala, March 2002, C++Builder/VCL and Win32 GDI. The original help credits Mgr. Tomáš Staudek as thesis supervisor. Port: OpenAI Codex, 2026-11-03; translation to static HTML/JavaScript, software pixel buffers, and browser file handling. Original authorship and the original distribution terms remain in the bundled help's About topic. The original executable supplied the paired reference exports during native verification.
+
+## Source mapping
+
+Read-only sources: `_work/extracted/geometricka-grafika/featured/Arthur/source/arthur_src/`.
+
+| Original | Port |
+| --- | --- |
+| `sdiapp.cpp` | `index.html` and module startup in `port/SDIMain.js` |
+| `SDIMain.cpp`, `SDIMain.h` | `port/SDIMain.js` event handlers; `port/SDIMain.files.js` binary streams and import/export |
+| `SDIMain.dfm` | `port/SDIMain.dfm.json`, decoded from the embedded TPF0 stream; original control order, coordinates, dimensions, captions, ranges, limits, and event IDs |
+| `Unit1.cpp/.dfm`, `Unit3.cpp/.dfm` | New symbol/picture dialogs in `SDIMain.js`; decoded form records retained as JSON |
+| `Unit2.cpp/.h/.dfm` | `port/Unit2.js`: persistent bitmap, deferred repaint flags, per-cell painting, pixel transforms, grid, axes, BMP export |
+| `Unit4.cpp/.h` | `port/Unit4.js` in original function and statement order; header models in `port/models.js` |
+| `Unit5.cpp/.h` | `port/Unit5.js` in original function and statement order; thread lifecycle in `models.js` |
+| `Unit6.cpp/.h/.dfm` | `port/Unit6.js`: information, pattern, search result tables, editable constants, selected levels, export |
+| `Unit7.cpp/.h/.dfm` | In-page message dialogs in `SDIMain.js`, using the original language strings |
+| Borland RTL/STL and GDI primitives | `port/runtime.js`, software BMP/pixel operations |
+| `arthur.txt`, `cz/`, `en/` | Original Windows-1250 language files fetched at runtime. Archived WinHelp, topic trees and indexes build the modeless viewer in `port/HelpWindow.js` and `port/help-data/`. |
+| File listing | `port/manifest.json`, generated from the supplied data; file contents fetched from relative `app/` URLs |
+
+The test-directory `translate.py` is the local, restricted C++-to-JS translation helper used for Unit4/Unit5. It preserves operator precedence and distinguishes integer/double expressions, explicit casts, value copies, references, sorted map iteration, and pointer offsets. It is not a runtime dependency. `inspect_dfm.py` documents how the binary form streams were read. All application dependencies are local vanilla ES modules.
+
+## Feature checklist
+
+There are no application menus in the supplied form. All seven tabs and all visible application buttons are present.
+
+| Controls / original IDs | Status and behavior |
+| --- | --- |
+| Project: `Button27/28/30` | ✔ New/Open/Save `.pro`, original confirmations and save prompt on Exit |
+| Project: `Edit1/2`, `RichEdit3`, `Label64/65` | ✔ Author/title/description, original length limits, creation/revision dates |
+| Symbols: `Button31/32/33/35` | ✔ New monochrome symbol; open `.sym`/Windows `.bmp`; save `.sym`; confirmed deletion with picture indices and preferences adjusted |
+| New symbol dialog | ✔ ASCII alphanumeric name, nonempty/positive validation, size locked when symbols already exist; original labels/defaults/length limits |
+| Symbols: `ListView1` | ✔ Number/name/brightness/preference, previews, selection, Ctrl/Shift multiselection on Symbols tab, Delete and right-click deletion |
+| Symbols: `TrackBar3/4/5` | ✔ Byte H/S/L, hue/saturation disabled for textures; texture brightness changes the descriptor without recoloring its pixels |
+| Symbols: `CheckBox1..6` | ✔ Horizontal/vertical/diagonal symmetries and 90°/180° rotation attributes |
+| Symbols: `ComboBox1/13`, `Image1/4` | ✔ Edge choice, exact/predominant edge, sample bitmap pixel, right-button preview panning, edge-color dialog |
+| Picture: `Button5/9/10` | ✔ New/Open/Save `.obr`; optional import of included symbols; original missing-symbol warning and dimension checks; New/Open retain the Rendering region only when symmetry is unchanged |
+| New picture dialog | ✔ Both positive dimensions; pixels per symbol locked when symbols exist; original four-character inputs |
+| Picture: `ComboBox4/5/6` | ✔ Nine symmetry options, five placement/rotation modes, four color actions; enabled states and region choices follow symmetry |
+| Picture: `ComboBox3/10/11`, `Image2` | ✔ Placement with/without symmetry, flip, rotation and transformed symbol preview |
+| Picture: `TrackBar6/7/8`, `Image3` | ✔ Background H/S/L and color swatch; original deferred background repaint |
+| Picture window | ✔ Left-button placement, right-button removal, existing-cell overwrite policy, symmetry partners and source transformation order |
+| Construction: `RichEdit1`, `Button1/15/16/17` | ✔ Edit/verify/new/open/save `.kon`, native terminal line handling, original two-pass LL parser, comments, probabilities, guards, variables, stack brackets, error position/text |
+| Construction terminals | ✔ All ten terminals in each language, absolute/relative/direction movement, fixed/evoked/random colors and symbols |
+| Evocation: `TrackBar9..12`, `ComboBox8/9/12/14` | ✔ Preference, brightness, contrast, coloring, and priority permutation; source tie/filter behavior |
+| Evocation: `Button3/18/19/20` | ✔ Default preference, New/Open/Save `.evo`; load preferences or settings only |
+| Rendering: `ComboBox2`, `CSpinEdit2`, `CheckBox7..10` | ✔ Region, iteration depth (0..1000000), periodic movement, overwrite, current display, repeat last random sequence |
+| Rendering: `Button6/37/21/22/23` | ✔ Render/Stop/New/Open/Save `.gen`, stored seed, region-compatibility warning |
+| Evaluation: `ComboBox15/7/16`, `TrackBar13` | ✔ Information/pattern choice, color-component tolerance (0..100), index-and-orientation/index-only matching |
+| Evaluation: `Edit5`, `CSpinEdit3` | ✔ Optimization expression and search depth (1..1000000); original expression parser/domain limits |
+| Evaluation: `Button7/8/4/38/24/25/26` | ✔ Evaluate/Search/Stop/Results/New/Open/Save `.hod`; retain best search picture and results |
+| Results | ✔ Nonmodal window with original form geometry; original information/symbol table, pattern levels/blocks, search table, c_M/t_ref validation and updates, level selection and recalculation, resizable columns and fixed-column Windows-1250 `.txt` export |
+| Main `Button2/11/12/13/14` | ✔ Clear/Show/Save BMP/Grid/Axes; reversible pixel inversion, size errors, export without overlays |
+| Main `Button34/39`, F1 | ✔ Exit/save confirmation and Help; all 15 original help topics in both languages, including About text |
+| Editable comboboxes | ✔ Native suggestion-backed text inputs, original text limits, index lookup and invalid-selection byte conversion |
+| Disabled states | ✔ Settings and affected picture controls disabled while work runs; tabs and Show/Help/Exit remain available; appropriate Stop enabled |
+| Open/save dialogs | ✔ Bundled presets fetched on selection, local file input, downloads with original extensions; browser-local saved files merged into subsequent file listings, with a replacement prompt for existing names |
+
+## Primitive-level translation
+
+- **RNG:** Borland `srand`/`rand`, unsigned 32-bit `seed = 22695477 * seed + 1`, result `(seed >>> 16) & 32767`, RAND_MAX 32767. The original executable’s linked `srand` stores the seed and calls `rand` once before returning (call at `0x503330` to `0x503344`), so the first sample is discarded. Time seed uses whole seconds; repeat uses the stored seed. Multiple-rand arguments use Borland's right-to-left argument evaluation. No `Math.random` is used.
+- **Integers:** 32-bit wrapping addition/subtraction/multiplication, truncating integer division, signed remainder, byte wrapping and little-endian serialization. `Math.imul` avoids double multiplication precision loss. Explicit reference outputs and pointer-offset views preserve source updates.
+- **Floats:** C++ `double` is JS binary64. Source arithmetic, thresholds, half-up byte rounding, guard checks, `cos(x-pi/2)` for sine, and exponent implementation are retained. Native x87/libm last-bit differences are a platform limit below.
+- **Colors:** Exact Arthur byte-HSL conversion functions, including 255 hue endpoints and source rounding. Win32 TColor byte order is decoded explicitly. BMP palettes, bottom-up/top-down rows, 1/4/8/16/24/32-bit pixels and RGB/bitfields/RLE inputs are handled without browser image decoding. Five/six-bit channels use GDI bit replication, not approximate normalized scaling.
+- **Raster:** Opaque software RGBA buffers; no Canvas path drawing, interpolation, antialiasing, or alpha-dependent image processing. Flips/rotations and symmetry color actions retain the exact source loops. Grid and axes invert stored pixels and `LineTo` excludes its endpoint. A persistent display bitmap retains deferred repaint behavior and stale pixels until the original Show/repaint operations occur.
+- **Collections:** `std::map` iteration is lexicographic over ASCII grammar names; vectors copy value objects, preserve insertion order and resize defaults. Original evaluation heapsort is translated literally. Sort/unique elsewhere only processes numeric values whose equal entries are interchangeable.
+- **Encoding/format:** Windows-1250 text, CRLF saves, TDateTime doubles, all original binary fields and settings. New BMPs use 32-bit BI_RGB; unchanged bundled symbol BMP payloads are retained. No JSON substitute is used for project or schema downloads.
+- **Threads:** Unit5 methods are resumable generators. Checkpoints allow browser input/Stop while retaining statement order, RNG calls, iteration counts, and source termination tests. Drawing is accumulated in the persistent bitmap and presented when the browser regains control.
+- **Errors/quirks:** Original app messages are loaded verbatim. Parser failures, out-of-region drawing, missing symbols, failed evocation and undefined expressions remain failures. Source bugs are intentionally retained, including the middle row left untouched by odd-sized central/180° transforms, hue-distance-128 wrapping to zero, optimization division falling through into exponentiation, and generic memory-error reporting for division by zero in an axiom. With seed 42, `marsmile.pro` reaches the original out-of-region error 26; the test expects this instead of repairing the preset.
+
+For WinHelp record layout and GDI bit expansion, the primary-source references consulted were [Wine's WinHelp reader](https://github.com/wine-mirror/wine/blob/master/programs/winhlp32/hlpfile.c) and [Wine's DIB primitives](https://github.com/wine-mirror/wine/blob/master/dlls/win32u/dibdrv/primitives.c). No external code, package, image, or runtime was downloaded into the port.
+
+## Remaining platform differences and verification limits
+
+1. Browser windows, dialogs, editable suggestion lists, font metrics, focus/selection painting, and color picker replace VCL/Win32 chrome. Native desktop window movement/minimization and closing the browser itself cannot be implemented by a static page. Exit hides the application windows; reload starts it again. The browser's own unload confirmation replaces the OS close confirmation when navigating away.
+2. JS transcendental functions and binary64 intermediates can differ in final bits from extended Borland x87 registers. The [paired information-results replay](../../../../_work/test/Arthur/native-results-input/README.md) matches 35 numeric edits and caret positions and 16 byte-identical reports, including unfinished exponents, rejected overflow and large-number formatting. Metric text uses the browser locale for its decimal separator. Other native locales and OS-dependent date presentation remain outside that comparison.
+3. Thread scheduling, Stop latency, memory ceilings, and refresh cadence are browser-dependent. There is no native VCL synchronization loop or GDI device context. The paired overlay test covers the displayed grid, straight and diagonal axes separately and as pairs, and overlay removal on export for one preset. It does not certify GDI rasterization at other sizes, DPI settings, or devices.
+4. Browser-selected paths are filenames, not arbitrary desktop paths. Saves download and persist in localStorage as required by the shared guide; quota/storage failures show the original save-error message. Replacement confirmation checks browser-local saved names case-insensitively, including the default extension. It cannot inspect existing files in an OS downloads folder. Native filesystem locations and OS disk capacity cannot be reproduced. Newly encoded BMP headers/bit depth may differ from the display-device-dependent TBitmap output, while preserving the Windows BMP format and opaque RGB pixels.
+5. The English and Czech WinHelp manuals retain all fourteen named topics, links, tables, bold and italic runs, and original keyword destinations. The viewer adds the archived Contents tree and implements Summary, Back and language-specific Print. In-page geometry and fonts approximate WinHelp. Native system menus, bookmarks, annotations, and full-text search are not implemented. Wine did not respond to Arthur's Help button or F1, so the [paired manual replay](../../../../_work/test/Arthur/native-help/README.md) opens the unchanged HLP in Wine WinHelp and verifies navigation separately from the launch action.
+6. Undefined native behavior (uninitialized stack values or invalid pointers) has no unique result to reproduce. Model defaults are explicit; an invalid direct image/edge access reports an access-violation dialog, while operations caught by the original thread/file handlers use their original app-level error text.
+
+## Verification
+
+Run from the repository root:
+
+```sh
+node _work/test/Arthur/core.mjs
+node _work/test/Arthur/dom.mjs
+node _work/test/Arthur/browser.mjs
+node _work/test/Arthur/compare-native.mjs
+node _work/test/Arthur/compare-overlays.mjs
+node _work/test/Arthur/compare-search.mjs
+node _work/test/Arthur/compare-search.mjs --tie
+node _work/test/Arthur/compare-manual-save.mjs
+node _work/test/Arthur/compare-construction-lines.mjs
+node _work/test/Arthur/compare-picture-region.mjs
+```
+
+The browser test requires an already-running static server. It takes the server root from `process.env.BASE_URL || 'http://localhost:8765/'` and never starts a server. For another existing server, use `BASE_URL=http://localhost:<port>/ node _work/test/Arthur/browser.mjs`. Fixtures and screenshots resolve relative to the test script, independently of the working directory.
+
+- **Node core PASS:** hand-derived zero-seed values and 400 independent BigInt RNG recurrence checks; integer truncation/remainder/overflow; HSL values; bitmap transforms/color actions; GDI channel expansion; source expression and matching quirks; persistent/deferred pixel painting; reversible grid.
+- **Bundled formats PASS:** all 17 projects and project round trips; all 44 `.sym` and 24 `.bmp` files; all 12 construction grammars in their supplied language; all four `.obr` pictures and four `.hod` schemas with round trips; exact generation-schema bytes; both WinHelp files (15 topics each).
+- **Algorithms PASS:** render paths for all 17 project presets (including the expected `marsmile` error), both evaluation algorithms on a hand-checkable picture, and a three-iteration maximum search.
+- **DOM smoke PASS:** module startup, both languages, control text and option counts, bundled English project open, syntax verification, rendering, symbol selection, nonmodal evaluation results/table creation. This uses a small test-only DOM stub and is not visual/browser verification.
+- **Static syntax PASS:** `node --check` on application modules.
+- **Chromium acceptance PASS:** project loading, rendering, evaluation, search, BMP upload and placement, project/BMP downloads, both languages, Help, and screenshots. The earlier fixture-path error was fixed by resolving inputs and screenshots relative to the browser test module.
+- **Paired Windows/Chromium export comparison PASS:** `compare-native.mjs` checks the exports in `_work/test/Arthur/native/`. The three 480 × 480 BMPs match every RGB pixel and every byte, including the headers. The 5,376-byte live evaluation export also matches exactly.
+- **Paired Windows/Chromium search comparison PASS:** The seed-zero search for `I` on the English `en_black&white1.pro` preset rated three distinct candidates. Both apps reported the maximum 1776.8117 and exported byte-identical result tables and best-picture BMPs. The separate core test verifies that the second candidate wins and is restored after the third. A second paired replay for constant expression `1` saves exactly six table rows and keeps the first of three tied candidates, matching both Windows exports byte-for-byte. See `_work/test/Arthur/NATIVE-SEARCH.md` for the native capture and replay.
+- The [paired Pattern evaluation replay](../../../../_work/test/Arthur/native-pattern-levels/README.md)
+  matches ten Windows reports byte for byte. It covers keyboard and
+  pointer level selection, the blank table with every level disabled,
+  and pending changes surviving a close and reopen until Recalculate.
+- **Paired Windows/Chromium overlay comparison PASS:** `compare-overlays.mjs` compares eleven 480 × 480 canvas crops pixel for pixel. Baseline, Grid, Axes, Grid and Axes together, both diagonals, all four individual axes, and the states after saving and switching off the overlays all match. Saving with both overlays on yields the same exact BMP as saving the baseline, and leaves the overlays displayed. The native three-pixel diagonal pen covers four columns per scanline with a half-pixel left bias, accounting for the 956 differences in the previous port.
+- **Paired Wine/Chromium manual save PASS:** Picture placement with flip, rotation and symmetry, then right-click removal, produced byte-identical BMPs before and after overwrite. Declining an explicit or extensionless existing name preserved the first image and kept the chooser open. Confirming a case-only basename alias replaced the entry. The separate editable OBR export also matched byte for byte. See `_work/test/Arthur/native-manual-save/README.md`.
+- **Paired Wine/Chromium construction lines PASS:** Six standalone KON downloads match the original byte for byte, including terminal blank lines, an empty editor, a typed unterminated line, and both reopen cases. Two PRO exports match after excluding the live timestamps. Embedded Description and Construction preserve terminal lines and add a single CRLF only when the nonempty text is unterminated. See `_work/test/Arthur/native-construction-lines/README.md`.
+- **Paired Wine/Chromium picture replacement PASS:** Loading another both-axes picture retained the bottom-right Rendering region. Loading a no-symmetry picture and creating a fresh no-symmetry picture each reset the region to the entire picture. Four GEN and three BMP downloads matched byte for byte. See `_work/test/Arthur/native-picture-region/README.md`.
+
+To reproduce the native overlay reference, open the English `en_black&white1.pro` preset and click Show. Keep the 480 × 480 picture fully visible and unobscured at 100% Windows scaling. In `_work/test/Arthur/`, use `Capture-OverlayCrop.ps1 -ArthurProcessId <pid> -State <state>` from Windows PowerShell to capture the picture window at client offset (1, 1). Capture `base`, turn on Grid and capture `grid`, then turn on Axes and capture `grid-axes`. With both still on, use the result picture's Save button and write `native/overlay-export.bmp`. Capture `after-save`, turn off Grid and capture `axes`, then switch Picture → Symmetry to “both diagonals” without toggling Axes and capture `diagonals`. Switch off Axes and capture `cleared`. Turn Axes back on and step the symmetry selector through “horizontal axis,” “vertical axis,” “backslash diagonal,” and “slash diagonal,” capturing `horizontal`, `vertical`, `backslash`, and `slash` respectively. Run the paired comparison against those files. To run the same browser regression without comparing fresh native crops, pass `--browser-only`; it still requires the baseline `native/bundled.bmp`.

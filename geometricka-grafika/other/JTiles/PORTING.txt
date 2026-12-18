@@ -1,0 +1,625 @@
+# JTiles port
+
+Verified in Chromium against the unmodified Swing application running in CheerpJ. Project files passed in both directions. Follow-up checks for the Color Code, RGB channel fields, filter sliders, history shortcuts, Gradient color axes, the Sinus step editor, palette navigation and the split pane also ran the unchanged JAR under stock desktop Java 8.
+
+## Tool and source mapping
+
+JTiles creates a rectangular grid of rounded tiles, modifies it through five filters, changes tile/background colours, keeps project history, saves Java-serialized `.jtp` projects and exports PNG. The original is Java/Swing, from `_work/extracted/geometricka-grafika/other/JTiles/jTiles/src/`.
+
+The output directory contained only the original launcher and `app/`, with no prior static-port draft. Those original files were left untouched.
+
+| Original source | Port |
+| --- | --- |
+| `model/Tile.java`, `TilesModel.java`, `TileAlign.java`, `TileFillStyle.java` | Same paths and class names under `port/model/`, with `.js` extensions; same model fields, defaults, copies, reset flags and iteration order. |
+| `model/Gradient.java` | `port/model/Gradient.js`; preserves the unused, empty filter stub. |
+| `filters/Filter.java`, `FilterList.java` | `port/filters/Filter.js`, `FilterList.js`; Java interface becomes the shared label/settings dispatch methods. Same five filter instances in the same order. |
+| `filters/RandomColor.java`, `RandomSize.java`, `Gradient.java`, `LightGradient.java`, `Sinus.java` | Matching `port/filters/*.js` classes and algorithm methods. Their nested Swing `SettingsDialog` classes and `SinusPanel` are translated in `port/gui/FilterDialogs.js`. |
+| `project/History.java`, `HistoryItem.java`, `Project.java` | Matching `port/project/*.js`; `Serialization.js` supplies Java Object Serialization and `Project.js` adapts file selection/downloads. |
+| `gui/Main.java`, `Commands.java`, `CommandPanel.java`, `PaintPanel.java` | Matching `port/gui/*.js`; same action commands, menus, groups, model painting and project transitions. |
+| `gui/Dialogs.java`, `NewDialog.java`, `ResetDialog.java`, `ProjectGroup.java`, `ToolsGroup.java`, `FiltersGroup.java` | Matching `port/gui/*.js` files. |
+| Standard Java primitives / Swing chooser | `port/Java.js`, `port/gui/ColorModel.js`, `port/swatches.json`. The palette is the standard Swing 279-swatch table, extracted using an independent JDK-only test probe. |
+| Swing layout / application entry | `port/style.css`, `index.html`. No installation, CDN or build step for the port. |
+| ImageIO PNG export | `port/PngWriter.js` and bundled pako DEFLATE. |
+
+Icons are loaded from `app/jTiles/images/icon.png`. There are no bundled project presets, image-input features or directory-listing features in the original. Documentation screenshots are reference images, not projects that the program can load. User projects are selected/downloaded files, not files the original writes alongside itself; no application configuration persistence is needed.
+
+## Feature checklist
+
+A check means implemented from source. See verification below for the workflows exercised in Chromium.
+
+| Menu / control | Status and source behavior |
+| --- | --- |
+| Startup | ✔ Empty project, disabled save/export/history/tools/filter controls, `jTiles` title. |
+| Horizontal split / scrolling | ✔ Initial divider at 300; commits drag resizing on release, as `continuousLayout=false`, preserving the grab point and desktop Metal pane minimums; scrollable command groups and artwork. The bitmap is limited to the visible viewport, independently of document size. Native geometry caveat below. |
+| Menu keyboard and pointer navigation | ✔ F10, Alt+P/H/N, arrow wrapping, hover, disabled rows, duplicate mnemonics, and shortcut dismissal. Menus open on mouse press, switch headings during a drag, and run the command on release. [Paired menu replay](../../../../_work/test/JTiles/native-menu/README.md) matches 59 states and three exact PNG exports. |
+| Projekt → Nový; project-group Nový; Ctrl+N | ✔ Save/discard/cancel guard; modal `Nový projekt`; project title and canvas dimensions updated only on successful new-project input. |
+| New-project fields | ✔ `Název:` = `Bez názvu`; rows/columns 40/40; width/height 15/15; spacing 2; margin 10; corners 6. Text fields select all on focus. OK, close, Escape. |
+| New-project validation | ✔ Strict Java signed 32-bit integer parsing, Java trim for a nonempty name. Does not add positivity/range validation absent from the original. `Chybný vstup!` for invalid input; negative array dimensions produce an exception message. |
+| Projekt → Otevřít; project-group Otevřít; Ctrl+O | ✔ `.jtp`, including native Java streams, references, enum values and ARGB colours. Also accepts the original Swing Recent palette's inherited ColorUIResource values ([paired import and resave](../../../../_work/test/JTiles/RECENT-IMPORT-PARITY.md)). Preserves the original failure to update project name/title or preferred canvas size on open. Export shortcuts are handled after the selected read finishes, with the original error recovery. |
+| Projekt → Uložit; project-group Uložit; Ctrl+S | ✔ Java Object Serialization, original serialVersionUIDs, `.jtp` suffix, default `<project name>.jtp`, unchanged project name after save. Save is disabled after success. Native file chooser/overwrite limitations below. |
+| Projekt → Exportovat obrázek; Ctrl+E | ✔ Model-sized PNG with streamed rows, full-image clipping, and painting independent of the displayed panel size. The filename starts empty and gains a `.png` suffix. Invalid dimensions produce an exception. Images that exceed the original signed raster size are rejected before allocation, and the JTP project remains editable. [Paired export recovery](../../../../_work/test/JTiles/EXPORT-LIMIT-PARITY.md) |
+| Projekt → Konec; Alt+F4 / browser close | Partially: app save/discard/cancel flow and hiding the exited application are implemented. Browser-tab closing constraints below. |
+| Historie → Zpět / Znovu; Ctrl+Z / Ctrl+Y | ✔ Original snapshots, branching, enabled-state transitions, and 20-entry overflow bug. Ctrl+Z and Ctrl+Y require the exact unshifted Ctrl shortcut. Keeps stale history-menu states when `setModel` clears history without updating those menus. |
+| Nápověda → Nápověda online; F1 | ✔ Opens the exact original URL: `http://www.stud.fit.vutbr.cz/~xkysel07/vin/help/`. No replacement with local documentation. |
+| Nápověda → O Programu | ✔ Original title, icon, OK/Cancel and text: `Program pro tvorbu kachlových grafik` / `Antonín Kyselák, FIT VUT v Brně`. |
+| Změnit barvu pozadí | ✔ Initial colour is the current background; creates the original history item on OK. |
+| Změnit barvu dlaždic | ✔ Chooser starts at black, regardless of existing tile colours. Replaces every tile's ARGB colour on OK. |
+| Colour chooser | ✔ Swatches and Recent with Swing-style keyboard navigation; HSV, HSL, RGB, CMYK; channel sliders/spinners (an empty draft restores the previous value), axis radios retained when another colour model changes the colour, mouse colour planes, alpha/transparency, RGB hex code, preview, OK/Cancel/Reset. Enter commits an edited one-to-six-digit Color Code without closing the chooser. Non-hex typing is rejected, and an empty draft can be reverted before cancelling. Same native palette and float/truncation colour models. Uses in-page toolkit widgets; native appearance/focus caveat below. |
+| Obnovit vybrané hodnoty | ✔ Four initially unchecked boxes: colour, size, alignment, fill; OK, Zrušit, close. No added Escape/default-Enter binding. Even zero selected flags creates the original history snapshot. |
+| Filter selector / description / Použít | ✔ Original ordering and verbatim Czech descriptions, read-only wrapped description, disabled startup state. Selector opens on focus when browser user-activation permits. |
+| Sidebar keyboard controls | ✔ New, Reset, Apply and Save use Space to open their dialogs. Enter leaves the focused command idle. Tab and Shift+Tab wrap between New and Apply. [Paired workspace replay](../../../../_work/test/JTiles/native-workspace-keys/README.md) |
+| Random Color | ✔ Hue-only checkbox and slider 0–256; optional minimum/maximum brightness sliders 0–256, coupled limits and swatches. Persistent filter settings, initially unrestricted hue/brightness. OK, Zrušit, Escape. |
+| Random Size | ✔ Coupled size sliders 0–300, initial 0/300. Metal-style mouse track steps and repeat. Retains the initial maximum readout bug (`0 %` until the slider changes). Persistent limits. OK, Zrušit, Escape. |
+| Gradient | ✔ Two initially white colour panels; Horizontálně initially selected / Vertikálně; persistent colours and direction. Truncated per-channel step, including missed endpoint and division-by-zero behavior. OK, Zrušit, Escape. |
+| Light Gradient | ✔ Optional min/max brightness 0–256, coupled limits/swatches, `Měnit nasycení`, `Otočit`. The saturation checkbox remains ineffective because the source calls `changeAlpha`, not its unused `changeBrightness`. OK, Zrušit, Escape. |
+| Sinus: Hlavní nastavení | ✔ Amplituda, Perioda, Počátek, Posun sliders 0–256; original scaling, persistence, float arithmetic; 200×174 aliased one-pixel preview. |
+| Sinus: Nastavení akcí | ✔ Obarvit + initially white colour panel, Zeslabit, Zmenšit, Přechod; Počet kroků 1 through row count, initially disabled/1. The spinner parses and displays numbers in the browser's locale using Java 8 rules. Enter commits a pending edit without applying the filter, and both kinds of arrows commit before stepping. Invalid edits revert on blur or OK. Escape restores a pending draft before it can cancel the dialog. Action boxes/colour/steps reset on every dialog opening, as in the source. |
+| Save-change prompt | ✔ `Projekt byl změněn, přejete si změny uložit?` / `Uložit?`; `Uložit projekt`, `Zahodit změny`, `Storno`; Storno initially focused. Tab cycles only the three choices. A cancelled save aborts the guarded operation. [Paired save-guard replay](../../../../_work/test/JTiles/SAVE-GUARD-PARITY.md) |
+| Open/save failures | ✔ Original messages `Nelze otevřít projekt!` / `Nelze uložit projekt!`, title `Chyba`. Algorithm/toolkit exceptions are displayed with their Java exception name/message instead of disappearing into a browser console. |
+
+## Primitive-level translation
+
+- **RNG:** `Java.js` implements the 48-bit `java.util.Random` LCG, signed `nextInt`, bounded rejection/power-of-two paths, `nextFloat` and `nextDouble`. Each random filter owns one instance for the whole session. Random Color draws brightness, hue (only when unrestricted), then saturation; Random Size draws once per tile, row-major. Default instances remain time seeded. Cross-process wall/monotonic-clock seed values necessarily differ.
+- **Float:** `Math.fround` is applied at Java float-operation boundaries, including model placement/size, random interpolation, HSB conversion, Light Gradient multipliers, Sinus argument inputs/output, slider scaling, tile geometry and preview. Java double trigonometry remains double until the explicit source cast back to float.
+- **Integer:** Java saturating float-to-int casts include NaN→0; signed integer division truncates and throws for zero divisors; MIN_VALUE/−1 wraps. Packed colour channels and multiplication use 32-bit bitwise operations/`Math.imul`. Input parsing accepts Java 8's BMP decimal digit ranges, rejects whitespace/suffixes/overflow, and rejects astral digits as the UTF-16-based Java parser does. [Paired New Project repair and cancellation](../../../../_work/test/JTiles/NEW-DIGITS-PARITY.md).
+- **Colour:** Filters use Java `Color.HSBtoRGB` float math and rounding, not CSS HSL. Swing's separate HSV/HSL/RGB/CMYK chooser models truncate their final channels; they intentionally differ by a channel value from `Color.HSBtoRGB`. ARGB is stored as original signed integer values; no canvas round trip is used by any filter. Palette diagrams use their own buffers and integer XOR marker pixels.
+- **Alpha:** Light Gradient changes alpha only, including repeated visits to the middle of odd grids and corresponding extra truncation. Sinus applies colour, size, then alpha in the source order. Its one-step size path retains NaN and its one-step alpha path retains Java's NaN→0 conversion. Background clearing ignores background alpha on the opaque RGB target, as checked with JDK `TYPE_INT_RGB`.
+- **Painting:** `PaintPanel` explicitly enables Java2D antialiasing. The translation first reproduces its float geometry, integer casts, centered placement and rounded-rectangle cubic path. Base-tile integer rectangles control clipping, including the bug where an oversized tile is skipped if only its enlarged part intersects the clip. Painting order remains row-major. Software coverage follows the Java 8 Pisces 8×8 sample grid, using float32 cubic stepping, half-open rows, and its integer coverage-to-alpha conversion. Alpha is composited over the opaque Java RGB surface. Alignment/fill/contour/insideBlock fields remain stored but unused by this painter. [OpenJDK 8 Pisces rasterizer](https://github.com/openjdk/jdk8u/blob/master/jdk/src/share/classes/sun/java2d/pisces/Renderer.java) and [coverage map](https://github.com/openjdk/jdk8u/blob/master/jdk/src/share/classes/sun/java2d/pisces/PiscesTileGenerator.java).
+- **History:** The original `System.arraycopy(historyList,1,historyList,0,size)` reads beyond its 20-element array. The translation throws at the same point, after the project has copied its model and before filtering; it does not silently roll the history buffer. The original reports this particular failure to stderr without a modal, so the port logs it to the browser console and leaves Undo available. [Paired limit recovery replay](../../../../_work/test/JTiles/HISTORY-LIMIT-PARITY.md).
+- **Project format:** Real Java serialization stream header `AC ED 00 05`, Java field ordering, original class UIDs, array UIDs, enum superclass descriptors, reference handles, big-endian numbers, canonical float NaNs and modified UTF-8. Does not substitute JSON. The decoder skips array UID checks as Java ObjectInputStream does, which allows CheerpJ streams whose array UIDs are zero. The writer emits the standard JVM array UIDs. The writer preserves shared versus distinct Color references, Swing Recent subclass data, and float component arrays. The writer retains Java ICC_ColorSpace metadata, standard named and embedded profiles, and their shared references. Other custom ColorSpace implementations save from their packed ARGB. [Paired JTP color identity replay](../../../../_work/test/JTiles/native-color-identity/README.md) · [ICC round-trip and edit replay](../../../../_work/test/JTiles/native-icc-colors/README.md)
+- **Errors:** The original app's own dialog text is preserved. Other uncaught Swing event-thread exceptions become in-page `Výjimka` dialogs with equivalent Java errors; a browser has no Java event-thread stderr console or desktop crash window. No filter failure is treated as success.
+- **Text:** Czech strings remain UTF-8 verbatim; the original new-project name check uses Java trim's U+0000–U+0020 range rather than broader JavaScript trim. No locale-dependent decimal parsing was introduced.
+
+The [filter settings keyboard replay](../../../../_work/test/JTiles/native-settings-focus/README.md)
+matches 79 Java 8 states across all five filters. Tab wraps inside each
+dialog, skips color swatches, and uses the first Gradient radio as the
+group stop. The paired Gradient, Light Gradient and Sinus workflows match
+all three saved JTP models and all three PNG exports.
+
+The [filter slider replay](../../../../_work/test/JTiles/native-filter-slider-keys/README.md)
+matches 31 Java 8 states, two saved JTP models and two PNGs. The sliders
+apply Swing's range-based Page Up and Page Down steps, including Control,
+and preserve the bounds on the tested unbound modifier combinations.
+
+The [project dialog keyboard replay](../../../../_work/test/JTiles/native-project-dialogs/README.md)
+matches 30 states, two JTP models and three byte-identical PNGs. New
+Project and Reset wrap focus. An invalid New Project submission restores
+the selected draft on dismissal. Reset activates its focused button with
+Space, and leaves the dialog open on Enter and Escape.
+
+## Remaining platform differences
+
+1. **Rendering and PNG:** The software rasterizer reproduces the sampled Java 8 rounded edges and alpha blending rather than using Canvas curve coverage. Other Java2D rasterizers and extreme geometry are not certified. Java's default double `Math.sin` and JavaScript's runtime implementation can still differ at final bits. The encoder serializes the port's opaque RGB pixels the same way as the sampled ImageIO writer. Its bytes can only match when the rendered pixels match.
+2. **Native widgets/fonts:** HTML/CSS imitates Swing layout/chrome. Arial/sans-serif substitutes for the desktop Dialog font; metrics and native slider, spinner, select-popup, focus, mnemonic and keyboard details depend on the browser. Colour selection values, palette and conversion math are reproduced, but native widget appearance and text metrics are not pixel-identical. Auto-opening the selector requires browser user activation.
+3. **Filesystem:** Open, Save and Export use in-page choosers over files loaded or downloaded in the current session. Open also exposes Browse for host files. The page shows the original confirmation for replacing known names. The host browser manages disk paths, permissions, actual file existence, collision renaming and completion. The paired filename replay matches space-only rejection and in-place repair, trailing-only normalization, and case-sensitive suffixes. Chromium can still sanitize leading spaces in the actual download. Download initiation is treated as successful save. [Typed filename replay](../../../../_work/test/JTiles/TYPED-FILENAME-PARITY.md), [overwrite replay](../../../../_work/test/JTiles/native-overwrite/README.md)
+   The [paired Open chooser replay](../../../../_work/test/JTiles/native-open-chooser/README.md) verifies a fresh filename and filter, wildcard expansion and reset, Cancel, a missing-file error, and reopening a saved project by name.
+   The [paired folder replay](../../../../_work/test/JTiles/native-file-folders/README.md)
+   matches eight chooser and error states. Folder import stages a tree for the
+   current session. Open supports nested wildcards, and Save and Export resolve
+   their typed destinations within the staged folders. The two edited JTPs and
+   three PNG downloads match Java 8 byte for byte, including reopening from the
+   first folder after saving the holdout under the same basename elsewhere.
+   The [paired live Open replay](../../../../_work/test/JTiles/native-live-projects/README.md)
+   matches empty folders, parent navigation, a nested wildcard, and three
+   exact PNGs after a project is changed and removed on disk. A read-only folder
+   picker exposes the selected folder. Files opened that way or saved through
+   the writable folder picker are reread when reopened during the session.
+   The [paired local-folder replay](../../../../_work/test/JTiles/native-host-writes/README.md)
+   covers two exact JTP saves and three exact PNG exports. Selecting a writable
+   folder lets Save and Export apply their original suffix and overwrite rules
+   to files on disk. Local Save and Export list the selected folders, and the
+   New Folder replay matches the original chooser states with physical writes.
+   Downloads remain the default and use the session tree.
+   The [New Folder replay](../../../../_work/test/JTiles/native-new-folders/README.md)
+   verifies 14 Java 8 chooser states, including canceling the inline name,
+   automatic default-name increments, a conflicting name and folders
+   retained after canceling Export. One JTP and two PNG downloads match
+   byte for byte. Created folders belong to the page's virtual tree.
+   The [file-view replay](../../../../_work/test/JTiles/native-file-views/README.md)
+   verifies wrapped List keyboard paging, 11 Details paging and shortcut states,
+   Details metadata, three-column sorting,
+   fresh List defaults, and byte-identical JTP and PNG exports.
+   The in-page Save and Export lists apply Swing wildcard filters to these session filenames. The paired Java 8 replay checks filter reset, project approval, and overwriting a selected PNG. [Wildcard replay](../../../../_work/test/JTiles/WILDCARD-DESTINATION-PARITY.md)
+   The [paired option dialog replay](../../../../_work/test/JTiles/native-option-keys/README.md) matches 20 Java 8 About and overwrite states, two exact PNGs and two exact decoded JTP models. Tab wraps between OK and Cancel. On Cancel, Space declines the replacement and Enter activates the default OK button.
+4. **Window/OS integration:** Konec hides the application after its original save guard. Alt+F4, reserved shortcuts and window closing may be intercepted by the browser/OS. Actual tab navigation can only invoke the browser's generic unsaved-change warning, not the application's custom Czech three-button dialog. The original online-help URL may be unavailable or popup-blocked; it is intentionally unchanged.
+5. **Runtime environment.** Default RNG seeding uses the browser's clocks. Seeded algorithm sequences are exact. The browser scales the scrollbar for dimensions beyond its CSS extent. Each scaled thumb position covers a range of document pixels, while arrow and wheel steps retain their logical distances. Memory limits and allocation-error wording differ from desktop Java for extreme exports. Java exception messages stand in for an EDT stack trace. [Far-edge replay](../../../../_work/test/JTiles/FAR-EDGE-PARITY.md)
+
+The initial live reference used browser-isolated Java. Later desktop Swing
+replays cover the documented window, input, and file workflows.
+
+## Verification
+
+Run the following from the repository root with the static preview serving port 8765. The original comparator requires the CheerpJ runtime already configured by the unmodified launcher.
+
+```sh
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON _work/test/JTiles/verify.mjs
+JTILES_URL=http://127.0.0.1:8765/geometricka-grafika/other/JTiles/ node _work/test/JTiles/browser.mjs
+node _work/test/JTiles/original-browser.mjs
+node _work/test/JTiles/compare-browser.mjs
+
+# Fresh four-image capture without replacing checked-in fixtures or screenshots
+replay=$(mktemp -d)
+JTILES_ORIGINAL_OUT="$replay" node _work/test/JTiles/original-browser.mjs --png-only
+JTILES_ORIGINAL_OUT="$replay" node _work/test/JTiles/compare-browser.mjs
+```
+
+- **Algorithm and format checks.** All 18 core checks and syntax/import checks for all 31 production JavaScript modules passed. The JDK probe uses independent field-only fixture classes, reads the browser serialization with ObjectInputStream, writes the Java fixture with ObjectOutputStream, and checks palette and conversion vectors, seeded RNG, narrowing and float behavior.
+- **Port UI.** The Chromium test checks startup/disabled controls, New validation, About, every filter, chooser tabs, background colour, reset, undo/redo, guarded New, JTP save/open, PNG export and error dialogs. No browser console or page errors.
+- **Live Java UI and file exchange.** The unchanged original opened New, Reset and all five filter dialogs, applied the filters, saved default, randomized and filtered JTP projects, and exported the default PNG. It opened the browser's filtered JTP via CheerpJ file upload and resaved it. Every decoded field matched the browser file. The port opened and resaved files from the original with every decoded field unchanged. A comparison exposed the zero array-UID mismatch and now covers it through the real serialized files.
+- **Shared filter input.** The Java snapshot after Random Color and Random Size was loaded into the port. Applying Gradient, Light Gradient and Sinus with the same default settings produced identical models, including all 1,600 tile values. The two time-seeded random outputs themselves are not expected to match across runs.
+- **Nondefault Sinus replay.** Two pixel-identical 200×174 preview rasters, matching transition step commit and invalid-edit reversion, and all 1,600 saved tile records matched in the combined colour, size and opacity workflow. Its actual PNG export was byte-identical after matching Java's premultiplication order on rounded tile edges. See the [Sinus parity report](../../../../_work/test/JTiles/SINUS-PARITY.md).
+- **Long canvases.** Fresh 70,019×55 and 51×72,231 projects match the original PNG bytes and saved JTP fields. The leading and trailing viewport pixels match after scrolling both directions. See the [long canvas replay](../../../../_work/test/JTiles/LONG-CANVAS-PARITY.md).
+- **Exported images.** Seven PNGs from the actual Export commands were byte-identical to the unchanged archive running under CheerpJ, with 9,006,844 matching RGB pixels in total, including the Sinus and long canvas cases above. See the [original export parity report](../../../../_work/test/JTiles/PNG-PARITY.md) for the first four fixtures, hashes and limits. The port generates ImageIO's 8-bit RGB PNG with unfiltered rows, one level-9 zlib stream, and 32 KiB IDAT chunks.
+- **Streamed PNG export.** A 50,026,753-pixel export and an overlapping translucent grid match desktop Java 8 byte for byte. The largest byte array observed during either export was below 256 KiB. [Large export replay](../../../../_work/test/JTiles/PNG-PARITY.md#large-exports-with-streamed-scanlines)
+- **Rounded tile edges.** Java 8's exact float operation order in the cubic coefficients removes single-pixel errors at some large corner radii. Five paired desktop Swing/Chromium projects now export byte-identical PNGs and save matching JTP models. See the [rounded tile parity report](../../../../_work/test/JTiles/ROUND-COEFFICIENTS-PARITY.md).
+- **Screenshots.** See `_work/test/JTiles/reference-default-window.png`, `reference-new.png`, and `reference-filter-0.png` through `reference-filter-4.png`. Matching port views include `comparison-default-window.png`, `comparison-new.png`, `comparison-filter-gradient.png`, `comparison-filter-light-gradient.png` and `comparison-filter-sinus.png`. The Java screenshots include the comparator's catalog header. The port's measured work area excludes that header.
+
+
+### RGB Color Code keyboard workflow
+
+In Swing, the first Enter on an edited six-digit RGB code commits the
+formatted field, selects its canonical text, and updates the preview
+without applying the color to the project. The alpha value is retained.
+A second Enter accepts the dialog. Escape can still cancel the preview
+after the first Enter. The former port closed the dialog on that first
+keypress, making the color change irreversible through the normal Cancel
+action.
+
+The unchanged JAR ran under desktop Java 8 on a private X display. The test
+typed the codes with native key events and drove the original New,
+Color, Export and Save dialogs. Chromium repeated the corresponding user
+actions. Its decoded JTPs matched every saved project field, and both
+PNG exports matched the original bytes.
+
+| Workflow | Original and current Chromium | Former Chromium |
+| --- | --- | --- |
+| `C03A7D`, alpha 104, Enter twice | Preview then apply ARGB `68C03A7D`; Undo enabled; 163-byte PNG | Applied on the first Enter |
+| Independent `006F9B`, alpha 173, Enter then Escape | Cancel; retain ARGB `FFAAAAAA`; Undo disabled; 124-byte PNG | Applied `AD006F9B`; Undo enabled; different PNG |
+
+The [retained native captures](../../../../_work/test/JTiles/native-color/)
+cover distinct grid sizes. They check normal six-digit input, including a
+leading zero, and not every malformed draft or Look and Feel.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-color-browser.mjs
+```
+
+For fresh captures, use a private X display without a window manager,
+compile with a JDK, and run from the original application asset directory
+under Java 8.
+
+```sh
+APP="$PWD/ported/geometricka-grafika/other/JTiles/app"
+COLOR_TEST="$(mktemp -d)"
+javac --release 8 -cp "$APP/jTiles.jar" -d "$COLOR_TEST" _work/test/JTiles/NativeColorCapture.java
+for name in full leading; do
+  (cd "$APP/jTiles" && DISPLAY=:194 /path/to/java8 \
+    -cp "$COLOR_TEST:../jTiles.jar" NativeColorCapture "$COLOR_TEST" "$name")
+done
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-color-browser.mjs "$COLOR_TEST"
+```
+
+### Short, invalid, and empty RGB drafts
+
+The desktop Swing chooser accepts one to six hex digits, showing the value
+zero-padded to six after commit. Its document filter ignores non-hex typing.
+Enter on an empty draft keeps the chooser open without applying anything.
+The first Escape restores the field's prior text, and the next cancels the
+dialog. The former port closed the dialog and applied an unintended color
+in each of these workflows.
+
+The same native keyboard harness ran on the unchanged Java 8 JAR, and
+Chromium used real key events in the port. Both apps exported and saved
+through their actual controls. Each PNG matched byte for byte, and the
+browser JTP matched every decoded Swing model field and Undo state.
+
+| Input and action | Swing and current Chromium | Former Chromium |
+| --- | --- | --- |
+| `6F9`, alpha 139, Enter twice | `0006F9`, ARGB `8B0006F9`, 158-byte PNG | Applied `8B000000` |
+| Independent `C0X3A7D`, alpha 201, Enter twice | Ignores `X`, ARGB `C9C03A7D`, 130-byte PNG | Kept malformed draft and applied `C9000000` |
+| Empty, alpha 173, Enter then Escape twice | Reverts field, then cancels, retaining `FFAAAAAA`, 124-byte PNG | Applied `AD000000` |
+
+The [retained draft captures](../../../../_work/test/JTiles/native-color-drafts/)
+include the native PNG and JTP for each case. The tests cover ASCII hex
+keyboard entry and the empty edit; arbitrary clipboard formats and
+non-ASCII digits are not certified.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-color-browser.mjs --drafts
+```
+
+For fresh native captures, follow the previous section's compile/run
+instructions with `partial invalid empty` in the capture loop. Then run the
+browser command with `--drafts "$COLOR_TEST"`.
+
+### Radial Light Gradient by keyboard
+
+Swing's filter sliders use the integer tenth of their range for a Page Up
+or Page Down keypress. On the 0–256 Light Gradient sliders this is 25,
+whereas Chromium's native range input stepped by 26. The port now applies
+the Swing page increment to filter sliders and routes the value through
+the ordinary input handler, including min/max coupling. Pointer, arrow,
+Home and End handling were not changed by this correction.
+
+With the unchanged JAR under stock desktop Java 8, the harness created the
+grids, selected Light Gradient, enabled both bounds and pressed real
+native keys. Chromium repeated the same controls. The independent holdout
+reversed the radial gradient, enabled the original inert saturation
+checkbox and moved the bounds across one another in both directions. Each
+case saved to PNG and JTP using the original and port dialogs.
+
+| Workflow | Former Chromium | Swing and current Chromium |
+| --- | --- | --- |
+| 5×7 odd-grid, normal gradient | 78–204; all 35 tiles differed | 75–206; 267-byte PNG identical |
+| Independent 4×5 reversed grid, coupled bounds | 26–52; all 20 tiles differed | 25–50; 145-byte PNG identical |
+
+The reversed case also matched all intermediate limit pairs: 0–31, 50–50,
+25–25 and 25–50. Both decoded JTPs matched every model field. The tested
+native Look and Feel is the Java 8 default on the local X display.
+
+Replay the [retained native captures](../../../../_work/test/JTiles/native-radial/)
+against the port with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-radial-browser.mjs
+```
+
+For fresh native captures, use the same Java 8 harness and private X
+display described in the Color Code section. Use `radial-primary` and
+`radial-reverse` as the variant names, and pass the new capture directory
+to `native-radial-browser.mjs`.
+
+### Exact Undo and Redo shortcuts
+
+Swing binds Undo to Ctrl+Z and Redo to Ctrl+Y. It does not interpret
+Ctrl+Shift+Z or Ctrl+Shift+Y as either command. The former port discarded
+Shift when matching those shortcuts and could silently change the current
+model. Ctrl letter shortcuts now require Ctrl without Shift, Alt or Meta.
+
+The unchanged desktop Java 8 JAR received real keyboard events after
+applying a filter. Chromium repeated the actions and saved through the
+actual Export and Save dialogs. The independent Redo holdout first undid
+its edit, ensuring that an unintended redo could affect the result.
+
+| Workflow | Swing and current Chromium | Former Chromium |
+| --- | --- | --- |
+| Light Gradient, 5×7, Ctrl+Shift+Z | Edit remains; Undo enabled, Redo disabled; 209-byte PNG identical | Undid the edit, changing all 35 tiles |
+| Independent Gradient, 4×5, Ctrl+Z then Ctrl+Shift+Y | Edit stays undone; Undo disabled, Redo enabled; 135-byte PNG identical | Redid the edit, changing all 20 tiles |
+
+The decoded project fields were identical in both cases. Plain Ctrl+Z
+and Ctrl+Y still stepped through the expected states after saving.
+
+The [retained history captures](../../../../_work/test/JTiles/native-shortcut/)
+contain the desktop PNG and JTP for each case. With the preview serving:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-shortcut-browser.mjs
+```
+
+For fresh captures, use the same Java 8 harness and private X display
+described in the Color Code section, running `shortcut-undo` and
+`shortcut-redo` as its variant names. Pass the capture directory to
+`native-shortcut-browser.mjs` to compare against those files.
+
+### Random Size slider track clicks
+
+In the default desktop Swing Metal theme, clicking beside a slider thumb
+moves it by one unit toward the pointer. Holding the button starts repeated
+steps after the initial delay. The port formerly inherited Chromium's jump
+to the click position. Because Random Size couples the two limit sliders,
+this could change the size of every tile with one inadvertent jump. The
+filter sliders now use Metal's unit movement and repeat for mouse track
+presses, while retaining the browser's thumb dragging and touch interaction.
+
+The unchanged desktop Java 8 JAR received real mouse and keyboard events
+on the Random Size controls. Chromium performed the corresponding mouse
+actions in the port. Both cases first set the minimum and maximum equal,
+so the size stayed deterministic despite the independent random seeds.
+
+| Workflow | Former Chromium | Swing and current Chromium |
+| --- | --- | --- |
+| 5×7 grid, quick mouse click right of the minimum thumb | Fixed size 231%; all 35 tiles differed | Fixed size 1%; 115-byte PNG identical |
+| Independent 4×5 grid, hold left of the maximum thumb through its first repeat | Fixed size 69%; all 20 tiles differed | Fixed size 298%; 130-byte PNG identical |
+
+Both decoded JTPs matched every model field. The short click and first
+hold repeat are verified on the tested Java 8 Metal and Chromium defaults.
+Pointer timing and thumb geometry in other browser or desktop themes
+are outside this comparison.
+
+Replay the [retained desktop captures](../../../../_work/test/JTiles/native-track/)
+against the port with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-track-browser.mjs
+```
+
+For fresh native captures, use the same Java 8 harness and private X
+display described in the Color Code section. Use `track-right` and
+`track-left` in the capture loop, then pass the new capture directory to
+`native-track-browser.mjs`.
+
+### Gradient color axis after editing in another model
+
+Swing refreshes the channels in all of its color models when the shared
+color changes. It does not reset a tab's selected axis. The former port
+discarded the whole tab state on a color change, so returning to RGB from
+another tab silently selected Red. This changed which channel the
+vertical strip controlled and produced different gradient colors.
+
+The unchanged desktop Java 8 JAR opened both Gradient's endpoint editor
+and its Swing chooser. The harness used the actual radio-button and
+spinner controls and delivered a mouse press and release to the original
+RGB strip. Chromium exercised the equivalent user controls and both apps
+saved through their original Export and Save workflows.
+
+| Workflow | Swing and current Chromium | Former Chromium |
+| --- | --- | --- |
+| First endpoint, horizontal Gradient, Blue axis then HSV Value 50 | Blue retained; `7F7FFF`; 281-byte PNG identical | Red axis; `FF7F7F`; 35 differing tiles |
+| Independent second endpoint, vertical Gradient, Green axis then CMYK Black 96 | Green retained; `9FFF9F`; 147-byte PNG identical | Red axis; `FF9F9F`; 15 differing tiles |
+
+Both saved JTPs matched every decoded model field. This verifies tab
+state and the endpoint chosen by the RGB strip; it does not certify
+color-plane geometry across all native themes or browser sizes.
+
+Replay the [retained native captures](../../../../_work/test/JTiles/native-axis/)
+against the port with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-axis-browser.mjs
+```
+
+For fresh native captures use the same Java 8 harness and private X
+display described in the Color Code section. Use `axis-hsv` and
+`axis-cmyk` as the variant names, then pass the capture directory to the
+browser comparator.
+
+### Split-pane divider and minimum pane widths
+
+The Swing divider keeps the point where it was grabbed. The old port used
+the pointer's absolute coordinate as the divider's left edge, shifting it
+several extra pixels depending on where the drag began. It also squeezed
+either pane almost to zero. The port now applies the actual pointer
+displacement and keeps each pane at least 22 pixels wide when space
+permits, matching the measured desktop Metal scroll panes. Layout still
+commits only when the pointer is released.
+
+The unchanged desktop Java 8 JAR and Chromium each created a project at a
+1000×700 window/viewport and performed a regular drag followed by a drag
+to the limit. The holdout grabbed near the other edge of the divider and
+moved in the other direction with a differently sized project.
+
+| Workflow | Swing and current Chromium | Former Chromium |
+| --- | --- | --- |
+| Left drag then left limit | −137 px, 22 px minimum | −135 px, 2 px minimum |
+| Independent right drag then right limit | +139 px, 22 px minimum | +145 px, 4 px minimum |
+
+Both panes remained at their original widths while the drag was in
+progress. After resizing, both actual PNG exports still matched the
+original byte for byte (1,337 and 787 bytes), and the decoded JTPs matched
+every saved field. The comparison covers divider behavior and the measured
+Metal minimums, not identical toolkit decoration.
+
+Replay the [retained native measurements and exports](../../../../_work/test/JTiles/native-split/)
+against the running browser preview.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-split-browser.mjs
+```
+
+For fresh captures, follow the Java 8 harness and private X display setup
+in the Color Code section with `split-left` and `split-right` as variant
+names. Pass the new capture directory to the browser comparison.
+
+### Split-pane and artwork keyboard navigation
+
+The [paired keyboard replay](../../../../_work/test/JTiles/native-split-keys/README.md)
+matches 31 desktop Swing states and a byte-identical PNG. F6 transfers focus
+between panes and F8 enables divider resizing. The artwork uses ten-pixel
+arrow steps, viewport-sized paging, and Ctrl+Home and Ctrl+End to reach either
+corner. Keyboard Home and End collapse a pane to zero, while pointer drags
+still follow the native minimum pane widths.
+
+### Keyboard navigation in Swatches and Recent
+
+The original Swing chooser treats each palette grid as one Tab stop.
+Arrow keys move its cell cursor without changing the current color,
+Space picks the focused color, and Enter applies the chooser. The former
+port offered a Tab stop for every cell, did not move the cursor with
+arrows, and treated Enter as another swatch click. The port now gives each
+palette a single Tab stop and matching keyboard behavior. Selecting a
+main swatch updates Recent; choosing an existing Recent color does not
+move it to the front.
+
+The unchanged desktop Java 8 JAR received real keyboard events after
+focusing the Swatches panel. The independent holdout used the original
+Swing mouse listeners to add two Recent colors before navigating and
+choosing the older entry. Chromium repeated the corresponding user
+actions. Both apps used their actual Export and Save workflows.
+
+| Workflow | Swing and current Chromium | Former Chromium |
+| --- | --- | --- |
+| 5×7 grid, navigate main Swatches with arrows then Space and Enter | RGB `6699FF`; Enter applies; 248-byte PNG identical | RGB `FFFFFF`; Enter stayed open; all 35 tiles differed |
+| Independent 4×5 grid, Tab into Recent then Right, Space and Enter | RGB `00CCFF` without reordering Recent; Enter applies; 138-byte PNG identical | Focus stayed among main swatches; RGB `990033`; all 20 tiles differed |
+
+Every decoded JTP field matched. The comparison covers the palette
+controls in the tested Java 8 Look and Feel, not toolkit appearance.
+
+Replay the [retained native captures](../../../../_work/test/JTiles/native-swatch/)
+with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-swatch-browser.mjs
+```
+
+For fresh captures, use the same Java 8 harness and private X display
+described in the Color Code section. Run the harness with `swatch-main`
+and `swatch-recent` as variant names, then pass the capture directory
+to the browser comparator.
+
+### Fractional drafts in the Sinus step editor
+
+The Swing spinner converts a decimal draft to an integer before checking
+its model bounds. Enter commits that draft without applying the filter.
+The Down action also commits the draft before decrementing the integer.
+The former port rejected the decimal on Enter and applied the filter
+using its prior value, or used Chromium's native number-input rounding on
+Down. Both affected the width and opacity transitions of saved tiles.
+
+The unchanged desktop Java 8 JAR received real keystrokes in its original
+step editor. Chromium replayed the same drafts. Both apps applied the
+size and opacity actions with transition enabled and used their actual
+Export and Save dialogs.
+
+| Workflow | Swing and current Chromium | Former Chromium |
+| --- | --- | --- |
+| 5×7 grid, zero amplitude, `2.9` then Enter | 2 steps, dialog stays open; 239-byte PNG identical | Applied with prior value 1; 7 differing tiles |
+| Independent 7×4 grid, nonzero amplitude, `4.7` then Down | Commits 4 then steps to 3; 203-byte PNG identical | Used 4 steps; 16 differing tiles |
+
+Both saved JTPs matched every decoded model field.
+
+Replay the [retained native captures](../../../../_work/test/JTiles/native-steps/)
+against the port with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-steps-browser.mjs
+```
+
+For fresh captures, follow the Java 8 harness and private X display setup
+in the Color Code section with `steps-enter` and `steps-down` as variant
+names. Pass the new capture directory to the browser comparison.
+
+### Localized Sinus spinner drafts
+
+The browser's number input used to discard drafts like `٣.٩parts` before
+the application could interpret them. The port now shares JCollage's Java 8
+number formatter, including localized grouping, non-ASCII digits, valid
+numeric prefixes, and Java's integer narrowing before the spinner bounds
+check. When a draft commits to the existing model value, Enter leaves the
+displayed text alone until focus changes. Escape restores an edited field
+without closing the dialog.
+
+The unchanged JAR under Temurin 8u492 and Chromium matched 43 editor
+states across English and Czech layouts, including rejected drafts,
+keyboard and mouse arrows, same-value commits, blur, Escape, and both
+ways of accepting the filter. Every decoded field in the two projects
+matched (60 and 3,150 tiles), and the exported PNGs were byte-identical.
+These checks do not compare the appearance of the Swing spinner or the
+timing of prolonged mouse presses.
+
+Replay the [native captures](../../../../_work/test/JTiles/native-step-format/)
+with the local preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-step-format-browser.mjs
+```
+
+For fresh captures, compile the harness as shown above. Run it on a
+private X display with a window manager for Robot focus and pointer
+events. Use `steps-format-en` and `steps-format-cs` as variant names and
+pass the absolute path to `_work/test/JTiles/native-step-format/actions.tsv`
+as the third argument. On Java 8 select the Pisces renderer with
+`-Dsun.java2d.renderer=sun.java2d.pisces.PiscesRenderingEngine`. Save to an
+empty capture directory, then pass that directory to the browser test.
+
+### Empty RGB channel drafts and saved opacity
+
+Swing's RGB number editor restores the last channel value when a blank
+draft loses focus. The former port passed the empty string to JavaScript's
+number conversion, which applied zero as if the user had typed it. The
+port now restores that field from the current color. Nonempty numeric
+drafts still use the existing bounded update. For example, typing
+`999` into Alpha then leaving the field still clamps it to 255 in both
+apps.
+
+The unchanged desktop Java 8 JAR received real key events in the original
+RGB editor and left the field using Tab. Chromium repeated the edits.
+The independent opacity workflow also checked the numeric overflow
+behavior before restoring Alpha to 97, clearing it, and applying Light
+Gradient with its nondefault brightness limits.
+
+| Workflow | Swing and current Chromium | Former Chromium |
+| --- | --- | --- |
+| 4×7 grid, clear Red at 128 and press Tab | Retains 128; 216-byte PNG identical | Red became 0; all 28 tiles differed |
+| Independent 5×6 grid, clear Alpha at 97, Tab, then apply Light Gradient | Retains 97 before the filter; 189-byte PNG identical | Alpha became 0; all 30 tiles differed |
+
+Both decoded JTPs matched every saved project field. The test covers
+empty RGB-channel edits after focus moves, not every string or locale
+recognized by Swing's integer formatter.
+
+Replay the [retained native captures](../../../../_work/test/JTiles/native-channel/)
+against the port with the preview server running.
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/JTiles/native-channel-browser.mjs
+```
+
+For fresh captures, use the same Java 8 harness and private X display
+described in the Color Code section with `channel-red` and
+`channel-alpha` as variant names, then pass the capture directory to the
+browser comparison.
+
+### Project-open ordering
+
+Two desktop JTP opens now match immediate Chromium Export and Save, with two
+byte-identical PNGs and matching model fields. An invalid Open followed by
+Export also matches the original retained 156-byte PNG. See
+[project-open parity](../../../../_work/test/JTiles/OPEN-ORDER-PARITY.md).
+
+RGB channel spinners distinguish Enter with a draft from clean Enter. Two
+desktop Java 8 and Chromium GUI fixtures confirm the first Enter commits the
+spinner without closing the chooser, while clean Enter accepts it. Both
+replays match the native JTP model and PNG bytes. See
+`_work/test/JTiles/CHANNEL-ENTER-PARITY.md`.
+
+Filter settings preserve the Swing default OK action when Cancel has focus.
+Enter applies the filter and adds a history entry, while Space still discards
+without adding one. Paired Java 8 and Chromium runs for Light Gradient and
+Random Size match the saved JTP models and PNG bytes. See
+`_work/test/JTiles/SETTINGS-ENTER-PARITY.md`.
+
+The artwork viewport moves three pixels per discrete pixel-mode wheel event,
+one pixel per reported line-mode unit, and one viewport per page-mode event.
+An ordinary notch uses vertical overflow first and pans horizontally when
+only the horizontal bar is available. Shift selects the horizontal direction.
+The browser matches both discrete and grouped positions, visible crops, six
+viewport-relative block-scroll outcomes, and three byte-identical exports in the
+[artwork wheel replay](../../../../_work/test/JTiles/WHEEL-ARTWORK-PARITY.md).
+
+The tools pane uses the same Swing wheel behavior and keeps its controls
+at their normal width when the divider narrows the pane. The paired
+[tools-pane replay](../../../../_work/test/JTiles/native-wheel-tools/README.md)
+matches 24 wheel states across the three overflow layouts. It also opens
+the filter dialog after paging the controls into view and verifies an
+unchanged, byte-identical PNG after cancelling.
+
+Mouse clicks on color-channel slider tracks now move by one unit toward the
+click instead of jumping to it. Actual RGB foreground and HSL background
+replays match Java 8's saved project data and PNG bytes. See
+`_work/test/JTiles/CHOOSER-TRACK-PARITY.md`.
+
+The color chooser's integer editors ignore typed decimal punctuation and
+commit and clamp nonempty drafts before arrow stepping. Paired RGB and HSL
+exports match the original project models and PNG bytes. See
+`_work/test/JTiles/CHANNEL-STEP-PARITY.md`.
+
+The focused color-model strip switches and wraps models on Left and Right
+like Swing. Paired HSV and CMYK keyboard selections preserve focus and
+produce identical JTP models and PNG bytes. See
+`_work/test/JTiles/CHOOSER-TABKEY-PARITY.md`.
+
+The color plane and axis strip use Metal's measured inner dimensions and
+exclude the insets when mapping pointer positions. Paired RGB plane and
+Green axis picks match at an interior point and at the channel endpoint,
+with identical JTP models and PNG exports. See
+`_work/test/JTiles/DIAGRAM-EDGE-PARITY.md`.
+
+Escape in a numeric color-channel draft now restores its last committed
+value without cancelling the chooser. Clean Escape still cancels.
+Paired RGB foreground and HSL background edits produce identical JTP models
+and PNG bytes. See `_work/test/JTiles/CHANNEL-ESCAPE-PARITY.md`.
+
+The filter picker pairs 31 Java 8 focus, keyboard and pointer states. Focus
+opens the popup, arrow navigation commits, hovering only highlights, and
+Enter and Escape separate the highlighted row from the committed one. The
+paired Light Gradient and Random Size picks produce matching JTP models and
+byte-identical PNG exports. See the [filter chooser replay](../../../../_work/test/JTiles/FILTER-COMBO-PARITY.md).

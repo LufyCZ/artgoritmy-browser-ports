@@ -1,0 +1,249 @@
+[
+  {
+    "title": "Práce s obrázky",
+    "paragraphs": [
+      "Práce s obrázky",
+      "Jak již bylo výše uvedeno pro práci s programe je možné používat pouze myši. Rozhraní programu odpovídá standardům pro práci ve Windows, nicméně existují jisté drobné odlišnosti, které jsou dány snahou přizpůsobit program pro snadné užívání znalým uživatelem. Při manipulaci s obrázky se myš používá ve dvou režimech. Jednak pro výběr pravoúhlé oblasti, na kterou se budou aplikovat operace, jednak pro přetahování obrázků (nebo výřezů) na obrázku nebo mezi obrázky (v rámci programu). Mezi těmito mody je možné kdykoli přepnout stiskem levého tlačítka za současného držení pravého tlačítka. První výběru je indikován kurzorem ve tvaru nitkového kříže, mód tažení klasickou šipkou. Další možností je kliknout na deváté tlačítko zleva na nástrojové liště označené kurzorem módu, do nějž se přepneme. Mód ve kterém se nacházíme je příslušný k obrázku, je tedy možné, abychom v jednom obrázku pracovali v módu tažení, zatímco v dalších dvou v módu výběru.",
+      "Výběr určité oblasti se provádí tak, že se výše popsaným způsobem přepneme do módu výběru pravoúhlé oblasti a klikneme na levý horní roh vybírané oblasti. Za současného držení levého tlačítka táhneme kursor myši do pravého dolního rohu vybírané oblasti. Výběr ukončíme uvolněním levého tlačítka. Právě zvolená oblast se v průběhu výběru označuje čárkovanou čárou. ",
+      "Tažení okna či výběru se provádí tak, že v módu tažení (viz výše) klikneme levým tlačítkem na zdrojovou oblast a za neustálého držení levého tlačítka přejedeme kurzorem nad místo, kam ho chceme umístit (i do jiného okna). Oblast, do které se umístí, je opět signalizována čárkovaným obdélníkem. Operaci tažení ukončíme uvolněním levého tlačítka. Dále se zobrazí menu, v němž vybereme s jakým efektem chceme “přetažený” a “původní” obraz zkombinovat:Pokud chceme provést nějakou operaci s obrázkem (či jeho výřezem) stiskem pravého tlačítka vyvoláme příruční menu, jenž obsahuje příkazy pro vyvolání všech efektů, jimiž program disponuje. Stejné menu se nachází i v hlavním menu pod položkou Transform. ",
+      "Jak bylo výše uvedeno existují tři režimy práce – s celým obrázkem, s výřezem a třetí – tzv. s mřížkou. Přepínání mezi nimi je možné buďto pomocí příkazů menu Options – Mode nebo pomocí tlačítek na nástrojovém panelu. Program dále automaticky v případě, že provedeme výběr výřezu, přepne do režimu práce s výřezem. Jestliže kliknutím na obrázek tento výřez zrušíme, program opět automaticky přepne do režimu práce s celým obrázkem. Výhoda tohoto řešení spočívá v tom, že pokud máme vybranou jistou oblast a je třeba provést nějakou operaci s celým obrázkem, nemusíme výběr výřezu rušit. ",
+      "Do třetího režimu je třeba program přepnout ručně. V tomto případě se obrázek podle nastavení z menu Options – Bar Type rozdělí na sloupce, řádky nebo čtverce. Jejich velikost je možné nastavit příkazem z menu Options – Bar Size. Nyní můžeme provádět s jednotlivými díly různé operace – podle nastavení menu Options – Bars Action:",
+      "1.Exchange – je-li zatržena tato položka, potom kliknutím a přetažení některé oblasti dojde k výměně zdrojové a cílové oblasti.2.Copy– je-li zatržena tato položka, potom kliknutím a přetažení některé oblasti dojde ke zkopírování zdrojové do cílové oblasti.3.Operation– tato varianta je indikována kurzorem ve tvaru nitkového kříže. Pokud klikneme na nějakou oblast levým tlačítkem, zopakuje se na ní posledně provedená operace (se stejnými parametry). ",
+      "4.Operation on All",
+      "– při zatržené této zatržené variantě se zopakuje posledně provedená operace (se stejnými parametry) na všech oblastech.",
+      "Ve všech výše uvedených případech máme možnost kliknut na libovolnou oblast pravým tlačítkem a z příručního menu zvolit operaci, která se má provést s touto oblastí. Tím se zároveň tato operace stane poslední provedenou operací, což je indikováno na stavovém řádku hlavního okna aplikace. "
+    ],
+    "offset": 12
+  },
+  {
+    "title": "Contents",
+    "paragraphs": [
+      "Popis ovládání programu",
+      "Grafické rozhraní programu je navrženo tak, aby maximálně ulehčovalo uživateli práci. Protože při práci s programem (editace grafiky) se často využívá myši pro výběr částí obrázků, manipulaci s okny apod., bylo uživatelské rozhraní navrženo tak, aby všechny funkce byly dostupné i jenom za použití myši. Toho cíle bylo dosaženo použitím grafických ovládacích prvků. Pro pohodlnou práci je program navržen jako MDI aplikace ( Multi Document Interface – Rozhraní pro současnou práci s více dokumenty). Jako další vylepšení práce bylo použito techniky táhni a pusť (Drag & drop). Program tedy reaguje na přetažení souborů na svou pracovní plochu (např. z pracovní plochy, z průzkumníka a z jiných programů podporující tuto funkci) a to jejich otevřením. Jinak byl program vytvořen v duchu zvyklostí používaných v systémů Microsoft Windows 95/98/NT. Základní schopnost pracovat v tomto prostředí se u uživatele předpokládá a proto výklad úplných základů nebude uveden.",
+      "Rozhraní programu je tvořeno několika okny a dialogy. Základem je hlavní okno programu (viz obr. 6.1), které se skládá z několika částí: ",
+      "1.Menu - obsahuje příkazy pro práci se soubory, okny, příkazy pro práci se schránkou (Clipboard) a pro nastavení programu. Rovněž je možné odtud vyvolat nápovědu. 2.Nástrojovou lištu – umístěno pod menu – obsahuje tlačítka pro rychlé vyvolání některých příkazů menu.3.Stavová lišta (status bar) – obsahuje aktuální informace související s právě probíhající činností.",
+      "Toto okno obsahuje dceřinná okna, ve kterých se nachází jednotlivé obrázky. Další okna tvoří nástroje využívané při práci s náhodnými generátory – je to jednak dialog pro řízení generace obrázků a dále dialog pro konfiguraci jednotlivých generátorů."
+    ],
+    "offset": 16926
+  },
+  {
+    "title": "Menu",
+    "paragraphs": [
+      "Menu programu a nástrojová lišta",
+      "Hlavní menu programu obsahuje příkazy přehledně rozdělené do několika skupin (podtrženy jsou akcelerační znaky menu; obrázky odpovídají ikonám tlačítek na nástrojovém panelu): ",
+      "·File - skupina příkazů pro práci se soubory",
+      "New - otevření nového, prázdného okna. V následně zobrazeném dialogu se zadá jeho velikost.",
+      "- klávesová zkratka Ctrl+N",
+      "Open - volba zobrazí standardní dialog jako výzvu pro načtení obrázku do nového okna.",
+      "- klávesová zkratka Ctrl+O",
+      "Reload - znovunačtení obrázku ze souboru",
+      "- klávesová zkratka Ctrl+R ",
+      "Save - uložení obrázku do souboru. V případě že obrázek dosud nemá jméno, je pro jeho zadání zobrazen standardní dialog.- klávesová zkratka Ctrl+S·Save as- uložení obrázku do souboru pod jiným jménem pomocí standardního dialoguClose- uzavření okna s obrázkem. Pokud obrázek není uložen, program na tuto skutečnost upozorní a nabídne možnost uložení. Stiskem tlačítka Cancel je možno tuto akci případně zrušit.",
+      "·Close all- uzavření všech oken s obrázky. Pokud některý obrázek není uložen, program na tuto skutečnost upozorní a nabídne možnost uložení. Stiskem tlačítka Cancel je možno tuto akci případně přerušit.·Exit- ukončení práce s programem. Automaticky se provede uzavření všech oken – viz Close All",
+      "·Edit - skupina příkazů pro editaci obrázku",
+      "Copy - zkopíruje obrázek nebo jeho část do schránky.",
+      "- klávesová zkratka Ctrl+C",
+      "Paste - vloží obrázek ze schránky do okna – nahradí aktuální obrázek.",
+      "- klávesová zkratka Ctrl+V",
+      "Paste as New ",
+      "- vytvoří nové okno a vloží do něj obrázek ze schránky.",
+      "·Last Effect",
+      "- tato volba zopakuje posledně provedenou transformaci se stejnými parametry. Nápis “Last Effect” je nahrazen přímo názvem operace.",
+      "- klávesová zkratka Ctrl+L",
+      "·Edit Mode",
+      "Select mode",
+      "- stiskem tohoto tlačítka se přepneme do módu výběru oblasti",
+      "·Drag Mode",
+      "- stiskem tohoto tlačítka se přepneme do módu tažení obrázku",
+      "·Transform – obsahuje příkazy pro vyvolání jednotlivých efektů zpracovávající obrázek. Protože jeho struktura je totožná s příručním menu, které se vyvolá kliknutím pravým tlačítkem na obrázek, je popis jednotlivých položek uveden v kapitole 6.2.·Options - skupina příkazů konfiguraci programu ",
+      "·Mode - toto podmenu řídí přepínání mezi jednotlivými módy. Stejnou funkci poskytují i tlačítka na nástrojovém panelu.",
+      "Whole Image",
+      "- přepne do módu práce s celým obrázkem. ",
+      "- klávesová zkratka F6",
+      "Selection",
+      "- přepne do módu práce s výřezem obrázku.",
+      "- klávesová zkratka F7",
+      "Bars",
+      "- přepne do módu práce s mřížkou.",
+      "- klávesová zkratka F8",
+      "·Bar Size - změna velikosti mřížky při práci v režimu s mřížkou",
+      "- klávesová zkratka Ctrl+B",
+      "·Bar Type- toto podmenu dovoluje zvolit typ mřížky v módu práce s mřížkou: ",
+      "·Columns",
+      "- mřížka má tvar sloupců o zadané šířce",
+      "·Rows",
+      "- mřížka má tvar řádků o zadané šířce",
+      "·Squares ",
+      "- mřížka má tvar čtverců o zadané straně",
+      "·Bar Action",
+      "- toto podmenu umožňuje nastavit druh operace, který se provede při kliknutí na obrázek v režimu práce s mřížkou.",
+      "·Exchange",
+      "- v případě přetažení jedné části obrazu na jinou dojde k záměně",
+      "·Copy",
+      "- v případě přetažení jedné části obrazu na jiný dojde k jejich k přepsání cílové oblasti zdrojovou",
+      "·Operation",
+      "- v případě kliknutí levým tlačítkem na oblast se zopakuje posledně provedená operace na cílové oblasti.",
+      "·Operation on All",
+      "- případě kliknutí levým tlačítkem na oblast se zopakuje posledně provedená operace na všech částech mřížky.",
+      "·LIC",
+      "·Fixeld length LIC",
+      "- je-li tato položka menu zatržena, provádí se LIC s konstantní délkou integrační cesty, jinak je řízena intenzitou právě zpracovávaného pixelu.",
+      "·Overide singularities",
+      "- pokud je tato položka menu zatržená, jsou singulární body nahrazeny náhodným vektorem. ",
+      "Command Tool",
+      "- zatržením této volby se zobrazí dialogové okno pro vytváření obrázků pomocí generátorů náhodných čísel. Opětovnou volbou se dialog skryje (spolu s případně otevřenými dialogy pro nastavování parametrů generátorů)..",
+      "- klávesová zkratka Ctrl+T",
+      "·Window - skupina příkazů pro ovládání rozmístění a velikosti oken",
+      "·Cascade - uspořádá všechna okna kaskády za sebe a změní jejich velikost dle velikosti hlavního okna aplikace·Tile Horizontally",
+      " - rozdělí plochu hlavního okna mezi dceřinná okna horizontálně",
+      "·Tile Vertically",
+      " - rozdělí plochu hlavního okna mezi dceřinná okna vertikálně",
+      "·Minimize All ",
+      "- minimalizuje všechna okna",
+      "·Size All- změní velikost všech neminimalizovaných oken na velikost dle skutečné velikosti obrázkuNext Window",
+      "- přesun na další okno s obrázkem",
+      "Previous Window",
+      "- přesun do předchozího okna s obrázkem",
+      "·Help - nápověda k programu",
+      "·Help - vyvolání nápovědy k programu. Zobrazí se obrázek znázorňující programové okno. Nápovědu k jednotlivým částem je možné vyvolat kliknutím na patřičné místo.",
+      "- klávesová zkratka F1",
+      "About - informace o programu (verze, autor)."
+    ],
+    "offset": 19077
+  },
+  {
+    "title": "Stavová lišta",
+    "paragraphs": [
+      "Stavová lišta",
+      "Stavová lišta se nachází při dolním okraji hlavního okna aplikace a skládá se ze tří informačních panelů. První zleva zobrazuje krátkou kontextovou nápovědu, druhé vypisuje aktuální pozici kurzoru myši v obrázku a ve třetím se vypisuje název posledně provedené operace."
+    ],
+    "offset": 65548
+  },
+  {
+    "title": "Menu-combine",
+    "paragraphs": [
+      "Menu -combine",
+      "·Replace- nahradí taženým obrázkem cílový·Combine- kombinuje tažený obrázek s cílovým s konstantním průsvitem·Paste- tažený obrázek je vložen do cílového obrázku ·Combine F(x,y)- kombinuje tažený a cílový obrázek (průsvit řízeným funkcí)·X incremental- koeficient průsvitu roste s osou X ·X decremental- koeficient klesá s osou X ·Y incremental- koeficient průsvitu roste s osou Y ",
+      "·Y decremental- koeficient klesá s osou Y ·Combine Efx-kombinuje tažený obrázek s cílovým s průsvitem s efektem:·Chess Board- šachovnice·Eye- “oko” – průsvit klesá se vzdáleností od středu· lines- svislé čáry·Vert. lines- vodorovné čáry·Masc- průsvit řízený maskou – BMP obrázkem",
+      "At …- umožňuje změnit pozici, na které jsme tažený obrázek upustili."
+    ],
+    "offset": 65981
+  },
+  {
+    "title": "Menu-operace",
+    "paragraphs": [
+      "Menu-operace",
+      "·Geometric",
+      "·Stretch",
+      "·2x- zvětšení obrázku na dvojnásobek ·Interpol. 2x- zvětšení obrázku na dvojnásobek s interpolací ·Factor- zvětšení obrázku dle zadaných koeficientů ",
+      "·Shrink",
+      "·2x- zmenšení obrázku na polovinu ·Factor- zmenšení obrázku dle zadaných koeficientů ",
+      "·Flip",
+      "·Horizontal- horizontální převrácení obrázku ·Vertical- vertikální převrácení obrázku ",
+      "·Mirror",
+      "·Horizontal- horizontální zrcadlení obrázku ·Vertical- vertikální zrcadlení obrázku ",
+      "·Rotate",
+      "·90 CW- otočení o 90 ve směru hodinových ručiček ·90 CCW- otočení o 90 proti směru hodinových ručiček ·Alpha- otočení o libovolný úhel, kladná hodnota značí otáčení po směru hodinových ručiček",
+      "·Filters",
+      "·Soften ",
+      "·Light- změkčení kresby – lehké ·Medium- změkčení kresby – střední·Heavy- změkčení kresby – silné",
+      "·Sharpen",
+      "·Light- zvýraznění (zaostření) – lehké·Medium - zvýraznění (zaostření) – střední·Heavy- zvýraznění (zaostření) – silné ",
+      "·Relief",
+      "·X- efekt reliéfu – x-derivace·Y- efekt reliéfu – y-derivace·Emboss- efekt reliéfu – dřevoryt",
+      "·Find Edges",
+      "·Light- detekce hran – lehká varianta·Medium- detekce hran – střední varianta·Heavy- detekce hran – silná varianta",
+      "·Enhance edges- zvýraznění hran·Enhance focus- zvýraznění detailů kresby·Blur- rozostření obrazu·Jaggies- odstranění “vrypů”·Pen Draw- efekt napodobující kresbu tužkou·User Defined- filtr definovaný uživatelem; tato volba vyvolá dialog ve kterém je možné definovat filtry o rozměrech 3x3 až 9x9, které je možné zapisovat a načítat do/ze souboru.",
+      "·Effects",
+      "·Pixelize ",
+      "·Min- efekt nízkého rozlišení s výběrem minimální hodnoty·Avg- efekt nízkého rozlišení s výběrem průměrné hodnoty·Max- efekt nízkého rozlišení s výběrem maximální hodnoty",
+      "·Spherize",
+      "·Positive (Fish eye)",
+      "- efekt vyboulení obrázku (rybí oko)",
+      "·Negative (Caricature)",
+      "- efekt stlačení směrem dovnitř",
+      "·Solarization",
+      "·Left- přesvětlení obrázku z levé strany·Right- přesvětlení obrázku z pravé strany·Top- přesvětlení obrázku seshora ·Bottom- přesvětlení obrázku zdola",
+      "·Whirl",
+      "·Positive- efekt víru - dostředný·Negative- efekt víru - odstředivý",
+      "·Bathroom- efekt “pohled přes koupelnové okno”·Blur- rozmytí obrazu·Faceted glass- efekt “pohled přes drátěné sklo”·Matte- inverzní prahování·Noise- zašumění kresby·Oil Paint- efekt olejové malby·Posterize- převod na zadaný počet barev·Sharpen- zaostření obrazu·Shear- zvlnění obrazu",
+      "·Slice- efekt náhodného posunutí náhodných částí·Spray- efekt spreje·Relief Map- efekt reliéfu – dřevořezby·Tile- efekt náhodného posunutí stejně velkých částí·Threshold- prahování ",
+      "·Color transformation",
+      "·Brightness- změna jasu ·Contrast- změna kontrastu·Value- změna sytosti·RGB - BRG- rotace barev kolem šedé barvy o 120·Negate R, G, B- negace barevných složek·Universal- uživatelem definovaná transformace v barvovém prostoru – zobrazí se dialog, v němž je možné matici definovat, načíst ze souboru a do souboru ji uložit. ·Convert to Gray- konverze do 256 odstínů šedi",
+      "·Convert to B&W- konverze na černobílý obrázek",
+      "·LIC",
+      "·LIC int- detekce gradientů v 8 směrech, celočíselná LIC·LIC int2- detekce gradientů v 8 směrech, celočíselná LIC·LIC float- detekce gradientů v 24 směrech, LIC v reálných číslech·LIC int & BW- detekce gradientů v 8 směrech; výsledné vektorové pole aplikované na bílý šum; celočíselná LIC·LIC float & BW- detekce gradientů v 24 směrech; výsledné vektorové pole aplikované na bílý šum; LIC v reálných číslech",
+      "·ChessBoard- vektorové pole napodobující šachovnici; celočíselná LIC·Lines- vektorové pole souběžných čar; celočíselná LIC·Circles- vektorové pole soustředných kružnic; celočíselná LIC·Panels- vektorové pole imitující efekt “parket”; celočíselná LIC",
+      "White Noise- bílý šum; obrázek je tvořen náhodně rozmístěnými černými body na bílém pozadí."
+    ],
+    "offset": 67247
+  },
+  {
+    "title": "Práce s náhodnými generátory",
+    "paragraphs": [
+      "Práce s náhodnými generátory",
+      "Práce s generátory je řízená přes tzv. Command Tool, což je nemodální dialog, který se zobrazí volbou z menu Options - Command Tool. ",
+      "Dialog obsahuje pět záložek, na kterých uživatel postupně nastavuje parametry pro generování obrázků. Jsou to tyto položky:",
+      "1.Source Image2.Random Part / Whole Image3.Effect4.Place method5.Target Image",
+      "Ve spodní části dialogu jsou umístěna tlačítka pro uložení celé konfigurace tohoto dialogu do souboru (Save) a pro načtení ze souboru (Load), vždy pomocí standardního dialogu. Dále je zde řídící prvek umožňující zadat počet kroků generátoru (Number of iteration), což je číslo, které udává kolikrát program zvolí zdrojový obrázek, provede s ním nějaké operace a někam ho uloží. Zcela vlevo dole se nachází tlačítko popsané GO. Stiskem tohoto tlačítka provedeme kontrolu správnosti (na případné chyby v zadávání program upozorní) a následně vlastní vygenerování nového obrázku.",
+      "Postup programu při generování odpovídá pořadí panelů – tedy zvolí se zdrojový obrázek, provedou se s ním určité operace a pak se vloží do cílového souboru.",
+      "Pozn.: Nastavování různých parametrů se provádí ne zadáním čísla, ale výběrem typu generátoru. Nastavení těchto generátorů se provádí pomocí stisku tlačítka umístěného vedle kombinovaného okénka (combo boxu) v němž se volí generátor, který vyvolá dialog. v němž je možné nastavit parametry tohoto konkrétního generátoru (viz kapitola 6.3.2). Zvláštností je generátor typu “CONSTANT value”, který generuje stále stejné číslo, neboť se ukázalo jako vhodné mít tuto možnost k dispozici. Hodnota produkovaná generátorem se nastavuje jediným parametrem v rozsahu 0 až 100. Toto číslo má význam procentuelní části řízené veličiny (např. 75 u generátoru regulující šířku značí 75% šířky)."
+    ],
+    "offset": 99223
+  },
+  {
+    "title": "Source Image",
+    "paragraphs": [
+      "Na záložce “Source Image” je jediný řídící prvek, který umožňuje zvolit zdrojový obrázek pro operace. Může též být vybráno obrázků více, potom se v každém cyklu zvolí jeden z nich (uniformně) náhodně. Pro výběr více prvků se používá standardní postup pomocí kláves Control a Shift."
+    ],
+    "offset": 101582
+  },
+  {
+    "title": "Random Part / Whole Image",
+    "paragraphs": [
+      "Na této záložce se nastavuje, jak upravit velikost zdrojového obrázku. Pokud není zatrženo zaškrtávácí políčko (checkbox) “Use random part of image”, obrázek se nijak nemění a v dalších operacích je použit beze změn. Pokud ovšem zatrženo je, je třeba zadat jaký výřez okna bude použit a to tím způsobem, že se zvolí typ generátoru pro x-ovou a y-ovou souřadnici pravého horního rohu výřezu a generátory šířky (“Width generator”) a výšky (“Height generator”) výřezu."
+    ],
+    "offset": 102001
+  },
+  {
+    "title": "Effect",
+    "paragraphs": [
+      "Třetí záložka umožňuje nastavit, zda se bude provádět nějaký efekt s vybranou částí obrázku. Je možné zvolit celkem až deset různých operací s parametry, které budou postupně na obrázek uplatněny. Zadáme je tak, že po výběru typu operace a generátorů klikneme na tlačítko se šipkou a tím ji přidáme do seznamu. Stiskem tlačítka s křížkem vybranou opereaci vymažeme. Množina operací, ze které je možno vybírat, je stejná jako množina operací, které lze přímo aplikovat na obrázek s výjimkou uživatelem definovaných filtrů a barevných transformací (viz kapitoly 4.2 a 2)"
+    ],
+    "offset": 114909
+  },
+  {
+    "title": "Place method",
+    "paragraphs": [
+      "Předposlední záložka obsahuje řídící prvky pro výběr metody pro umístění zpracovaných zdrojových obrázků do výsledného obrázku. Pokud není zatrženo zaškrtávácí políčko (checkbox) “Use combine operations”, zdrojový obrázek je vkládán do obrázku metodou Paste (překreslí obsah cílového obrázku celou svou plochou). V opačném případě je možné zvolit zatržením příslušného zaškrtávacího políčka, jaký typ (typy) průsvitu použijeme. U každého vybraného je třeba zvolit, jaký generátor náhodných čísel se má použít pro řízení parametrů průsvitu. Popis jednotlivých druhů průsvitu – viz kapitola 6.2. Pokud je metod průsvitu zvoleno víc, je mezi nimi (uniformně) náhodně vybíráno."
+    ],
+    "offset": 115597
+  },
+  {
+    "title": "Target Image",
+    "paragraphs": [
+      "Levá polovina této složky určuje, kam se zpracovaný zdrojový obraz umístí. Pomocí přepínače (radiobuttons) je možné zvolit, zda se má jako cílový obraz použít nový (“New image”) nebo existující (“Existing image”) obrázek. Pokud je zdrojový obrázek shodný s cílovým, je v každém kroku na něm provedena změna, takže jako zdrojový obrázek v dalším kroku je již použita jeho modifikovaná varianta. Volba “use only selection” umožňuje v případě, že na cílovém obrázku existuje výřez, vzít jako cílovou plochu pouze tuto část.",
+      "V pravé polovině jsou řídící prvky pro nastavení souřadnic, na nějž se bude zpracovaný cílový obrázek umisťovat. Pokud není zatržena volba “Use randomly generated target coordinates” umisťuje se obrázek na stejné místo, z jakého byl vzat ze zdrojového obrázku (pokud je jako cílové místo použito výřezu, horní levý roh zdrojového obrázku odpovídá hornímu levému rohu výřezu). V opačném případě je třeba zvolit generátory cílových souřadnic."
+    ],
+    "offset": 116396
+  },
+  {
+    "title": "Nastaveni generatoru",
+    "paragraphs": [
+      "Nastaveni generatoru",
+      "Tento dialog obsahuje několik řídících prvků: v dolní části umístěné tlačítko, pomocí kterého je možné skrýt nebo zpět zobrazit graf, který znázorňuje, jak jsou rozloženy hodnoty produkované generátorem.Nahoře jsou umístěny záložky, odpovídající jednotlivým parametrům generátoru. Na každé záložce je vypsán rozsah hodnot parametru (minimální a maximální hodnota). Hodnotu parametru je možné měnit dvěma způsoby:a)šoupátkem (scrollbar) – graf se překresluje průběžně ",
+      "b)b)editovacím prvkem – nastavení parametru a překreslení grafu se vyvolá stiskem klávesy Enter nebo přepnutím na záložku jiného parametru. Stisk klávesy Esc v průběhu editace vrátí původní hodnotu."
+    ],
+    "offset": 117549
+  },
+  {
+    "title": "",
+    "paragraphs": [],
+    "offset": 118477
+  },
+  {
+    "title": "",
+    "paragraphs": [],
+    "offset": 118562
+  }
+]

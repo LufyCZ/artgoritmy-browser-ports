@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #808080; color: #000; font: 11px 'MS Sans Serif', Tahoma, Arial, sans-serif; }
+#desktop { min-width: 1000px; min-height: 780px; position: relative; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { background: #d4d0c8; border: 1px solid; border-color: #fff #404040 #404040 #fff; padding: 0 3px; }
+button:active { border-color: #404040 #fff #fff #404040; }
+button:disabled, input:disabled, select:disabled, textarea:disabled, .disabled { color: #808080; }
+input, select, textarea { background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; padding: 1px 2px; }
+input:disabled, textarea:disabled { background: #d4d0c8; }
+input[type=range] { padding: 0; border: 0; background: transparent; margin: 0; accent-color: #d4d0c8; }
+input[type=checkbox] { margin: 0 4px 0 0; width: 13px; height: 13px; vertical-align: middle; }
+.window, dialog { background: #d4d0c8; padding: 3px; border: 2px solid; border-color: #eee #404040 #404040 #eee; box-shadow: 1px 1px 0 #000; }
+.window { position: absolute; }
+.title { height: 21px; background: #0a246a; color: white; font-weight: bold; font-size: 12px; padding: 3px 4px; user-select: none; cursor: default; }
+.close { float: right; width: 17px; height: 15px; line-height: 10px; color: #000; font-weight: bold; }
+.client { position: relative; overflow: hidden; }
+.control { position: absolute; }
+.group { border: 1px solid; border-color: #888 #fff #fff #888; }
+.group > .caption { position: absolute; top: -7px; left: 6px; background: #d4d0c8; padding: 0 2px; }
+.labelled > label { position: absolute; white-space: nowrap; top: -17px; left: 0; }
+.labelled.left > label { right: calc(100% + 3px); left: auto; top: 4px; }
+.labelled > input { width: 100%; height: 100%; }
+.panel { border: 1px solid; border-color: #fff #808080 #808080 #fff; display: flex; align-items: center; justify-content: center; }
+.tabs { display: flex; height: 23px; align-items: end; padding-left: 3px; gap: 1px; }
+.tabs button { height: 21px; padding: 2px 6px; }
+.tabs button[aria-selected=true] { height: 23px; border-bottom: 1px solid #d4d0c8; }
+.page { position: absolute; top: 25px; left: 4px; width: 187px; height: 362px; }
+.menu { display: flex; height: 20px; position: relative; z-index: 5; }
+.menu details { position: relative; }
+.menu summary { list-style: none; cursor: default; padding: 3px 6px; }
+.menu details[open] summary { background: #0a246a; color: #fff; }
+.menu .items { position: absolute; left: 0; top: 19px; width: 210px; padding: 3px; background: #d4d0c8; border: 1px outset #eee; box-shadow: 1px 1px #000; }
+.menu .items button { display: block; border: 0; text-align: left; width: 100%; height: 22px; padding-left: 14px; }
+.menu .items button:hover:enabled { background: #0a246a; color: white; }
+.key { float: right; padding-right: 5px; }
+canvas { display: block; image-rendering: pixelated; }
+.image-client { background: #d4d0c8; overflow: hidden; }
+.text-client textarea { width: 100%; height: 100%; resize: none; font: 16px 'Palatino Linotype', 'Times New Roman', serif; overflow-y: scroll; }
+progress { width: 193px; height: 16px; accent-color: #000080; }
+dialog { color: black; font: 11px 'MS Sans Serif', Tahoma, Arial, sans-serif; min-width: 230px; }
+dialog::backdrop { background: transparent; }
+dialog p { padding: 10px; max-width: 600px; white-space: pre-wrap; }
+dialog > button { display: block; width: 75px; margin: 8px auto; height: 23px; }
+dialog form { padding: 12px; }
+dialog form > label { display: block; margin: 8px 0; }
+dialog form > label > input, dialog form > label > select { display: block; width: 220px; height: 23px; }
+dialog form > button { height: 23px; min-width: 75px; margin: 8px 4px 0 0; }
+dialog .title { cursor: default; }
+#loadDialog select[name=projects] { height: 140px; }
+#splash { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 477px; height: 277px; overflow: hidden; background: #808080; padding: 3px; z-index: 1000; }

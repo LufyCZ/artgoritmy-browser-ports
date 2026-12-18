@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TexGen</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="port/style.css">
+</head>
+<body>
+  <main id="window">
+    <div class="titlebar"><span>TexGen</span><button id="close" aria-label="Close" tabindex="-1">×</button></div>
+    <nav aria-label="Menu">
+      <div class="menu"><button id="file_menu" aria-haspopup="true" aria-expanded="false" tabindex="-1">File</button>
+        <div class="popup" hidden>
+          <button id="open">Open <span>Ctrl-O</span></button>
+          <button id="save" disabled>Save <span>Ctrl-S</span></button>
+          <button id="exit">Exit <span>Ctrl-X</span></button>
+        </div>
+      </div>
+      <div class="menu"><button id="help_menu" aria-haspopup="true" aria-expanded="false" tabindex="-1">Help</button>
+        <div class="popup" hidden><button id="about">About <span>F1</span></button></div>
+      </div>
+    </nav>
+    <div class="workspace">
+      <aside id="controls" aria-label="Controls">
+        <fieldset id="sb_font"><legend>Font</legend></fieldset>
+        <button id="font_button" tabindex="5">Font</button>
+        <label id="color_force_label"><input id="color_force" type="checkbox" tabindex="6">Color Force</label>
+        <button id="col_picker" disabled aria-label="Choose colour" tabindex="8"><span></span></button>
+        <fieldset id="sb_enlarg"><legend>Random Enlargement</legend></fieldset>
+        <div class="slider" id="enlarge_control"><div><span>0</span><output for="enlarge_slider">0</output><span>100</span></div><input id="enlarge_slider" aria-label="Random Enlargement" type="range" min="0" max="100" value="0" step="1" tabindex="3"></div>
+        <fieldset id="sb_chars_num"><legend>Number of Chars</legend></fieldset>
+        <div class="slider" id="chars_control"><div><span>1</span><output for="chars_slider">1</output><span>1000</span></div><input id="chars_slider" aria-label="Number of Chars" type="range" min="1" max="1000" value="1" step="1" tabindex="7"></div>
+        <fieldset id="sb_charset"><legend>Charset</legend></fieldset>
+        <textarea id="charset" aria-label="Charset" spellcheck="false" tabindex="4">charset</textarea>
+        <button id="gen_button" disabled tabindex="1">Generate</button><button id="keep_button" disabled tabindex="2">Keep</button>
+      </aside>
+      <div id="image-pane">
+        <div id="viewport" tabindex="0" aria-label="Image" role="region"><div id="image-surface"><canvas id="canvas" width="0" height="0"></canvas></div></div>
+        <div class="image-scrollbar horizontal" role="scrollbar" aria-label="Scroll image horizontally" aria-controls="viewport" aria-orientation="horizontal" hidden>
+          <span class="scroll-back"></span><span class="scroll-track"><span class="scroll-thumb"></span></span><span class="scroll-forward"></span>
+        </div>
+        <div class="image-scrollbar vertical" role="scrollbar" aria-label="Scroll image vertically" aria-controls="viewport" aria-orientation="vertical" hidden>
+          <span class="scroll-back"></span><span class="scroll-track"><span class="scroll-thumb"></span></span><span class="scroll-forward"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+  <dialog id="open_dialog" aria-labelledby="open_title">
+    <form id="open_form">
+      <h1 id="open_title">Choose a file</h1>
+      <label>Look in: <input value="img" readonly></label>
+      <select id="image_list" size="8" aria-label="Files"></select>
+      <label>File name: <input id="open_name" autocomplete="off"></label>
+      <label>Files of type: <select aria-label="Open file type"><option>All Images (*.bmp;*.gif;*.jpg;*.jpeg;*.png)</option></select></label>
+      <input id="open_file" type="file" accept=".bmp,.gif,.jpg,.jpeg,.png,.pcx,.pgm,.ppm,.pnm,.tga,.ico,.cur,.ani,.xpm,.tif,.tiff" hidden>
+      <div class="buttons"><button type="button" id="browse">Browse…</button><button type="submit">Open</button><button type="button" data-cancel>Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="save_dialog" aria-labelledby="save_title">
+    <form id="save_form">
+      <h1 id="save_title">Choose a file</h1>
+      <label>File name: <input id="save_name" autocomplete="off" required></label>
+      <label>Save as type: <select id="save_type"><option value="bmp">BMP files (*.bmp)</option><option value="gif">GIF files (*.gif)</option><option value="jpg">JPG files (*.jpg)</option><option value="png">PNG files (*.png)</option></select></label>
+      <div class="buttons"><button type="submit">Save</button><button type="button" data-cancel>Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="font_dialog" aria-labelledby="font_title">
+    <form id="font_form">
+      <h1 id="font_title">Font</h1>
+      <div class="font_fields">
+        <label>Font:<input id="font_family" list="font_families" required><datalist id="font_families"><option>MS Sans Serif</option><option>Arial</option><option>Times New Roman</option><option>Courier New</option><option>Tahoma</option><option>Verdana</option><option>Georgia</option><option>Impact</option><option>Comic Sans MS</option><option>Symbol</option><option>Wingdings</option></datalist></label>
+        <label>Font style:<select id="font_style" size="4"><option value="normal">Regular</option><option value="italic">Italic</option><option value="bold">Bold</option><option value="bold italic">Bold Italic</option></select></label>
+        <label>Size:<input id="font_size" type="number" min="1" max="1638" step="1" required></label>
+      </div>
+      <div class="font_fields">
+        <fieldset><legend>Effects</legend><label><input id="font_strike" type="checkbox">Strikeout</label><label><input id="font_underline" type="checkbox">Underline</label><label>Color:<input id="font_color" type="color" value="#000000"></label></fieldset>
+        <fieldset class="sample"><legend>Sample</legend><div id="font_sample">AaBbYyZz</div></fieldset>
+      </div>
+      <label>Script:<select id="font_script"><option value=""></option><option value="windows-1250">Central European</option><option value="windows-1252">Western</option><option value="windows-1251">Cyrillic</option><option value="windows-1253">Greek</option><option value="windows-1254">Turkish</option></select></label>
+      <div class="buttons"><button type="submit">OK</button><button type="button" data-cancel>Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="colour_dialog" aria-labelledby="colour_title">
+    <form id="colour_form">
+      <h1 id="colour_title">Colour</h1>
+      <div class="colour_columns">
+        <div><p>Basic colours:</p><div id="basic_colours" class="colour_grid"></div><p>Custom colours:</p><div id="custom_colours" class="colour_grid"></div></div>
+        <div><canvas id="colour_spectrum" width="200" height="160" aria-label="Hue and saturation" tabindex="0"></canvas><label>Lum:<input id="colour_lum_slider" type="range" min="0" max="240" step="1" value="0"></label></div>
+      </div>
+      <div class="colour_columns">
+        <label>Colour:<input id="colour_value" type="color" value="#000000"></label>
+        <div class="colour_numbers">
+          <label>Hue:<input id="colour_hue" type="number" min="0" max="239" step="1" value="160" required></label>
+          <label>Red:<input id="colour_red" type="number" min="0" max="255" step="1" value="0" required></label>
+          <label>Sat:<input id="colour_sat" type="number" min="0" max="240" step="1" value="0" required></label>
+          <label>Green:<input id="colour_green" type="number" min="0" max="255" step="1" value="0" required></label>
+          <label>Lum:<input id="colour_lum" type="number" min="0" max="240" step="1" value="0" required></label>
+          <label>Blue:<input id="colour_blue" type="number" min="0" max="255" step="1" value="0" required></label>
+        </div>
+      </div>
+      <div class="buttons"><button type="button" id="add_custom_colour">Add to Custom Colours</button></div>
+      <div class="buttons"><button type="submit">OK</button><button type="button" data-cancel>Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="message_dialog" aria-labelledby="message_title">
+    <h1 id="message_title"></h1><p id="message_text"></p>
+    <pre id="message_details" hidden></pre>
+    <div class="buttons"><button id="message_ok">OK</button><button id="message_details_toggle" aria-controls="message_details" aria-expanded="false" hidden>Details &gt;&gt;</button></div>
+    <div class="buttons" id="message_log_actions" hidden><button id="message_save_log">Save</button></div>
+  </dialog>
+  <dialog id="log_dialog" aria-labelledby="log_title">
+    <form id="log_form">
+      <h1 id="log_title">Save log file</h1>
+      <label>File name: <input id="log_name" autocomplete="off" required></label>
+      <label>Save as type: <select aria-label="Log file type"><option>log files (*.txt)</option></select></label>
+      <div class="buttons"><button type="submit">Save</button><button type="button" data-cancel>Cancel</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="port/MainApp.mjs"></script>
+</body>
+</html>

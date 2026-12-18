@@ -1,0 +1,350 @@
+# DronDraw
+
+Static ES-module translation of **DronDraw 1.00**, by Bc. Lukáš Horký
+(xhorky21), FIT VUT v Brně, 2017/2018. The original uses C# / .NET Framework
+4.5.2, WinForms and GDI+. Drones have positions relative to a tree of parents,
+a movement pattern and an ink. Every simulation step moves the whole tree,
+then draws the whole tree. The six original tutorial drones are created on startup.
+
+Chromium workflow and deterministic Windows-to-browser export verification
+pass. The two measured tutorial configurations produce byte-identical native
+and browser PNGs in both fast and timed mode. The line renderer also matches
+952 independent System.Drawing probe cases.
+
+## Source mapping
+
+Read-only source: `_work/extracted/kvantovani-funkci/other/DronDraw/src/DronDraw/`.
+The previous `index.html` was a launcher placeholder, with no existing JS port.
+
+| Original | Port |
+| --- | --- |
+| `Program.cs`, `FormIntro.cs` and designer | `port/Program.js`, `FormIntro.js`; original five-second splash layout in `index.html` / `style.css` |
+| `FormMain.cs` and designer | `port/FormMain.js`; matching controls/geometry in `index.html` / `style.css` |
+| `Dron.cs` (including `DronManager`) | `port/Dron.js` |
+| `DronControl.cs` and designer | `port/DronControl.js` |
+| `Settings.cs` | `port/Settings.js` |
+| `Pattern.cs`, `Pattern_Absolute.cs`, `Pattern_Relative.cs`, `Pattern_Chaos.cs` | One corresponding JS module per source class |
+| `Ink.cs`, `Ink_Classic.cs`, `Ink_3D.cs`, `Ink_Opac.cs` | One corresponding JS module per source class |
+| Six `*GUI.cs` / `*GUI.Designer.cs` pairs | Six corresponding JS modules, containing extracted geometry, text, ranges and defaults; `GUI.js` supplies DOM controls |
+| `FormSettings.cs` / designer | `FormSettings.js`, `FormSettings.definition.js` |
+| `FormManual.cs` / designer | `FormManual.js`, `FormManual.definition.js` |
+| `DarkMenuButon.cs` / designer | Matching transparent/hover/pressed button styles in `style.css` |
+| `.resx`, `Properties/Resources.*`, `Resources/*` | `Resources.js` loads the original editor's ImageList targets and the archived lock artwork. The toolbar sprite uses the original 22 × 22 WinForms icon coverage. |
+| Framework `Random`, float conversion, drawing and message boxes | `System.js`, `GdiLine.js`, `Dialogs.js`, `ColorDialog.js` |
+| Windows GDI+ memory-bitmap PNG | Shared `_runtime/gdip-png/MemoryBmp.mjs` |
+
+Designer extraction script: `_work/test/DronDraw/extract-gui.py` (our script,
+not an original program). No original executables or build files run on the browser test host. The
+optional native capture runs on a separate Windows test desktop.
+No changes to `app/` or the archived executable. There are no original project
+load/save formats or input-image actions, and no presets/config files to persist.
+The manual dialog originally only shows a read-only external URL, which is retained;
+it does not navigate to, download, or replace that manual.
+
+## Feature checklist
+
+“Partial” below means the native operating-system service has a browser equivalent,
+with its limits explained under remaining differences.
+
+| Menu / control / option | Status and behavior |
+| --- | --- |
+| Startup | ✔ `DronDraw`, author/course/year, `Načítání...`, 5000 ms delay, then original tutorial |
+| Window / layout | ✔ Original title, 60 px header; 250 px hierarchy, 246 px properties, 4 px splitters; canvas at (20,20); scrollable canvas/properties; resizable splitters |
+| Soubor → Nový výkres | ✔ Exact confirmation; clears all drones; resets ID counter, retains settings |
+| Soubor → Zavřít aplikaci | Partial: exact confirmation; closes the in-page application, because normal browser tabs cannot close themselves |
+| Nástroje → Nastavení aplikace... / gear | ✔ Same modal and settings behavior |
+| Nápověda → O aplikaci... | ✔ Exact title and application-authored text |
+| Nápověda → Manuál... | ✔ Exact label, read-only URL and OK button |
+| Hierarchie | ✔ `Levý horní roh obrazu`, original six names/parentage, mouse and arrow-key selection. The [paired hierarchy replay](../../../../_work/test/DronDraw/native-tree/README.md) covers page keys, numpad and mouse expansion, parent selection on collapse, and prefix search. |
+| Canvas drone targets | ✔ 24×24 source graphics, selected/unselected colors, clicking selects the corresponding tree node; clipped at canvas edges; no added dragging |
+| Přidat | ✔ Child of current selection, root-relative when ROOT selected, name `Nový dron (n)`, no pattern/ink initially |
+| Odebrat | ✔ Exact confirmation text and original recursive lookup/deletion behavior, including the grandchild bug |
+| Hidden refresh button | ✔ Remains hidden; hierarchy rebuilding is retained in `recreateHierarchy()` |
+| Jméno | ✔ Renames drone and its tree label as edited |
+| Pozice X / Y | ✔ −10000…10000; changes local position and descendants' control positions |
+| Pozice R | ✔ 0…359; affects relative movement's initial heading only |
+| Konfigurace selector | ✔ `-`, `Chaotický pohyb`, `Relativní pohyb`, `Absolutní pohyb`; changing type creates a fresh instance |
+| Absolutní pohyb | ✔ X/Y increment −1000…1000 (default 2/2); strength 5…2000% (100/100); original double recurrence |
+| Relativní pohyb | ✔ Movement −1000…1000 (3), angle 0…359 (3); movement/angle strength 5…2000% (100/100) |
+| Chaotický pohyb | ✔ Min X/Y and max X/Y −10000…10000 (0/0/400/400); both endpoints inclusive; original invalid-range exception |
+| Inkoust selector | ✔ `-`, `Čára v prostoru`, `Průhledný štětec`, `Klasická čára`; order follows the C# compilation/metadata order |
+| Klasická čára | ✔ Thickness 1…1000 (3), color red |
+| Čára v prostoru | ✔ Vzdálenost 1…1000 (1), Přibližování 1…1000 (105), color black; width grows each draw |
+| Průhledný štětec | ✔ Thickness 1…1000 (5), blue, Viditelnost 0…100 (20). The [x86 opacity replay](../../../../_work/test/DronDraw/native-opacity/README.md) matches all 101 opacity values and six PNG downloads. |
+| Ink/background color pickers | ✔ Fresh black-initialized dialog with 48 basic colors, 16 per-dialog custom slots, RGB and 0–239/240/240 HLS editors, and hue/saturation/lightness controls. Pointer clicks use the measured inset and integer mapping, including the lightness gutter. Captured drags clamp at the gradient edges. OK commits, and Cancel retains the previous color. |
+| Settings → Výkres | ✔ Width/height 50…10000 (400/400), white background; updates canvas and recreates target controls |
+| Settings → Aplikace | ✔ `Červená a zelená` / `Modrá a žlutá`, default first pair |
+| Settings → Kreslení | ✔ Steps 5…10000 (100), speed 1…10000 (1), OK and Storno |
+| Play | ✔ 10 ms requested timer, `drawSpeed` steps per tick, original progress integer division and completion boundary |
+| Fast forward | ✔ Synchronous `numberOfSteps` iterations, same reset/movement/drawing order |
+| Simulation locks | ✔ Side panels and menu disabled, lock images shown, editing controls/targets hidden |
+| Cancel | ✔ Stops timer, discards partial image, restores editor |
+| Back | ✔ Discards result and restores editor |
+| Save | ✔ Original `Uložení výsledku`, `Výsledný obrázek`/.png, initial `Výsledek`, and last accepted filename. PNG download or direct save and replacement in a selected folder. |
+| Exceptions | ✔ Errors are displayed as modal messages; inverted chaos bounds are not reordered, clamped together or ignored; failed fast rendering remains locked |
+
+There are no source-defined shortcut keys or tooltips. Icon-only controls receive
+accessible names without adding visible labels. Original application text is Czech;
+framework exception messages use English equivalents.
+
+The [paired program menu replay](../../../../_work/test/DronDraw/native-menu-keys/README.md)
+matches 28 Windows checkpoints for Alt and F10 activation, arrow navigation,
+Home, End, Escape, and keyboard entry to Manual, Settings and New Drawing.
+It also verifies the retained settings and resulting byte-identical 401 × 400 PNG.
+
+The [paired confirmation replay](../../../../_work/test/DronDraw/native-question-keys/README.md)
+compares both answers to Remove, New Drawing, and Exit. Yes starts focused,
+Tab and Shift+Tab cycle between the choices, and Enter activates the focused
+button. Escape leaves the prompt open and the title-bar Close button is
+disabled. The replay verifies the resulting hierarchy and selection, including
+the first drone ID after starting a new drawing.
+
+The [Settings and Manual keyboard replay](../../../../_work/test/DronDraw/native-dialog-keys/README.md)
+matches 31 native checkpoints and one byte-identical PNG. It checks
+initial focus, both Tab directions, Enter and Escape, draft discard on
+Storno and title close, and the applied values after keyboard OK.
+
+## Primitive semantics and preserved quirks
+
+* **Random:** Framework subtractive `System.Random`, 56-slot seed array, four
+  warm-up passes, signed 32-bit wraparound, negative-seed/Int32.MinValue handling,
+  exclusive `Next` upper bound, and two-sample large-range path. Chaos adds one to
+  its maximum as in C#, and uses one shared, continuously advancing generator.
+  It is not reseeded on each rendering. Explicit seeded sequences are tested.
+* **Float/double:** Movement, trig arguments, growth and heading state remain
+  doubles. Pen width/endpoints are converted using `Math.fround` only at the
+  original `(float)` casts. Opacity reproduces `(int)(2.55f * (float)data_opac)`
+  with the x86 CLR's extended product. The 20%, 50%, and 100% settings
+  produce effective alphas of 50, 127 and 254.
+* **Integer operations:** Coordinate division uses truncation, progress uses signed
+  integer multiplication/division, IDs increment as Int32, and chaos maximum + 1
+  wraps as Int32. The UI's original ranges keep the latter two within ordinary bounds.
+* **Numeric editing:** NumericUpDown keeps the draft separate from its Decimal
+  value. Validation reads the browser locale, preserves fractional precision
+  and clamps to the source bounds. Framework 4.x F0 display rounds halves away
+  from zero. The application's C# integer consumers truncate before using a
+  coordinate, brush setting, or canvas dimension. Enter, blur, and the spin
+  buttons follow the original validation order, including unchanged drafts when
+  stepping against a bound. Replacing the displayed value moves the caret to
+  the start. Scientific-notation drafts are rejected. Chaos
+  still reports inverted bounds when it evaluates the motion.
+  [WinForms NumericUpDown reference](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.numericupdown?view=netframework-4.8.1)
+* **Drawing:** GDI+ `SmoothingMode.AntiAlias` in `Emulate` uses the 8×4 coverage
+  mode. Measured narrow pens through width 1.5 sweep a one-pixel diamond,
+  including zero-width pens. Wider pens use an oriented rectangle with flat caps.
+  The port scans the widened outlines on a measured fixed-point grid, and blends
+  premultiplied pen RGB and alpha separately over the opaque drawing buffer.
+  The canvas displays that buffer. It does not choose the line-edge pixels.
+  Invalid or non-finite drawing inputs show `Parameter is not valid.`.
+* **Colors/pixels:** All output starts with the selected opaque background; no
+  pixel algorithm reads back translucent Canvas data. For target image-list
+  transparency, the browser uses the original ImageList's binary mask and
+  its stored RGB values. The WinForms editor does not draw the loose PNGs.
+* **Ordering:** Traversal follows insertion/depth-first order. All movement finishes
+  before any drawing. Only immediate children inherit a parent's movement, and
+  descendants are then processed normally. No JS sorting replaces a .NET sort.
+* **State:** Relative movement changes its private heading, not `Emul_Rotation`,
+  and starts from `d.Rotation`, not an inherited orientation. Absolute movement
+  ignores R. Drones without patterns retain their old last endpoints. Random state
+  keeps advancing after cancellation. Fast rendering blocks editing, as originally.
+* **UI event order:** Pattern values are copied into GUI fields at the same points
+  and listeners are attached in the same order. Ink GUI fields are not newly
+  synchronized from model fields. Control rebuilding, new-control stacking, settings
+  updates and retained GUI instances follow the original code.
+* **Original bug:** Recursive `FindDronByID` overwrites `ParentOfLastFound` on each
+  unwind. For deeper descendants it reports the outermost ancestor. Deleting a
+  grandchild can therefore remove its tree entry but leave it in the model and
+  recreated canvas controls. This has intentionally not been repaired.
+
+## Remaining platform differences
+
+1. **Rendering coverage:** The original line probes and paired exports
+   match exactly. The [large-stroke replay](../../../../_work/test/DronDraw/native-large-strokes/README.md)
+   adds four byte-identical Windows PNGs, 159 exact stock GDI+ rasters, and
+   36 matching overflow cases.
+   The [widened outline replay](../../../../_work/test/DronDraw/line-probes/widening/README.md)
+   matches all 47 native line rasters and independently matches their
+   captured outline fills. Stroke widening rounds the direction, signed
+   pen offsets and final vertices toward negative infinity in single
+   precision, including the endpoint-order effects at large widths.
+   The [wide diagonal editor replay](../../../../_work/test/DronDraw/native-diagonal-strokes/README.md)
+   adds two byte-identical Windows PNGs with a growing pen, one in each
+   direction along the same diagonal.
+   The [opacity capture](../../../../_work/test/DronDraw/native-opacity/README.md)
+   verifies six exact native x86 PNGs. The native x64 runtime increases the
+   effective alpha by one at 20%, 40%, 60%, 80% and 100%. The browser follows
+   the original x86 application's measured behavior at those settings.
+   The [tutorial grid replay](../../../../_work/test/DronDraw/native-tutorial-grid/README.md)
+   verifies 117 complete step rasters, 2,808 exact coordinate values and
+   two byte-identical GUI exports for the original x86 tutorial and a
+   settings holdout. The scan converter advances a vertex exactly on
+   the 1/512-pixel margin to the next 1/16-pixel grid point. All 18
+   independent native polygon fills agree with the corrected conversion.
+   The [coordinate wheel investigation](../../../../_work/test/DronDraw/native-number-wheel/README.md)
+   records an earlier boundary difference with Relative movement.
+   Other Windows GDI+ builds remain unverified. The
+   [toolbar replay](../../../../_work/test/DronDraw/native-toolbar/README.md)
+   matches all 18 pointer-state crops and 22 drawing-lock crops pixel for
+   pixel. The lock comparison covers 11 layouts at 100% display scaling,
+   including enlargement, reduction, and the original bitmap size.
+   The PNG writer follows the fresh 32-bit GDI+ bitmap format and is tested
+   separately from the line raster.
+2. **Clock and math runtime:** A browser cannot read Windows `Environment.TickCount`;
+   the unseeded generator uses `Date.now()` converted to Int32 instead. It remains
+   time-seeded and uses the exact seeded algorithm/call order, but real-time runs
+   are not expected to share a seed across Windows and the browser. Relative
+   movement uses the shared x87 trigonometric kernel. The [relative motion replay](../../../../_work/test/DronDraw/native-relative-motion/README.md)
+   matches 110 native positions, five PNGs, two overflow warnings and Back
+   recovery. Other CLR architectures and untested angle boundaries remain
+   unpaired.
+3. **Native window services:** Browser controls replace WinForms/Windows widgets.
+   Their chrome, font metrics, and color chooser details can differ. Numeric parsing
+   uses the browser language. Windows regional overrides and OS wheel settings do
+   not carry over. The [paired coordinate wheel replay](../../../../_work/test/DronDraw/native-number-wheel/README.md)
+   matches 21 numeric and caret states and two exact PNGs, including Ctrl-wheel,
+   Shift suppression, fractional drafts and reversed partial wheel deltas.
+   Calibri falls back to Carlito/Arial. The color
+   dialog uses the English common-dialog labels observed on the Windows runner.
+   Its gradient pointer mapping follows the measured 100%-DPI dialog. Exact
+   marker painting, native focus chrome, and localization following the host’s language are not
+   reproduced. The [paired Save As replay](../../../../_work/test/DronDraw/native-save-names/README.md)
+   matches native filename resolution, the last accepted filename, invalid-draft retry,
+   and replacement confirmation with byte-identical PNGs. Saving to a selected
+   local folder checks existing files, including case variants, and preserves
+   the draft on cancellation or write failure. Directory access is scoped to the
+   selected folder and its descendants. Download mode checks names exported
+   in the current page, and the browser can normalize download filenames. The close command hides the page application;
+   closing the actual tab cannot show the application's custom confirmation.
+4. **Scheduling/resources/errors:** Browser and WinForms timer scheduling have
+   different granularity under load, although the requested interval, work per tick
+   and progress calculation match. Fast-mode intermediate paints may be coalesced
+   until its synchronous handler returns. Canvas limits/memory exhaustion depend
+   on the browser. Framework errors are equivalent message dialogs rather than the
+   CLR exception-details window; there is no CLR stack/JIT debugging.
+
+## Verification
+
+Passed **21 Node tests**:
+
+```sh
+node --test --test-isolation=none _work/test/DronDraw/{core,source,encoder,raster}.test.mjs
+```
+
+They cover known .NET Random(0/1/42) sequences, seed signs and Int32.MinValue,
+exclusive/equal/inverted/large ranges, shared chaos call order and inclusive edges,
+float opacity, exact magenta pixel conversion, absolute/relative movement and
+multipliers, inherited offsets and stale last endpoints, all inks and width casts,
+invalid drawing arguments, recursive lookup bug, tutorial defaults, step/draw
+ordering, control coordinate updates, timer completion, and numeric editor semantics.
+The source tests compare every extracted GUI numeric range/default, geometry and
+text against the C# designer source and verify local module/asset references.
+All port JS modules also passed `node --check`.
+
+Chromium also passed against the local static preview:
+
+```sh
+DRONDRAW_URL=http://127.0.0.1:8765/kvantovani-funkci/other/DronDraw/ node _work/test/DronDraw/browser.mjs
+```
+
+The test fails on console, page and resource errors. It covers the tutorial,
+all pattern/ink selectors, key parameter/color/settings edits, numeric
+increment/decrement clicks, tree add/delete and keyboard order, settings
+group positioning, timed/fast PNG equality at a fixed seed, cancel/back, PNG
+download, About/Manual, new drawing, and the original inverted-bound error.
+Its screenshots and PNG download are under `_work/test/DronDraw/`. No image
+open or project input test applies, because the original offers no such feature.
+
+The [decimal editor replay](../../../../_work/test/DronDraw/native-number-edits/README.md)
+matches 14 Czech edit states from Wine Mono and both Windows runtimes. The
+browser also replays four fractional settings and matches the
+[x86 fast and timed PNGs](../../../../_work/test/DronDraw/native-numeric-x86/README.md)
+byte for byte at the resulting dimensions. The older Windows captures
+reproduce the x64 results exactly.
+
+The [coordinate caret replay](../../../../_work/test/DronDraw/native-number-caret/README.md)
+matches twelve stock Windows edit states and one byte-identical Save dialog PNG.
+It covers follow-on typing after the Up key and spin-button click, fractional
+reformatting, and caret retention when stepping leaves the draft unchanged.
+
+For a reproducible Windows comparison, place `native.ps1` and the unmodified
+`app/DronDraw.exe` together in an interactive Windows test desktop. Run:
+
+```powershell
+powershell.exe -NoProfile -STA -File .\native.ps1 -Exe .\DronDraw.exe -Out .\drondraw-capture
+```
+
+The PowerShell harness loads the original compiled WinForms editor without
+changing it, configures the same 420×350 tutorial with 20 steps and background
+RGB(238,238,238), and resets the original framework RNG to seed 42 before each
+run. It uses the actual native fast, timed, back and PNG save handlers and
+captures both exports, not a rescaled screenshot of the drawing. The splash
+is bypassed and the common color dialog is not tested by this harness. The
+settings modal, editor, and generated result also have comparison screenshots.
+
+The first run produced byte-identical fast and timed PNGs in
+`_work/test/DronDraw/windows/`. Add `-Holdout` to capture a separate
+407×389 tutorial with 17 steps, speed 3, seed 177 and RGB(71,125,179).
+Its files are in `_work/test/DronDraw/windows-holdout/`. The unchanged
+native executable has SHA-256
+`2193d4a47a64d39f5cf7d3f4df7e04608f83c091ed82404542e7b0809a370510`.
+
+For the browser replay, use `DRONDRAW_ARTIFACTS` to write the downloads
+and screenshots outside the repository. Use `DRONDRAW_HOLDOUT=1` for the
+independent configuration. Compare the resulting `result.png` with
+`compare.py <native-directory> --strict --browser <download>`. Include
+`--holdout` when comparing the 407×389 files. The browser test requires
+its actual fast and timed downloads to be identical.
+
+The old Canvas renderer differed from Windows at 12,689 of 147,000
+tutorial pixels. Both configurations now have no differing pixels and
+exact PNG bytes, including compression and metadata. The
+[comparison report](../../../../_work/test/DronDraw/raster-comparison.json)
+includes both download hashes for both configurations.
+
+The `probe-lines.ps1` script independently draws through stock System.Drawing,
+not the application executable. Use `-Out <directory> -Suite Coverage`,
+`WidthAndColor`, or `Holdout`. The first two suites examine the vertex
+threshold, thin-pen boundary, and composition with fractional endpoints
+and opacity. The third uses separately seeded clipped, oblique, and steep
+lines and pens up to 220.77 pixels. The browser implementation matches all
+952 original 72×72 probe planes. The checked-in probe files store the
+selected alpha or red channel and the exact coordinates used to produce them.
+
+
+### Windows color chooser replay
+
+The unchanged application's Settings handler opens the genuine Windows common
+dialog. The first run selects native basic color `#004080`, then chooses
+a different color and cancels. In the expanded chooser, RGB (73, 128, 211)
+gives HLS (144, 147, 134). A second custom swatch entered as HLS
+(170, 210, 130) gives RGB (87, 36, 240). The custom slots fill top to
+bottom before moving to the next column. Recalling the first slot and
+committing it makes the five-step seed-73 tutorial use background `#4980d3`.
+Opening the chooser again starts at black and clears the custom slots.
+
+```sh
+DRONDRAW_URL=http://127.0.0.1:8765/kvantovani-funkci/other/DronDraw/ node _work/test/DronDraw/browser-color-dialog.mjs
+```
+
+The Chromium replay checks all 48 palette colors from the original dialog
+screenshot and their native HLS values, eight independent HLS-to-RGB inputs,
+custom selection, Cancel,
+and fresh-instance behavior. The full actual PNG download matches all
+7,800 bytes of the unchanged application's export. The
+[capture script](../../../../_work/test/DronDraw/capture-color-dialog.ps1)
+uses the original compiled WinForms controls and native save dialog.
+
+A separate [gradient pointer replay](../../../../_work/test/DronDraw/color-pointer-native/README.md)
+runs the unchanged Windows executable through its normal startup and Settings
+workflow. It verifies all six HLS/RGB fields during gradient clicks, border
+clicks and captured drags. Both saved 400×400 PNGs match Chromium byte for byte
+after applying the pointer-selected background to an empty drawing.
+
+### Editor marker rendering
+
+The red and green tutorial targets match the native editor pixel for pixel
+in their 24×24 control bounds. The browser test selects the original tutorial
+drone, switches selection through the canvas, then switches to the blue/yellow
+palette with the selection retained. See `_work/test/DronDraw/native-targets/`
+for the source of the two comparison crops and the ImageList extraction
+command. This checks editor markers, not OS toolbar rendering or icon scaling.

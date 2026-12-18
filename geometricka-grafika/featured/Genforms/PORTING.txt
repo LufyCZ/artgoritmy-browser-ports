@@ -1,0 +1,221 @@
+# Genforms / VIN – Generované formy
+
+## 1. Original and module mapping
+
+Genforms creates a grid of quadtrees, splits/merges their squares by mouse click, defines a path through the root squares, and fills the leaves with pictures selected from an alphabet by a linear, quadratic, or Fibonacci sequence. The authoritative implementation is the authorized ILSpy recovery of the .NET Framework 4 C# / WinForms binary, under `_work/decompiled/geometricka-grafika/featured/Genforms/VINProjekt/`. The unchanged executable was also run on an isolated Windows 11 test runner for the native comparisons below. The bundled `app/doc/Manual.pdf` was read as documentation; recovered event handlers take precedence over its descriptions.
+
+| Recovered source | Translation |
+| --- | --- |
+| `Program.cs` | `port/Program.mjs`: initialization |
+| `MainForm.cs` | `port/MainForm.mjs`, `index.html`, `port/style.css`: form geometry, handlers, menus, preview and dialogs |
+| `FormAlphabet.cs` | `port/FormAlphabet.mjs`: eleven folder rows, counters, validation, folder dialog |
+| `Alphabet.cs` | `port/Alphabet.mjs`: folder lookup, index calculation, sorting, modulo selection, image loading |
+| `QuadTree.cs` | `port/QuadTree.mjs`: dimensions, split/remove, traversal, preview, parent repair |
+| `FillLine.cs` | `port/FillLine.mjs`: point iteration, intersection, equality, direction, drawing; `addToFillOrder` retains the MainForm algorithm |
+| `Order.cs` | `port/Order.mjs`: labels and original permutation loop |
+| `MethodLinear.cs`, `MethodQuadratic.cs`, `MethodFibo.cs`, `MethodTest.cs` | Corresponding `.mjs` classes |
+| `ProjectFile.cs`, `XMLserial.cs` | `port/ProjectFile.mjs`, `port/XMLserial.mjs`: .NET XML element names and numeric types |
+| `Method.cs`, `IMethodLinear.cs` | Interfaces need no JavaScript runtime implementation; sequence classes expose `getNext()` |
+| .NET Drawing / IO / browser adaptation | `port/Raster.mjs`, `port/Image.mjs`, `port/Storage.mjs`, `port/PathWorker.mjs`, `port/manifest.json` |
+
+Generated Properties/Resources/Settings and assembly metadata supply no additional application features. No dependency installation, build step, network service, or original executable is needed. The shared PNG runtime bundles a licensed pako build for the original zlib profile. All 75 original bundled files are enumerated in the manifest; data is loaded via relative `app/…` URLs.
+
+## 2. Feature checklist
+
+| Menu / control / option | Status and behavior |
+| --- | --- |
+| Soubor → Nový projekt / Ctrl+N | ✔ Save-before-reset question starts on Yes and stays open on Escape. Answering No or cancelling the subsequent Save As resets the grid and path, size to 128 and X/Y to 1, and keeps alphabet/method choices. |
+| Otevřít projekt… / Ctrl+O | ✔ Bundled example selector and local XML file input; restores trees, parents, grid, paths and sequence settings; selects path preview |
+| Uložit projekt… / Ctrl+S | ✔ XML download, including Enter from the focused filename field. Appends `.xml` when the name has a different suffix. Preserves UInt64 decimal values, tree structure, paths and original serialized property names. |
+| Export stávající zobrazení… / Ctrl+E | ✔ Bitmap, JPEG and PNG filters. Enter accepts the filename. A bare name gains `.bmp`, `.jpeg`, or `.png`; explicitly typed extensions are preserved. **All contain PNG bytes**, reproducing `Image.Save(path)` on the original MemoryBmp. |
+| Tisk stávajícího zobrazení… / Ctrl+P | ✔ Print current bitmap at its unscaled 96ppi size from the top-left on one white page, clipped to paper. No action without a bitmap. The browser replaces the native printer dialog. |
+| Konec / Ctrl+Q | ✔ Inactive, as recovered: ShortcutKeys is assigned but no Click handler is connected |
+| Nápověda → Zobrazit manuál… | ✔ Inactive for this distribution: original checks `./manual.pdf`, but only `doc/Manual.pdf` exists. The bundled PDF remains at `app/doc/Manual.pdf`; the lookup bug is preserved |
+| O programu | ✔ Exact author/contact/version/project text and caption |
+| X / Y | ✔ Default 1; limits 1–100; numeric controls; integer conversion and clamping. Empty or invalid edits restore the previous integer value. The wheel applies each accrued increment and carries partial wheel input between events. |
+| Velikost pole | ✔ Editable 32,64,128,256,512,1024,2048; default 128; autocomplete commits a valid selection on Enter or Tab, while unselected text such as `064` generates size 16 |
+| Max hloubka | ✔ Original `5 + SelectedIndex` label, updated only on list selection rather than every text edit |
+| Generovat | ✔ Enter confirms regeneration and Escape keeps the current grid and path. Generation uses column-major root order, clears the path and retains the current preview radio setting. |
+| Výplň stromu | ✔ All 24 permutations in original order; typed text is distinct from selecting a list item; unselected text produces a null-reference error when result drawing dereferences it |
+| Dělení mřížky | ✔ Left click splits; right click removes all siblings through the clicked leaf's parent; stops at 2×2 leaves. The preview wheel scrolls horizontally when only the horizontal scrollbar is available. |
+| Průchod mřížkou | ✔ Left click starts/extends path; right click removes last line; original duplicate, crossing, reversal and containment tests; virtual light-blue dotted jumps, real blue arrows |
+| Výsledek | ✔ Ordered leaves consume the sequence exactly once, including missing-image leaves; sequence is cloned per redraw; auto-selects first alphabet and method |
+| Unpathed multi-root grid | ✔ Blank result, as original; a single root draws automatically |
+| Path endpoint (0,0) | ✔ Original `Point.IsEmpty` early-return bug retained for a single line |
+| Incomplete/invalid paths | ✔ Out-of-range access reports an error; unequal diagonal increments retain the original nonterminating loop, isolated in a worker during result enumeration |
+| Abeceda list | ✔ Bundled Colors / Symbols, initially unselected; selection enables Upravit / Smazat |
+| Nová | ✔ Eleven paths 2×2 through 2048×2048, name, folder picker, all-folders button, counts, exact missing-folder messages; persists alphabet XML in localStorage |
+| Upravit | ✔ Name read-only; counts every file in the folder, not just images; immediately redraws a visible Result; preserves the original lost-FilePath bug described below |
+| Smazat | ✔ Exact confirmation; persistent tombstone hides bundled alphabet without modifying `app/` |
+| Folder imports | ✔ Browser directory input, with blobs and directory entries persisted in IndexedDB; direct files only for each directory, ancestor directories retained |
+| Alphabet formats | ✔ Selection accepts `.jpg`, `.bmp`, `.png`, `.gif`, as original; `.jpeg` is deliberately excluded from directory filtering |
+| Alphabet count / selection | ✔ Missing directory gives −1 / no image; existing empty directory throws divide-by-zero during selection; no automatic fallback |
+| Lineární / Kvadratická | ✔ Original Počátek / Krok fields, default 0/1, UI limits 0–100; pre-increment then return / square |
+| Fibonacciho posloupnost | ✔ Original První / Druhý fields, default 0/1, UI limits 0–100; returns old first value |
+| Progress | ✔ Original maximum uses all tree nodes and step is 10; recursive draw calls omit the progress argument, reproducing the original incomplete progress reporting |
+| Errors | ✔ In-page modal with original Czech application text; equivalent Framework exception messages for null reference, bounds, missing paths, divide-by-zero, invalid bitmap dimensions and memory/decode failure |
+
+Original XML does not save the selected alphabet or branch order, and this port does not add those fields. Opening a project also leaves the size combobox unchanged, matching the recovered handler. The original assigns `treePass1.SelectedItem = fillOrder`; that object is not an Order item, so it does not restore a traversal order.
+
+`FormAlphabet` creates a fresh Alphabet whose FilePath is null, even when editing an existing one. New alphabets are saved by name without setting FilePath. Consequently editing/deleting such an object again can fail with a null-path exception until the program reloads the XML. The port preserves this behavior; it does not silently assign a path to fix it.
+
+The [save dialog replay](../../../../_work/test/Genforms/native-reference/save-dialog/README.md) compares Windows and Chromium filename focus, empty Enter, Escape, filter defaults and downloaded bytes for bare names, explicit suffixes, trailing dots and a trailing space.
+
+The [confirmation replay](../../../../_work/test/Genforms/native-reference/confirmations/README.md) compares the New Project and Generate keyboard workflows, including cancelling a nested Save As, restoring a path from disk, and preserving the most recently confirmed grid after a cancelled regeneration. A reset project saves without a quadtree array, as captured in Windows.
+
+## 3. Primitive-level semantics
+
+- **RNG:** none is used in the recovered application. These are deterministic number sequences, not random generators. No `Math.random()` substitution was introduced.
+- **UInt64 / UInt32:** sequence values and project settings use BigInt; additions and quadratic products wrap with `BigInt.asUintN(64,…)`. Loaded Step values cast to UInt32 with 32-bit wrap. Numbers above 2^53 remain exact.
+- **Int32:** path subtraction and increments, pixel-center multiplication and bitmap dimension multiplication preserve signed 32-bit wrap. `Math.Abs(Int32.MinValue)` reports the original exception instead of accepting a positive double.
+- **Division / edges:** size-to-folder indexing and square splitting truncate integer division; quadtree containment excludes right/bottom edges. Odd split sizes drop the leftover row/column, as original. FillLine.contains includes its end; intersects excludes its own end.
+- **Single precision:** direction normalization applies `Math.fround` to int-to-float conversion, products, sums, square root and divisions before comparing exact opposite directions. Zero-length normalization produces NaN and does not compare equal.
+- **Rounding / colors:** application algorithms call no Math.Round, HSL getters, or HSV conversion. Raster code uses explicit rounding instead of Uint8ClampedArray arithmetic. Arrays store straight RGBA, avoiding canvas premultiplication for bundled image processing.
+- **Image decoding:** BMPs and PNGs use the shared Windows raster decoders, including packed palettes, RGB565, RLE, Adam7, transparency keys and 16-bit inputs. They preserve the straight RGBA consumed by the renderer. All 62 bundled alphabet images match independent Pillow RGBA hashes exactly. Standard RGB and grayscale JPEG use the shared JPEG decoder. GIF tiles use the Windows static raster decoder rather than the browser's image view. Uncommon BMP, JPEG, and GIF layouts can still take browser fallback paths.
+- **Resampling:** Exact-size sources bypass resizing. The measured Windows x86 GDI+ path for small images uses zero-origin 16.16 increments, eight-bit fractional weights, transparent outside samples, and horizontal-then-vertical rounding of premultiplied bytes even when all alpha bytes are opaque. Large reductions switch to separable pixel-area filtering at the measured 420-pixel major axis. The scaler applies a separately truncated reciprocal after summing 16.16 overlaps. Mixed resizing reduces the long axis first and then interpolates the short axis. Conversion back to straight RGBA truncates the 16.16 reciprocal. Final nearest-neighbor source-over rounds the source and retained destination contributions separately.
+- **Aliasing:** Preview rectangles and arrows render in software, without canvas antialiasing. Rectangle strokes include the far edge of the requested Width−1 or Height−1 extent. The 3-pixel shafts, one-width Dot spacing, shortened shafts, equilateral end caps and sixteenth-pixel geometry match the 22 sampled native strokes. The flat cap at an exactly diagonal start stays centered on the raster diagonal.
+- **Sort / filesystem:** case-insensitive Windows path lookup is adapted to virtual relative folders. Custom filenames use browser locale and the measured Windows punctuation rules. English and Czech are paired. ASCII numbered bundled names sort in their original order. Directory enumeration is supplied by the manifest, with folder blobs overlaid from IndexedDB.
+- **Serialization:** BOM-prefixed UTF-8 XML, escaped text, .NET element names, UInt64 bounds, strict signed Int32 parsing, XML boolean values, omitted FillLine member defaults, null tree arrays, recursive trees and parent reconstruction are retained. The two live saves and Chromium resaves match Windows byte-for-byte. This does not imply byte-identical spelling or whitespace for arbitrary third-party XML inputs.
+- **Project import:** Six Windows PNG results match byte for byte from BOM-marked UTF-8, UTF-16 and UTF-32 files and a project with unrecognized metadata. The replay verifies recovery after opening a big-endian UTF-32 file with a generic encoding declaration. [Encoded project replay](../../../../_work/test/Genforms/native-reference/encoded-projects/README.md)
+
+## 4. Remaining differences and limits
+
+1. **GDI+ coverage remains sample-based.** The four bundled renders, two grid/path workflows, three custom alphabet workflows, and most documented raw Windows probes match exactly in decoded pixels. Thirteen [resize exports](../../../../_work/test/Genforms/RESIZE-PARITY.md#mixed-axis-resize) match Windows 11 PNG bytes, and seventeen raw rasters match before compositing. The former 418 × 96 bilinear exception and its transposed holdout now match, along with all 716 raw bilinear sweep rasters at four output sizes. The [rectangular project replay](../../../../_work/test/Genforms/native-reference/rectangular-projects/README.md) matches seven imported project renders, including odd dimensions and a clipped nested tile. The [path arrow replay](../../../../_work/test/Genforms/native-reference/path-arrows/README.md) matches two original XML projects, two complete path PNGs and 36 additional native solid and dotted ArrowAnchor rasters. Other mixed-axis inputs, transforms outside these cases, and untested arrow angles are not certified.
+2. **OS controls and fonts:** The [combo-box replay](../../../../_work/test/Genforms/native-reference/controls/README.md) matches 13 Windows states and three exact grid PNGs for size autocomplete and traversal selection. The [numeric replay](../../../../_work/test/Genforms/native-reference/numeric/README.md) matches 11 Windows edit states and six exact PNG/XML downloads for decimal-point grid sizes and linear sequence settings, including blank drafts, invalid paste and keyboard stepping. The [alphabet editor replay](../../../../_work/test/Genforms/native-reference/alphabet-editor/README.md) matches the full Tab cycle, both folder validation prompts, nested picker cancellation, and a byte-identical render after correction. Other focus/keyboard behavior, locale-specific numeric parsing, device-specific wheel input, filesystem dialogs, fonts, and window chrome can differ. The inactive original Konec item remains inactive.
+3. **Filesystem:** browser-selected directories replace arbitrary Windows absolute paths. Bundled and imported files are available; inaccessible host paths cannot be read or created. Empty user directories cannot be selected through `webkitdirectory`. Writes become downloads / localStorage / IndexedDB; browser quota, permission and persistence policies replace Windows filesystem behavior.
+4. **Image codecs / export bytes:** RGB and grayscale JPEG alphabet tiles use the shared decoder without applying EXIF orientation or ICC profiles. Four [custom alphabet PNG downloads](../../../../_work/test/Genforms/native-reference/alphabet-codecs/README.md) match Windows byte for byte before and after the browser is reloaded, including progressive EXIF JPEG, RGB with a non-sRGB ICC profile, grayscale JPEG, and one animated GIF. The [PNG and BMP alphabet replay](../../../../_work/test/Genforms/native-reference/alphabet-raster/README.md) adds 22 byte-identical exports from 11 imports, both immediately and after reload. The [GIF alphabet replay](../../../../_work/test/Genforms/native-reference/alphabet-gif/README.md) adds 42 exact exports covering 20 offset, timed, looping, and zero-delay fixtures, including an idle and redraw check for the timed input. The [CMYK and YCCK replay](../../../../_work/test/Genforms/native-reference/alphabet-cmyk/README.md) matches ten complete Windows PNG downloads byte for byte, including the scaled holdout before and after reload. The shared Windows ICM transform also matches every pixel of a separate 4,096-color holdout. Other unusual JPEGs, uncommon BMP headers, and GIF layouts outside these matrices are not verified. The PNG exporter reproduces the tested Windows MemoryBmp byte layout, but other GDI+ versions and unusually large compressed streams are not certified.
+5. **Culture / enumeration:** startup alphabet order matches the tested Windows volume's case-insensitive filename enumeration. Newly created items append until the next startup. Other Windows filesystems can enumerate differently. The [paired alphabet order replay](../../../../_work/test/Genforms/native-reference/alphabet-order/README.md) matches eight Windows PNGs across English and Czech and checks the measured punctuation and extension wildcard rules. Unusual Unicode weights, ties, actual short-name aliases, and other locales are not certified.
+6. **Printer dialog / timing / resource limits:** the browser and selected printer control paper stock, driver encoding, available devices and explicit user print overrides. The default content placement was paired with Microsoft Print to PDF. Async image reads and worker isolation keep browser chrome responsive; WinForms normally blocks its UI thread during the corresponding operations. Progress animation and error timing can differ. Maximum bitmap/canvas dimensions and memory limits are browser-dependent. An invalid endless path still does not produce a result; an observable worker failure shows a memory error rather than being silently swallowed.
+7. **Live native verification:** The [paired alphabet lifecycle](../../../../_work/test/Genforms/native-reference/alphabet-lifecycle/README.md) records five byte-identical exports through creation, restart, immediate edit redraw, and deletion. The unusual error branches and custom-alphabet formats outside the paired cases still need live checks. The guided `_work/test/Genforms/native-check.ps1` stages a copy and supplies manual scenarios and capture checks.
+
+The [JPEG alphabet recovery replay](../../../../_work/test/Genforms/native-reference/alphabet-jpeg-recovery/README.md)
+matches 21 Windows PNG exports before and after reload, including seven
+shortened JPEGs. Two incomplete scan headers display the native
+`Out of memory.` message through the browser's error dialog.
+
+The [alphabet content replay](../../../../_work/test/Genforms/native-reference/alphabet-content/README.md)
+matches 38 Windows PNG downloads. Renamed TIFF and icon tiles now load
+through the shared Windows decoders, and renamed WebP, AVIF, SVG and QOI
+show the original error. The [scaled metafile replay](../../../../_work/test/Genforms/native-reference/alphabet-vector/README.md)
+plays EMF and placeable WMF records at the destination size. Eight
+root-tile outputs and nine mixed-size outputs match byte for byte before
+and after reload. The [reversed EMF replay](../../../../_work/test/Genforms/native-reference/alphabet-emf-dib/README.md)
+also verifies horizontal reversal, cropped reversed transfers, and byte-identical shifted-frame exports in both grids. The EMF destination sweep matches all 374 coverage masks and 216 complete rasters. Three shifted EMF projects also match Windows PNG bytes at 31, 65, and 96 pixels before and after reload.
+The [reversed placeable WMF replay](../../../../_work/test/Genforms/native-reference/alphabet-wmf-dib/README.md)
+matches horizontally reversed 64-pixel tiles where destination coverage
+expands the sampled columns. Rounding through the 28.4 device grid
+restores four missing rows in the shifted 32-pixel WMF tiles. All 110
+isolated destination coverage masks match, with 54 exact rasters.
+The [shifted WMF project replay](../../../../_work/test/Genforms/native-reference/shifted-wmf-projects/README.md)
+matches Windows PNG bytes at 127 and 128 pixels before and after reload.
+The [frame-origin replay](../../../../_work/test/Genforms/native-reference/vector-frame-origins/README.md)
+matches all 56 new Windows coverage masks after separately rounding
+placeable WMF points and the projected window origin. It checks both
+axes, positive and negative origins, and 44 Genforms exports before and
+after reload, including 22 byte-identical files.
+Differences remain in stroke edges, the vertical-only EMF case at 32
+pixels, and WMF color sampling at some transfer sizes.
+
+The [raw WMF replay](../../../../_work/test/Genforms/native-reference/alphabet-raw-wmf/README.md)
+matches 13 of 16 current Windows exports before and after reload. The same
+executable produced different edge and marker pixels in the earlier capture.
+Both references and the remaining differences are documented. The [raw WMF text replay](../../../../_work/test/Genforms/native-reference/alphabet-wmf-text/README.md)
+checks ten text and background recordings at three tile sizes. The empty
+opaque box matches exactly. The scaled Courier replay uses the native
+Arial fallback, reducing differences to 998 pixels in the root grid and
+1,739 in the mixed grid. Text outlines, placement and rotation remain
+font-dependent. The [EMF+ replay](../../../../_work/test/Genforms/native-reference/alphabet-emf-plus/README.md)
+matches twelve original exports covering antialiasing, translucency and
+offset physical frames. The [bicubic edge replay](../../../../_work/test/Genforms/native-reference/alphabet-emf-plus/edge-coverage/README.md)
+matches 48 Windows coverage masks across six tile sizes. The embedded
+bitmap’s root export differs at 37 pixels by at most two channel levels.
+The mixed-grid export differs at 52 pixels by at most two channel levels.
+The [isolated sampling replay](../../../../_work/test/Genforms/native-reference/alphabet-emf-plus/sampling/README.md)
+matches 35 Windows coverage masks and 23 complete rasters, including all
+six bilinear sizes and three shifted bicubic sizes. The remaining color
+differences are in bicubic transfers.
+
+## 5. Verification
+
+Run from repository root, with the static server already running:
+
+```sh
+cd /home/lufy/VUT/VIN/VIN-p1
+node _work/test/Genforms/core.test.mjs
+node _work/test/Genforms/browser.test.mjs
+node _work/test/Genforms/compare-archive.mjs
+node _work/test/Genforms/compare-grid-path.mjs
+node _work/test/Genforms/compare-grid-path.mjs --rapid
+node _work/test/Genforms/compare-grid-path.mjs --custom
+node _work/test/Genforms/compare-arrow-probe.mjs
+node _work/test/Genforms/compare-resize-probe.mjs
+node _work/test/Genforms/compare-scale-paths.mjs
+node _work/test/Genforms/compare-bilinear-sweep.mjs
+node _work/test/Genforms/compare-integer-resize.mjs
+node _work/test/Genforms/compare-mixed-resize.mjs
+node _work/test/Genforms/compare-print.mjs
+node _work/test/Genforms/compare-print.mjs --people
+node _work/test/Genforms/compare-print.mjs --oversize
+```
+
+The browser tests use `process.env.BASE_URL || 'http://localhost:8765/'` as the server base and append `geometricka-grafika/featured/Genforms/`. Set `BASE_URL` for a different existing server. They do not start a server, resolve fixtures and screenshot paths relative to their scripts, and exit nonzero on an assertion failure, console error or pageerror.
+
+- **23 Node tests passed.** They check original sequence defaults and call order, copying and UInt64 overflow, all 24 traversal orders, split/merge limits and odd sizes, FillLine endpoints/intersections/directions, Int32 overflow exceptions, path editing, numeric input bounds/restoration, aliased rectangle pixels and dot spacing, bilinear/alpha arithmetic, alphabet indexing/filtering/modulo, recursive progress omission, XML errors/defaults and four example round trips, PNG filter reconstruction, BMP BGR/padding, and main-result blank/default/path/error cases.
+- `_work/test/Genforms/references.json` contains independently calculated Python ElementTree project counts and installed Pillow SHA-256 hashes of decoded RGBA for all 62 bundled alphabet images. Every image hash matches. Those checks executed only data decoders, never original scripts or executables.
+- JavaScript syntax checks and relative import checks passed. The generated manifest covers the original bundled files.
+- **Chromium workflow passed.** It covered grid generation, splitting/merging, path editing/undo, all methods, traversal changes, all four projects with both alphabets, local project input, XML download/reopen, all three export filters, folder input, alphabet creation/edit/delete and persistence, original errors, and About. Screenshots were written under `_work/test/Genforms/`. The slow-run deletion failure was a test race after the confirmation closed; the test now waits for the option count and checks it after reload as well.
+- **Chromium export comparisons passed.** `compare-archive.mjs` opens each bundled XML through the UI and downloads its result through the real Export menu. It compares all decoded RGBA channels to the corresponding distributed `app/img/*.bmp` file (PNG data despite its extension). The XML lacks alphabet and traversal order. Comparing both alphabets and all 24 orders identified the default order `SZ-SV-JZ-JV` and the alphabet listed below as the unique best combination for each.
+
+| Project | Alphabet | Dimensions | Exact pixels before resampling fix | Exact pixels after fix |
+| --- | --- | ---: | ---: | ---: |
+| People | Colors | 640 × 640 | 409,600 / 409,600 | 409,600 / 409,600 |
+| SimpleStrips | Symbols | 640 × 640 | 399,209 / 409,600 | 409,600 / 409,600 |
+| SmallSpiral | Symbols | 384 × 384 | 140,520 / 147,456 | 147,456 / 147,456 |
+| Z | Colors | 768 × 768 | 589,824 / 589,824 | 589,824 / 589,824 |
+
+All 1,556,480 exported pixels match in three independent outputs: the shipped archive, the live Windows original, and the Chromium port. The Windows capture for each fixture was made by opening its XML, selecting the recorded alphabet, switching to Výsledek, then exporting with the PNG filter. The live references are checked into `_work/test/Genforms/native-reference/`. The four Chromium exports also match the full corresponding live Windows PNG streams byte for byte. The shipped archive comparisons remain pixel-based.
+
+### Additional live Windows comparisons
+
+- **Grid split/merge, path, save and reopen.** Both UI runs generated a 3×3 grid with 64-pixel squares. One used two separated clicks at (24,24) and one used a double-click there. Next both right-clicked at (24,24) and left-clicked at (104,104). With separated clicks the first root remains split after merging its grandchildren. With a double-click only the first release dispatches the original WinForms MouseClick handler, so the subsequent right-click merges that first root. Each saved project contained nine roots and three FillLines including a real diagonal and a dotted virtual jump. The spaced and rapid project XML files match byte-for-byte in Windows and Chromium. Each of their six exported 192×192 PNGs matches all 36,864 decoded RGBA pixels. In Chromium, importing and resaving each actual Windows XML retains its bytes and restores the same path image. The six PNGs now match the corresponding Windows PNG files byte for byte.
+- The [preview mouse replay](../../../../_work/test/Genforms/native-reference/preview-pointer/README.md) matches eight PNGs and a project XML byte for byte. Splits, merges and path edits use the release position when the press and release both hit the preview. Dragging out and back in keeps the press active. Gestures that start or end outside the bitmap leave the project unchanged.
+- The preview scrollbar replay matches 11 native positions and thumb geometries on both axes. It covers five-pixel arrow clicks, viewport-sized pages, live thumb dragging, and exact XML and PNG after drawing through a paged grid. [Paired scrollbar replay](../../../../_work/test/Genforms/native-reference/preview-scrollbars/README.md)
+- The [preview scroll replay](../../../../_work/test/Genforms/native-reference/preview-scroll/README.md) matches 12 native wheel states across wide, tall and two-axis grids, plus a byte-identical project XML and PNG for a path drawn after moving the preview.
+- The [spinner wheel replay](../../../../_work/test/Genforms/native-reference/numeric-wheel/README.md) matches 12 native grid and sequence edit states plus three byte-identical project XMLs and three PNGs. It covers partial detents, a direction reversal and a wheel increment after typing a decimal.
+- **Custom opaque and translucent alphabets.** Both apps opened the same two 73×51 fixture images through their folder controls. The 1×1 grid's two separated (24,24) clicks produced 32- and 64-pixel squares. Results match all 16,384 RGBA pixels each. The first Result visit with an alphabet selected initializes the default Linear method. Native SelectedIndexChanged synchronously draws once before the outer draw resumes, compositing translucent tile edges twice. The second alphabet render reuses that selected method and draws once. The browser now reproduces these event effects.
+- **Small integer reductions.** The 64 × 96 opaque ARGB custom alphabet is a separate live export. Its 128 × 128 result went from 4,096 differing pixels (largest channel error 159) to an exact PNG download. Large area averaging remains exact in the original Symbols exports. The [resize-path recipe](../../../../_work/test/Genforms/RESIZE-PARITY.md) includes the capture steps and 31 resize-only references, of which 30 are exact and the 418-pixel control differs by at most one level at 16 × 16.
+- **Mixed-axis and area resizing.** Ten real Windows 11 PNG exports are byte-identical across mixed RGB/RGBA inputs, both orientations of two-axis reduction, and the 419/420-pixel transition. The [resize replay](../../../../_work/test/Genforms/RESIZE-PARITY.md#mixed-axis-resize) also documents fourteen exact raw GDI+ rasters, the older Wine comparison, and the remaining 418-pixel bilinear difference.
+- **Independent primitive checks.** `probe-windows-arrows.ps1` reproduces the 22 native solid and dotted ArrowAnchor captures. `probe-windows-resize.ps1` reproduces the 20 x86 native intermediate resize and white-composited captures at 16, 32, 64, 73 and 128 pixels. Use 32-bit Windows PowerShell for the resize probe, matching the original executable's CLR 32BITREQUIRED flag. The 64-bit Windows probe differed in some interpolation rounding and was used for diagnosis only. Both portable probe scripts accept an output directory for fresh captures, which the Node comparators accept as their first argument.
+
+The two custom alphabet PNGs and the oversized print-source PNG also match byte for byte, for 13 Windows exports in total. The encoder reads the actual render bitmap rather than the browser canvas encoder. It writes unfiltered 8-bit RGBA rows, the Windows sRGB, gAMA and 96 dpi pHYs chunks, and a level-4, memory-level-9 zlib stream. The custom-alpha Chromium replay additionally checks that all three export filters preserve those exact PNG bytes even when named .bmp or .jpg.
+
+The paired Windows inputs, result screenshots and exports are under `_work/test/Genforms/native-reference/` (the double-click case is in `rapid/`). The Chromium replays use real controls, project uploads and downloads. They can accept `NATIVE_RESULTS` to compare against fresh captures or `--browser-only` to replay without the Windows assertions.
+
+
+### Print to PDF
+
+The native PrintPage handler clears the page white and draws the current bitmap at
+(0,0) using its natural physical size. There is no fit-to-paper or additional
+page. Chromium now uses white, borderless print media and clips the artwork
+to the selected paper without the former automatic shrink. It preserves paper
+choice in the browser print dialog.
+
+The three paired Windows and Chromium documents are single-page US Letter
+portrait, with the bitmap at the top-left and 96 pixels per inch. The 192×192
+path and 640×640 People fixture occupy exactly 144×144 and 480×480 points.
+The 1536×1536 grid retains its natural 1152×1152-point scale, so the page shows
+only the first 816×1056 pixels at 96dpi. The browser print raster and embedded
+images match the original live PNGs exactly. The Windows driver encodes the
+smaller path and People pictures as lossy JPEG, with mean absolute RGB error of
+1.346 and 0.556 bytes respectively against the original PNGs. For the oversized
+grid it stores two grayscale 529-row strips whose embedded pixels both match
+the original PNG exactly. Strip positions can differ by a subpixel in PDF
+viewers. This verifies image content and physical drawing geometry rather than
+assuming identical PDF bytes or driver processing.
+
+`compare-print.mjs` requires Poppler (`pdfinfo`, `pdfimages`, `pdftoppm`),
+MuPDF (`mutool`) and ImageMagick (`convert` for the grayscale strips). It
+exercises Ctrl+P and uses Chromium's print backend for PDF instead of automating
+the browser's printer picker. `native-check.ps1` documents the Windows capture
+steps. Use `--browser-only` for a browser regression without the native PDFs,
+or set `NATIVE_RESULTS` to compare fresh native captures.

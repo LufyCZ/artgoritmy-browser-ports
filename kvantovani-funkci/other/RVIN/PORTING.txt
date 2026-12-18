@@ -1,0 +1,702 @@
+# RVIN port
+
+## Status
+
+**Incomplete against the strict, line-by-line fidelity requirement.** The placeholder has been replaced with a working static implementation of the RVIN interface and all seven plot modes, with no external network dependencies. The application handlers and random expression builder follow the source, but the replacement symbolic engine and renderer are not complete translations of SymPy and matplotlib. The differences below are remaining work, not a claim that those differences are acceptable or inherently unavoidable.
+
+The browser regression passed with Chromium. A live run of the unchanged Windows original verified startup, preview, invalid-symbol validation, generation, mutation, undo, and seven PNG figure exports. The two image modes now match four actual Windows downloads byte for byte, across the baseline and a differently shaped independent holdout. All seven baseline plots match the Windows PNG bytes. Independent cases below cover exact diagonal contour PNGs at two canvas heights and the remaining slice and navigation differences.
+
+## Original and source mapping
+
+RVIN generates random symbolic functions of two real variables, mutates expressions, previews their absolute values as color images, and opens matplotlib figures in seven styles. The GUI is Python 2 / wxPython, using SymPy, NumPy, and matplotlib WXAgg. Static inspection of the bundled PyInstaller archive identifies **SymPy 0.7.5, NumPy 1.8.0, matplotlib 1.3.1, wxPython 2.8.10.1**. The build records identify Python 2.7.3.
+
+Read-only sources: `_work/extracted/kvantovani-funkci/other/RVIN/src/`.
+
+| Original | Port | Notes |
+| --- | --- | --- |
+| `main.py` entry point | `port/main.js` | Creates `Rvin`; no initial expression or automatic generation. |
+| `gui.py: Plot`, `Rvin` | `port/gui.js` | Handler names, order, history limit, validations, and preview behavior retained. |
+| `gui.py` layout and `app.wxg` | `index.html`, `port/style.css` | 600 × 613 frame, three equal rows and two equal columns, original control ordering and labels. Browser controls replace native widgets. |
+| `vin_graph.py` | `port/vin_graph.js` | Function generator, arithmetic helpers, mutation, sampling, and mode-specific loop ranges. The developer-only `if __name__ == '__main__'` batch script is not an application feature. |
+| Python `random` | `port/random.js` | MT19937, integer seed initialization, `random`, small-range `randint`, and `choice`. |
+| NumPy functions used by the app | `port/numpy.js` | `linspace`, reversed column/row broadcasting, float64 sampling, Python numeric primitives. |
+| SymPy operations used by the app | `port/sympy.js` | Partial symbolic engine and safe expression parser; limitations below. |
+| matplotlib `_cm`, normalization | `port/colormap-data.js`, `port/colors.js` | Ten literal segment tables extracted from the bundled archive as data, plus the five function-defined maps; reversal supplies sixteen GUI choices. |
+| matplotlib figures / WXAgg | `port/matplotlib.js`, `port/window.js`, `port/export.js` | Sampling, rendering, figure windows, toolbar, and save formats; limitations below. |
+| `logo.py` and embedded GUI logo | `app/src/logo.ico` | Uses the bundled icon at a relative URL. No original asset was changed. |
+| `src/matplotlibrc` | renderer / export constants | Original selects WXAgg only; relevant defaults come from bundled `mpl-data/matplotlibrc`: 8 × 6 inches, figure DPI 80, save DPI 100, bilinear images, upper image origin, 256-entry colormaps, 1 pt antialiased lines. Full plots set DPI 100 explicitly. |
+
+The alternative `main.py: MainFrame`, `AboutBox`, and `HtmlWindow` are unused by the actual entry point, which constructs `gui.Rvin`. The running RVIN GUI has no menu or About dialog; none was added. RVIN does not open project/image files, load example files, list directories, or persist settings, so there are no file-open controls, manifests, or storage additions.
+
+## Feature checklist
+
+“Partial” means a control is present and works, but library fidelity remains incomplete as detailed below.
+
+| Control or feature | Status | Behavior |
+| --- | --- | --- |
+| Multiline expression field, initially empty | Partial | Editable expression text; safe parser instead of unrestricted SymPy/Python evaluation. |
+| Maximum depth | ✔ | Slider 1–11, default 5; endpoint/value labels and ticks. |
+| `+-` | ✔ | Initially checked. Both selected functions add; the misleading original label and `sub()` bug are preserved. |
+| `*/` | Partial | Initially checked; symbolic multiplication/division with rational constants; simplification limitations apply. |
+| `sin,cos` | Partial | Initially checked; generated symbolic functions and numeric evaluation. |
+| `tan` | Partial | Initially unchecked. |
+| `abs` | Partial | Initially unchecked; absolute value, with real-variable simplifications for common cases. |
+| `exp **` | Partial | Initially unchecked; generates `abs(a) ** b`, not `exp(a)`. |
+| `floor` | Partial | Initially unchecked; numeric floor and symbolic function. |
+| `generate` | Partial | Original function ordering, tree probabilities, eager leaf draws, retry until two free symbols, and application error prefix. Symbolic reductions can change retry behavior. |
+| `undo` | ✔ | Stores up to 50 texts, suppresses adjacent duplicates, recursively skips the current text, previews restored text; no redo. Undoing to the initial empty text shows the original syntax-error path. |
+| `preview` | Partial | Always absolute-value `imshow`, independent of plot-type and pixels controls; samples at the preview panel dimensions. |
+| Mutation strength | ✔ | Slider 1–10, default 2; passed as `value / 10.0`. No numeric label, matching the original slider flags. |
+| `mutate` | Partial | Same atom count, probabilities, erand-before-prand order, decimal truncation and retry with default strength 0.1. Canonical traversal and symbolic simplification differ. |
+| x minimum / maximum | ✔ | Text inputs, defaults -30 and 30; strict Python-style decimal `int` parsing, arbitrary-size integer promotion, no invented range validation. |
+| y minimum / maximum | ✔ | Same defaults and parsing; sampled in reversed order. |
+| pixels x / y | ✔ | Text inputs, defaults 1200 / 800; controls sampling rather than figure/export size. Tab is inserted in pixels x, matching `wx.TE_PROCESS_TAB`. |
+| Plot type | ✔ | Slider 1–7, default 1; does not redraw the preview when changed. |
+| Plot colors | ✔ | Slider 0–15, default 0; changing it immediately previews the current text. All maps in source order. |
+| `plot` | Partial | Creates a separate maximized in-page figure window with the original sampling arguments. The figure number increments from the highest live figure, including minimized ones, and resets when all are closed. Native window chrome differs. |
+| 1: `imshow(abs(expr))` | Partial | Finite normalization, invalid masking, historical colormap, upper origin, equal aspect, bilinear sampling. AGG 2.4 fixed-point bilinear filter and reflected edges. Verified with two native downloads; extreme sizes, masked edges and interactive transforms still require broader pairing. |
+| 2: `contour(abs(expr))` | Partial | Automatic levels, quad interpolation, masks, joined contour paths and AGG stroke coverage. Baseline, axis-aligned and diagonal PNG exports match byte for byte in the paired cases. |
+| 3: `contourf` plus black `contour` | Partial | Compound bands with directed outer and hole boundaries, binary AGG fill coverage, and black contour strokes. Preserves the ignored singular `linewidth=0.1` argument: original default 1 pt is used. |
+| 4: `imshow(expr > 0)` | Partial | Signed relation after initial absolute sampling. Uses the same fixed-point image renderer as mode 1. Recognized positive expressions retain scalar-relation `imshow` failure; not every SymPy proof is implemented. |
+| 5: x slices | Partial | `pixels_y / 10` floored, signed samples along reversed yy; indexed horizontal coordinate; alpha `1/sqrt(i)`. Old AutoLocator intervals and numeric tick bounds, with byte-exact baseline and holdout. |
+| 6: y slices | Partial | `pixels_x / 10` floored, signed xx samples; indexed horizontal coordinate; alpha `1/sqrt(i)`. Old AutoLocator intervals and numeric tick bounds, with byte-exact baseline and holdout. |
+| 7: polar | Partial | Uses absolute rows `range(1, len(lxy)/10)`, xx as angle, 1 pt lines and alpha `1/i`. Source-based AGG stroke rendering, radial geometry, and a stationary antialiased Bézier clip mask. Some startup and repeat-save layout passes can still differ. |
+| Figure Home, Back, Forward | Partial | Back and Home restore byte-identical native baseline PNGs in the paired viewport. History stores normalized transforms, not full Matplotlib axes state. |
+| Figure Pan | Partial | Left drag translates, and right drag scales about the press point. Supports axis constraints, the WX Ctrl quirk, and polar radial scaling. Native pixel edges and exact layout can still differ. |
+| Figure Zoom | Partial | Left rectangle zooms in, right rectangle zooms out, and x/y constrain the range. Gestures start inside the axes and both displacements must reach five pixels. Polar has no rectangle zoom. |
+| Configure subplots | Partial | Original six named sliders and Reset. Four margins affect the plot; wspace/hspace have no visible effect with one subplot. Tight-layout interaction differs. |
+| Figure Save / Cancel | Partial | Original default `figure_N` with the PNG filter selected, Enter to save and Escape to cancel, nine grouped filters, and browser downloads. Native filesystem chooser/overwrite semantics differ. |
+| PNG | Partial | Agg-style RGBA PNG: adaptive libpng filters, 8 KiB IDAT chunks, significant-bit and 100 DPI metadata. All fourteen native files re-encode exactly from their original pixels. |
+| JPEG / JPG | Partial | Quality-95 baseline JFIF with the archived IJG 7-style 16×16 chroma transform and no physical DPI tag. Baseline modes 1, 4 and 5 match native JPEG bytes. |
+| TIFF / TIF | Partial | Uncompressed RGBA with the original 13-tag little-endian PIL layout and 100 DPI. Both aliases match native exports for baseline modes 1 and 5. |
+| RAW / RGBA | Partial | Unencoded RGBA in native channel order. Paired modes 1, 4 and 5 match native bytes. Other inputs remain subject to renderer differences. |
+| SVG / SVGZ | Partial | Editable contour and slice paths. Image modes embed only the sampled image layer. Like the Windows Save Figure dialog, an explicit SVG choice with a `.svgz` filename writes plain SVG, while the PNG filter still writes PNG. See the SVG replay below. |
+| PDF | Partial | PDF 1.4 with editable contour and slice paths, plus a clipped RGB image and soft mask for image modes. Tested native image and Cartesian slices match when rasterized at 100 DPI. See the PDF replay below. |
+| PS / EPS | Partial | Editable contour and slice paths, an RGB-only image layer for image modes, and the original Letter-centered bounds. Native PostScript flattens slice opacity to opaque strokes. See the PostScript replay below. |
+| PGF | Partial | Editable contour and slice paths with clipping and opacity. Image modes alone download a clipped `*-img0.png` companion. All seven paired Windows exports render identically after compilation, and both companion PNGs match byte for byte. |
+| Figure shortcuts | Partial | h/r/Home, c/Backspace and v for history, p, o, s, and Ctrl+W or Cmd+W. Physical Left and Right do not navigate on the original Windows WX canvas. On Cartesian slices and contours, l and k/uppercase L toggle Y and X logarithmic scales when the pointer is over the axes. Plain q and w do not close figures. The browser may reserve tab-close shortcuts, and not all backend keymaps are implemented. |
+| Error reporting | Partial | All caught actions show in-page messages, including app-owned text verbatim. Library exception classes/text and safe-parser behavior are not fully identical. No action intentionally discards an exception. |
+
+## Primitive semantics preserved
+
+- MT19937 uses CPython's `init_by_array` integer seeding, two-word 53-bit `random()`, and **Python 2** `floor(random()*n)` choice/randint behavior. There is no `Math.random` replacement. Desktop time/OS seeding remains unseeded entropy behavior via browser crypto. Integer-seed reference vectors pass. RVIN has no seed control.
+- Leaf generation consumes `random()` even when at maximum depth, then constructs the full choices list, including `randint(-10,10)`, before choosing a leaf. Operation selection order matches `gui.Rvin.test`.
+- `sub(a,b)` adds, `pow10(a)` uses base **2**, `mmod` ignores b and uses its peculiar expression, and `asqrt` takes absolute value before sqrt. These were not repaired.
+- Number inputs reject partial decimal parses and empty text rather than using JavaScript's lenient `parseInt`. Large parsed integers use BigInt. Rational symbolic constants also use BigInt, rather than performing integer division with JS floats. The [exact-fold replay](../../../../_work/test/RVIN/native-exact-folds/README.md) matches thirteen Windows PNGs for signed floor, ceiling, truncation, constant modulo and exact coefficient cancellation near the binary64 precision and underflow limits. The [exact-root replay](../../../../_work/test/RVIN/native-exact-roots/README.md) matches twelve PNGs for perfect-power folds, exact constant relations and structural root equality, and four silent original import failures in named radical comparisons.
+- The [exact-angle replay](../../../../_work/test/RVIN/native-exact-angles/README.md) matches twelve original PNG saves and three single free-symbol errors. It covers rational multiples of π and the tested additive phase shifts before free-symbol validation. The [reciprocal replay](../../../../_work/test/RVIN/native-reciprocal-trig/README.md) covers tangent and cotangent half-period rewrites and the sampled secant and cosecant cases that simplify before plotting. Surviving calls to `cot`, `sec`, and `csc` can still fail silently in the original NumPy evaluator. The browser preserves the previous preview and logs the corresponding exception. The [hyperbolic composition replay](../../../../_work/test/RVIN/native-hyperbolic-compositions/README.md) matches eighteen native PNGs, two free-symbol errors and two NumPy backend errors. It covers the forward functions composed with all four inverse hyperbolic functions, including the original domain masking and the missing backend for unsimplified coth and acoth. This does not cover general trig identity simplification.
+- The [Min, Max, and step-function replay](../../../../_work/test/RVIN/native-extrema/README.md) matches 33 original PNGs, three free-symbol dialogs, 17 logged evaluation failures, and eleven preview states. It covers provable extrema, argument order in measured near ties, constant Heaviside values, and the original backend failures for unresolved extrema and their derivatives.
+- Python floor division is retained in both slice counts and polar iteration; modulo and Python 2 half-away rounding helpers have direct assertions. NumPy 1.8 `linspace` **truncates num via int and returns an empty array for num <= 0**; this was established by static inspection of its frozen code and is retained, unlike newer NumPy behavior.
+- Samples use inclusive endpoints, float64 data, xx rows, yy columns with descending y, no NaN-to-zero replacement, and absolute values only in modes that use them in the source.
+- Color tables retain the bundled float constants, including float32-origin decimal values. Segmented reversal transforms the knots, interpolation operates on N-1-scaled coordinates, normalization indexes a 256-entry LUT, and RGB byte conversion truncates. This preserves the old continuously interpolated qualitative maps, including Pastel2, Paired, and Accent.
+- Numerical pixels are owned in typed arrays before canvas display, avoiding canvas readback as the mathematical image source. Nonfinite image values are transparent over the white figure. Flat normalization maps to LUT entry zero.
+- Mutation retains the source's surprising recursion back to default strength after symbol loss, rather than retrying with the requested strength. Exhaustion raises a recursion-depth message rather than silently returning a failed mutation.
+- `_get_expr` checks that **the count is two**, rather than requiring names to be x and y. Unknown symbol evaluation still produces an error.
+- Empty expression validation, free-symbol validation, generation with no operations, unary-only generation, and recognized scalar-relation plotting failures show messages. The [numeric draft replay](../../../../_work/test/RVIN/native-numeric-drafts/README.md) matches the original callback diagnostics and preview state for malformed bounds and sample counts. Corrected ASCII and Unicode decimal drafts produce byte-identical Windows PNGs.
+
+## Remaining differences and why
+
+These are known fidelity gaps. Apart from platform window/font/entropy differences, they are **not proven unavoidable in a browser**; they require further implementation before this can be called a faithful translation.
+
+1. **SymPy is partial.** Addition/multiplication flatten and collect terms, exact rationals and common powers/functions simplify, but full SymPy 0.7.5 assumptions, expansion, factor/power rules, complex arithmetic, transcendental simplification, printing, floating precision and parser namespace are not reproduced. Large numeric powers may remain symbolic. Full `parse_expr` can execute Python; this port deliberately parses expressions without executing supplied code. It rejects some valid original expressions and accepts some differing syntax. Errors for library functions can differ. Unknown functions become unevaluated calls and fail when compiled. The parser accepts `ln`, two-argument `log`, and trailing call commas. Exact integer-base factors are extracted before the free-symbol check. Six [original Preview/Plot/Save replays](../../../../_work/test/RVIN/native-logarithms/README.md) match Chromium PNGs byte for byte, including sampled masked and signed images. Explicit complex formulas now support magnitude, signed comparison, real and imaginary projection, conjugation, and the tested arithmetic functions. The [paired complex replays](../../../../_work/test/RVIN/native-complex/README.md) include twelve exact PNGs and a 14-pixel slice difference under Wine. The [Windows 11 slice replay](../../../../_work/test/RVIN/native-windows-slices/README.md) matches both x-slice controls and six additional Cartesian outputs byte for byte. Wine differs from Windows at those same 14 pixels. Ten [additional GUI PNGs](../../../../_work/test/RVIN/native-extended-functions/README.md) match inverse hyperbolic functions, complex branch signs, cubic-root aliases, and folded numeric extrema and modulo. The plotter also matches the original failures for symbolic modulo, array extrema, and a negative scalar raised to a fractional power. Ten [complex trigonometry GUI PNGs](../../../../_work/test/RVIN/native-trigonometry/README.md) match across inverse trigonometric and forward hyperbolic functions, near-zero series, and pure-imaginary rewrites. The [original symbolic retry replay](../../../../_work/test/RVIN/native-assumptions/README.md) now matches the two silent failed Plot attempts for `acos(x)+asin(y/3)`, one failed Preview that preserves the previous image, and two byte-identical recovered PNGs. The [Piecewise replay](../../../../_work/test/RVIN/native-piecewise/README.md) matches seven Windows PNG downloads byte for byte, including singleton-axis conditions, a skipped array condition, and the active branch’s output dimensions. Ordinary multi-value conditions still fail as they do in the bundled NumPy evaluator. The [result-shape replay](../../../../_work/test/RVIN/native-result-shapes/README.md) matches eleven Windows PNGs byte for byte, covering independent magnitude/sign dimensions, phase-preserving complex exponentials, and blank singleton contours. The browser reports rank-one and scalar image failures without replacing the current preview. The [condition replay](../../../../_work/test/RVIN/native-conditions/README.md) matches twelve Windows PNGs, including equality masks, structural comparisons, and short-circuit branch selection, while retaining the legacy array truth errors. The [inverse circular replay](../../../../_work/test/RVIN/native-inverse-trig/README.md) matches 21 native PNGs, five first-attempt retries, three free-symbol errors and the unresolved arccotangent backend error. It covers circular compositions, exact inverse angles and the original symbolic negative half-plane rule. The [phase and sign replay](../../../../_work/test/RVIN/native-phase-sign/README.md) matches fifteen native PNGs and two free-symbol errors, covering exact and sampled phase, and the original NumPy complex sign rule. The port still implements only the tested subset of symbolic assumptions and cache behavior. Full SymPy complex simplification remains incomplete.
+2. **Seeded generation and mutation.** The [frozen-runtime replay](../../../../_work/test/RVIN/native-seeded-expressions/README.md) and [expanded depth and strength replay](../../../../_work/test/RVIN/native-seeded-depths/README.md) match expression text and the next RNG value in 408 generation trials and 1,330 mutations. They cover every mutation slider setting and generation through depth 11. Mutation visits addition terms in the original signed 32-bit hash order and multiplication factors in the original class and argument order for the tested node types. Eighteen browser Generate or Mutate workflows produce byte-identical Windows plot PNGs and restore the initial editor text on Undo. The Windows plot captures use the expression text from the frozen deterministic trials. The symbolic trigonometry evaluator reproduces the tested intermediate Float rounding. Arbitrary-precision mpf arithmetic, other expression shapes and untested seeds remain outside the evidence.
+3. **Agg image path is partial.** Image modes implement the original fixed-point span interpolation, filter weights, edge reflection, and clipped placement. Raster image layout remeasures hidden ticks in the current view and uses fixed-point AGG rectangle coverage. Full FreeType layout, including uncommon tick glyphs and vector metrics, is still not implemented. Native pairing does not establish parity for arbitrary view transforms or masked input. Raster line and outline paths now use the bundled AGG C++ scanline, clipping and stroke code compiled to WebAssembly, with square slice caps and butt contour caps with round joins. The portable Matplotlib snapping and simplification templates handle Cartesian and polar slice paths. Raster contours use the bundled Matplotlib 1.3.1 GIST tracer compiled to WebAssembly, retaining its masked quad decisions, compound path ordering and holes. The band fills use native-style binary scanline coverage, and the raster projection composes the axes affine before transforming vertices. SVG, PDF, PS/EPS and PGF now also use the original compound paths. The exporters have separate serializers and layout metrics, so sharing the tracer does not establish exact output across all backends or views. Numerical label widths for layout derive from the bundled Vera font. Automatic scalar-label offsets and scientific multipliers, offset-relative locator steps, and the raster affine operation order are implemented. Five [scientific-scale slice saves](../../../../_work/test/RVIN/native-scientific-ticks/README.md) match original GUI PNGs byte for byte. Other unusual tick formatting and corner cases in the locators and contour tracer can differ. Polar layout and clipping, axes transforms and resize reuse are not exact matplotlib replacements.
+4. **Numpy is only the used scalar-grid subset.** General dtype promotion, arbitrary object arrays, complex arrays, denormal/overflow and all ufunc edge behavior are not complete. JS transcendental functions can differ in last bits from NumPy's Windows libm. The GUI supplies integers and real generated expressions in ordinary operation, but unusual inputs can reach these gaps. Out-of-memory/allocation limits and messages are browser-dependent.
+5. **Figure navigation and native integration differ.** The toolbar operates on custom screen transforms rather than matplotlib axes state. See the paired toolbar replay below. The sampled mouse coordinates are within 0.02 data units of the original. The [toolbar focus replay](../../../../_work/test/RVIN/native-toolbar-focus/README.md) matches 13 Windows PNGs byte for byte across two startup sequences, with rectangle Zoom before or after the first Save. It also checks keyboard focus across toolbar clicks, Save and Escape. The [physical-key and restore replay](../../../../_work/test/RVIN/native-special-keys/README.md) matches eight exact PNGs covering the initial Save, Left, Right, Backspace, c and v, plus canvas focus and preserved zoom after minimizing and restoring. The restored image matches within one channel level of the resized Windows capture. The modeless Subplots tool now reads effective margins, retains a separate slider draft and reflows single-axes plots on redraw and Save. Two [original Subplots replays](../../../../_work/test/RVIN/native-subplots/README.md) match six PNG downloads byte for byte, with image edges within two pixels immediately after adjusting a slider. The [subplot vector replay](../../../../_work/test/RVIN/native-subplot-vectors/README.md) compares 24 SVG, PDF, EPS and PS saves for image and Cartesian-slice plots before an adjustment, after it, and after Reset. The print uses point-space renderer metrics, then the screen redraw starts from the printed layout. The [subplot navigation replay](../../../../_work/test/RVIN/native-subplot-navigation/README.md) matches the zoomed editor draft and twelve PNGs across zooming before or after an adjustment, Back, Forward, Home and Reset. The [subplot Pan replay](../../../../_work/test/RVIN/native-subplot-pan/README.md) matches twelve Windows PNGs across multi-event left-pan, right-drag zoom using the live axes dimensions, a return to the press point, and Back and Forward. The [axes selection replay](../../../../_work/test/RVIN/native-navigation-keys/README.md) matches 15 Windows PNGs and verifies where number keys and a affect Pan, Zoom and the coordinate readout. Back and Forward preserve the selection. The automatic image layout keeps the transient axes rectangle after history restores, so a second rectangle zoom before Save matches the Windows sampling and coordinate readouts. Other navigation combinations, other non-image modes remain unpaired. Other transformed layouts, further polar interactions and the complete keyboard map remain unfinished. Figures use maximized page overlays with minimize/restore/close, rather than wx OS windows. The [multiple-figure replay](../../../../_work/test/RVIN/native-multiple-figures/README.md) verifies that three independently minimized figures restore out of order, retain their own zoom history and filename, and return focus to the previous visible figure on close. The replay includes the initial Save before zooming Figure 1. The browser uses a dock instead of the Windows taskbar. The [independent Subplots replay](../../../../_work/test/RVIN/native-subplot-windows/README.md) matches separate slider drafts, editors that survive minimizing or closing their target, and an exact unaffected second-figure PNG. The browser uses movable modeless panels rather than separate WX windows. Browser fonts/native controls, focus and resize geometry can differ. OS close behavior and system file dialogs are browser-managed.
+6. **Exports have paired coverage with specific limits.** PNG re-encodes all fourteen unchanged native fixtures byte for byte. Tests below distinguish renderer differences from writer differences and record where the original's markup, metadata or layout still varies. Native filesystem paths and existing-file overwrite prompts differ from browser downloads.
+7. **Exception equivalence is partial.** Application-authored messages are retained, but JavaScript syntax/math/allocation errors and unsupported library cases do not always have the exact original exception class/text. Scalar boolean reduction handles common positive expressions rather than all of SymPy's proofs. Recursion exhaustion uses a bounded explicit retry count, not CPython's exact stack budget. Uncaught errors are also surfaced to the page and remain visible to browser error listeners.
+8. **Unseeded runs differ.** Both environments use entropy for startup seeds, but a browser cannot retrieve the historical desktop process's initial state. Seeded primitive tests do not imply bit-identical entire generated/mutated expressions because of the symbolic gaps above.
+
+The [paired rational simplification replay](../../../../_work/test/RVIN/native-ratsimp/README.md)
+matches 27 Windows PNGs, including four Magnitude plots. `ratsimp`
+cancels common factors and computes a quotient and remainder with exact
+rational coefficients. The paired `simplify` calls cover successful
+normalization, rebuilding a trigonometric function, method syntax, and
+three silent failures caused by the bundled assumptions handler.
+General multivariate simplification remains incomplete.
+
+The [polynomial division replay](../../../../_work/test/RVIN/native-polynomial-division/README.md)
+matches 11 PNG saves, three missing-axis dialogs and two silent evaluator
+failures in the original Windows application under Wine. It covers
+`div`, `quo` and `rem`, including tuple indexing, exact rational
+coefficients, generator order and univariate division over a coefficient
+field. The implementation uses bounded arithmetic with up to two
+generators. Other polynomial domains and operations remain incomplete.
+
+The [pseudo-division and exact quotient replay](../../../../_work/test/RVIN/native-pseudo-division/README.md)
+matches 15 native PNGs, a missing-axis dialog and four evaluator failures.
+`pdiv`, `pquo` and `prem` preserve the divisor's leading-coefficient
+power, including when a division step skips degrees. `exquo` and
+`pexquo` preserve the original error for a nonzero remainder.
+
+The [polynomial GCD, LCM, and cofactor replay](../../../../_work/test/RVIN/native-polynomial-common/README.md)
+matches 19 native PNGs, a missing-axis dialog, and two evaluator failures.
+It covers integer content, monic rational-field results, signed LCM,
+the coefficient ring for a single explicit generator, and list forms.
+The same bounded two-generator representation applies to these operations.
+
+The [polynomial elimination replay](../../../../_work/test/RVIN/native-polynomial-elimination/README.md)
+matches 26 native PNGs, a missing-axis dialog, and five evaluator failures.
+`resultant`, `discriminant`, and `subresultants` preserve the original
+generator order, coefficient scales, and remainder sequence, including
+the historical resultant sign when the argument degrees differ.
+
+The [square-free replay](../../../../_work/test/RVIN/native-square-free/README.md)
+matches 18 native PNGs, a missing-axis dialog, and four evaluator failures.
+`sqf`, `sqf_part`, and `sqf_list` preserve the tested coefficient
+normalization, multiplicities, and factor order used by indexing. The
+implementation uses the bounded two-generator polynomial representation.
+
+The [extended GCD and inversion replay](../../../../_work/test/RVIN/native-extended-gcd/README.md)
+matches 19 native PNGs and eight evaluator failures. `gcdex`,
+`half_gcdex`, and `invert` cover exact integer operations and univariate
+polynomials over rational or single-variable coefficient fields.
+
+The [polynomial object replay](../../../../_work/test/RVIN/native-poly-objects/README.md)
+matches 23 native PNGs, two missing-axis dialogs, and six evaluator
+failures. `Poly` supports exact coefficient lists, inspection, evaluation,
+derivatives, and normalization within the bounded polynomial representation.
+Convert a polynomial with `.as_expr()` to plot it. The original evaluator
+reports a missing backend name when given a raw two-axis polynomial.
+
+The [polynomial composition replay](../../../../_work/test/RVIN/native-compose/README.md)
+checks exact integer and rational composition, ordered decomposition,
+constant inner operands, and the typed `Poly` function and method forms.
+It preserves the original one-generator restriction for decomposition and
+the difference between integer and rational fields when extracting a
+fractional inner polynomial.
+
+The [partial-fraction replay](../../../../_work/test/RVIN/native-apart/README.md)
+matches eleven Windows Sign and Magnitude PNGs, one missing-axis dialog
+and eighteen evaluator failures. `apart(f, x)` and `f.apart(x)` resolve
+the tested rational partial fractions, including repeated poles and
+removable singularities. The port reproduces the bundled runtime's missing
+module errors for the paired inferred generators, symbolic coefficients
+and full decomposition cases.
+
+The [paired trigonometric simplification replay](../../../../_work/test/RVIN/native-trigsimp/README.md)
+matches ten Windows Sign plot PNGs. The default `trigsimp` path handles
+the tested same-angle circular and hyperbolic identities before sampling,
+including shared factors and reductions inside an exponential. Alternative
+simplification methods and the full set of matching rules remain incomplete.
+
+The [angle identity replay](../../../../_work/test/RVIN/native-trig-angles/README.md)
+adds eighteen byte-identical Windows Sign plot PNGs. The tested matching
+rules combine circular and hyperbolic angle products, double angles, and
+reciprocal expressions before sampling. The holdouts verify a signed
+angle difference, a symbolic coefficient, a reciprocal hyperbolic term,
+and independent angles that remain separate.
+
+The [paired dense AGG replay](../../../../_work/test/RVIN/native-agg-dense/README.md)
+matches all three Windows PNGs byte for byte, including Cartesian
+slices with 719 and 683 samples per line and the 719-sample polar
+slice. The first-save polar radius is calibrated at 1280 × 773. This
+also matches the two shorter Windows polar captures, but not the
+first-save radius in the separate Wine navigation replay.
+
+## Verification
+
+Scripts are under `_work/test/RVIN/`. `archive.mjs` reads Python 2 marshal/archive structures as data, and `extract-colors.mjs` copies literal constants identified in disassembly.
+
+```sh
+node _work/test/RVIN/core.test.mjs
+node _work/test/RVIN/browser.mjs http://127.0.0.1:8765
+```
+
+The core tests pass. The browser test passed against the local static preview, exercising the initial controls, preview, all 16 colors, generation, mutation, undo, all seven modes, the figure toolbar, nine export formats, and error dialogs. Its screenshots and downloads go to `/tmp/rvin-browser` by default, or to `RVIN_BROWSER_OUTPUT` if set. These checks do not establish native pixel parity.
+
+### Windows pairing fixture
+
+Stage the entire original folder extracted from `rvin.zip`, then run the native capture script from interactive Windows PowerShell with STA enabled. The archived `rvin.exe` has SHA-256 `aae20fe261c201bd9fb860248bef477493d314282f9ae1ee05f027ca0a4e2f9f`.
+
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File native-capture.ps1 -App C:\stage\RVIN\rvin.exe -Out C:\stage\rvin-native
+```
+
+Both replays use `sin(x)+cos(y)`, x and y bounds from -30 to 30, 80 by 60 samples, and color 0 for each plot mode. Native Generate and Mutate have no seed control. Therefore compare the controls and undo behavior, not the generated expression strings. RVIN has no image-open or bundled-example workflow.
+
+```sh
+RVIN_VIEWPORT_WIDTH=1282 RVIN_VIEWPORT_HEIGHT=841 node _work/test/RVIN/browser.mjs http://127.0.0.1:8765
+python3 _work/test/RVIN/compare-native.py _work/test/RVIN/native-reference /tmp/rvin-browser
+```
+
+The comparator reports exact dimensions, DPI, RGBA and file hashes, nonwhite bounds, and differing pixels where the image sizes match. It does not rescale an export to make the images comparable. Use `--strict` to fail on decoded pixel or dimension differences.
+
+
+### Observed paired result
+
+The Windows 26100 runner reported the archived executable hash above. It displayed the expected free-symbol validation for `x`, generated a new expression, mutated the typed fixture, and restored the typed expression with Undo. The original PNG exports, startup, validation, preview, and action log are in `_work/test/RVIN/native-reference/`.
+
+The original maximized figure surface was 1280 × 773. Use the viewport above to match the browser's plot surface without resizing either image. All seven original and browser PNGs at that surface size report 100 DPI. The original captured additional margins for hidden tick labels and used locator-expanded slice limits. The port approximates the historical layout, reproduces the bundled common locator interval selection, and now uses the original fixed-point image path. These changes improved all seven paired PNGs. All seven baseline PNGs now match byte for byte. The scores below are mean absolute RGBA errors over all pixels on a 0–255 scale. Exact diff counts and hashes are in `_work/test/RVIN/native-comparison.json`.
+
+| Plot mode | Before | After |
+| --- | ---: | ---: |
+| 1 · Absolute image | 24.38 | 0.00 |
+| 2 · Contour | 30.40 | 0.00 (exact PNG) |
+| 3 · Filled contour | 54.17 | 0.00 (exact PNG) |
+| 4 · Sign image | 17.72 | 0.00 |
+| 5 · x slices | 12.16 | 0.00 |
+| 6 · y slices | 12.41 | 0.00 |
+| 7 · Polar | 7.60 | 0.00 (exact PNG) |
+
+### Agg image holdout and strict replay
+
+A fresh run of the same Windows executable saved modes 1 and 4 for `x-y`, with x bounds -7/11, y bounds -9/8, 53×71 samples and Paired (color 11). The captured executable was not modified. Drive the unchanged application's visible controls with `native-capture.ps1 -ImageHoldout`, then compare with the captures committed in `_work/test/RVIN/native-image-holdout/`.
+
+The first fixture uses a landscape grid and the second a portrait grid, a different expression and a different palette. The Windows/Chromium downloads matched byte for byte in both modes of both fixtures. This covers the AGG 2.4 normalized integer bilinear weights, including its nonzero end tap, horizontal span DDA, image height/width rounding and clipping, and the complete PNG encoder. Source references are Matplotlib 1.3.1 `lib/matplotlib/image.py`, `src/_image.cpp`, `src/_backend_agg.cpp`, `src/_png.cpp`, and the bundled `agg24/include/agg_span_image_filter_rgba.h`. The held-out 53×71 grid required accounting for the changing location of the first y tick relative to the upper image edge. Tight-layout/font metrics still use approximations outside the measured configurations.
+
+```sh
+RVIN_IMAGE_HOLDOUT=1 RVIN_VIEWPORT_WIDTH=1282 RVIN_VIEWPORT_HEIGHT=841 node _work/test/RVIN/browser.mjs http://127.0.0.1:8765
+python3 _work/test/RVIN/compare-native.py _work/test/RVIN/native-reference /tmp/rvin-browser --exact-modes 1 2 3 4 5 6 7
+python3 _work/test/RVIN/compare-native.py _work/test/RVIN/native-image-holdout /tmp/rvin-browser/image-holdout --modes 1 4 --exact-modes 1 4
+node _work/test/RVIN/verify-agg-png.mjs
+```
+
+The codec-only probe decodes all fourteen original figures and compares the browser encoder's file bytes on those exact pixels. All fourteen pass, including plots whose browser-rendered pixels still differ. The paired fixture does not establish parity for non-PNG formats, all symbolic inputs, seeded generation, or every native figure toolbar action.
+
+
+### Additive evaluation order
+
+SymPy 0.7.5 orders terms before it emits a NumPy lambda. The browser
+uses that lexicographic monomial order when evaluating sums. The
+[paired sum replay](../../../../_work/test/RVIN/native-sum-order/README.md)
+matches five native PNGs byte for byte, including the mixed linear
+Y-slice and magnitude and sign images where a sum rounds at `2**53`.
+
+### Stroke parity and independent holdout
+
+Windows SVG exports from the baseline fixture isolate native path geometry,
+stroke defaults, and clip rectangles without folding raster coverage into the
+measurement. The original files are stored losslessly under
+`_work/test/RVIN/native-vector/`. Drive the unchanged application's controls
+with `native-capture.ps1 -VectorDiagnostics` to reproduce them.
+
+`port/agg-stroke.js` ports AGG 2.4 stroke construction and its 8-bit subpixel
+cell accumulation and coverage. Line and contour colors are rounded before
+compositing. The image LUT still truncates. Numeric tight-layout margins use
+bundled Vera glyph bounds and advances, including the change between decimal
+and integral tick labels. AGG rounds clip endpoints independently. The [contour collection replay](../../../../_work/test/RVIN/native-contour-collections/README.md) matches eight native PNGs. Horizontal and vertical paths use Matplotlib collection snapping through the original AGG WebAssembly module. The diagonal cases verify the normalized tight-layout passes in WXAgg and how the saved clip rounds to a different first row at each height.
+
+The original was run again for `x-y`, with x bounds -7/11, y bounds -9/8,
+53×71 samples and Paired (color 11), capturing five more PNG files. The
+`-StrokeHoldout` switch captures this case, and the browser independently
+replays it through its visible Plot and Save controls:
+
+```sh
+RVIN_IMAGE_HOLDOUT=1 RVIN_STROKE_HOLDOUT=1 RVIN_VIEWPORT_WIDTH=1282 RVIN_VIEWPORT_HEIGHT=841 node _work/test/RVIN/browser.mjs http://127.0.0.1:8765
+python3 _work/test/RVIN/compare-native.py _work/test/RVIN/native-reference /tmp/rvin-browser --exact-modes 1 2 3 4 5 6 7
+python3 _work/test/RVIN/compare-native.py _work/test/RVIN/native-image-holdout /tmp/rvin-browser/image-holdout --modes 1 4 --exact-modes 1 4
+python3 _work/test/RVIN/compare-native.py _work/test/RVIN/native-stroke-holdout /tmp/rvin-browser/stroke-holdout --modes 2 3 5 6 7 --exact-modes 2 3 5 6 7
+```
+
+| Holdout mode | Changed pixels of 989,440 | Largest channel difference |
+| --- | ---: | ---: |
+| 2 · Contour | 0 (exact PNG) | 0 |
+| 3 · Filled contour | 0 (exact PNG) | 0 |
+| 5 · x slices | 0 (exact PNG) | 0 |
+| 6 · y slices | 0 (exact PNG) | 0 |
+| 7 · Polar | 0 (exact PNG) | 0 |
+
+The filled contour replay originally differed at 78,734 baseline pixels
+and 6,814 holdout pixels. The two-pass Matplotlib tracer with the native
+affine operation order now matches both baseline contour PNGs exactly.
+The diagonal holdout then matched once the raster layout preserved the
+bottom-origin transform and normalized layout across draw and print. The
+[paired navigation replay](../../../../_work/test/RVIN/native-contour-navigation/README.md)
+matches all ten contour PNGs byte for byte, including filled Zoom-out
+and right Pan. The linear contour toolbar retains the bottom-origin
+axes rectangle through history, measures restored axes against the
+current subplot grid, and runs tight layout separately for screen
+draws and PNG saves.
+
+Automatic linear slices use the same normalized WXAgg layout as contours,
+including toolbar history and separate draw and print passes. Both slice
+holdouts also match the Windows PNGs at
+1280 × 729. The `native-stroke-holdout/short/` captures use the same
+settings and original executable on a Windows desktop of 1280 × 856.
+The browser replay checks them at a viewport of 1282 × 797.
+
+Longer-path simplification, arbitrary clipping and locator ranges,
+degenerate compound meshes, and polar geometries outside the paired fixtures
+are not certified.
+
+### Editable SVG export
+
+The Chromium Save Figure replay matches all six archived Windows SVGs
+(modes 1, 2, 3, 5, 6 and 7) after normalizing line endings, internal IDs and
+the producer comment. The embedded mode 1 PNG is byte-identical. The vector
+files match every path vertex, fill, stroke, clip and contour collection
+reference. See the [archived SVG replay](../../../../_work/test/RVIN/native-vector/README.md).
+Mode 4 uses the same embedded-image path as mode 1 but has no paired SVG in
+this replay. Non-default toolbar views and other polar plot sizes are not
+certified by these comparisons.
+
+Run `BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/svg-browser.mjs`
+with the local preview running. The original filter and filename behavior,
+including uncompressed SVG under an explicitly chosen `.svgz` filename, is
+recorded under `_work/test/RVIN/native-vector-pilot/`.
+
+### PDF output
+
+Run `BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/pdf-browser.mjs`
+with the local preview, MuPDF's `mutool` and Poppler's `pdftoppm` available.
+The test uses the Save Figure dialog for all seven modes. Against the
+archived executable's 1280×773 window, the baseline image has identical
+decoded RGB and soft-mask bytes. Its page also rasterizes identically at
+100 DPI when `RVIN_PDF_NATIVE_IMAGE` points to the original capture. The two
+Cartesian slices match native clip rectangles, stroke counts, and every
+path vertex within 2×10⁻¹⁰ pt, and their Poppler rasters match byte for byte.
+
+The polar plot also matches the native 100 DPI Poppler raster. The
+contour PDFs contain the original path grouping and match the archived SVG
+collection counts without embedding a bitmap. The earlier, pre-tracer
+PDFs differed by one pixel in the unfilled contour and 3,427 pixels in the
+filled contour. The raw Windows contour PDFs are not retained here, so
+those pixel counts are not results for the current renderer. Set
+`RVIN_PDF_NATIVE_CONTOUR_DIR` to an independent native capture to run the
+pixel comparison. The mode 4 image object is checked structurally. PDF
+metadata, object ordering, path simplification and non-default views are
+not certified.
+
+### PostScript and EPS output
+
+Run `BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/postscript-browser.mjs`
+with Ghostscript installed. It exercises all seven modes through Save Figure
+and renders the downloaded files. Modes 5 and 6 have identical serialized
+path coordinates and identical 100 DPI rasters in both formats. The mode 1
+and mode 4 image layers match the decoded native RGB byte for byte, and both
+PS and EPS render identically at 100 DPI in those image comparisons.
+The [eight paired contour exports](../../../../_work/test/RVIN/native-postscript/README.md)
+match the Windows path vertices, clip rectangles, and Ghostscript
+renders at 100 and 300 DPI. The baseline saves PS then EPS. The
+independent diagonal case saves EPS then PS and verifies the change
+in the serialized affine across consecutive prints.
+
+Mode 7 matches the retained Windows references on the first PS or EPS
+save, and on an EPS saved immediately after PS. The port now carries polar layout state through
+the PostScript print and subsequent screen layout. Two [original save
+sequences](../../../../_work/test/RVIN/native-polar-postscript-history/README.md)
+match all seven later PS/EPS renders at 100 DPI and an interleaved PNG byte
+for byte. Their fresh Wine first saves retain differences of 52 and 8
+Ghostscript pixels. Producer metadata, placement of path definitions in the PostScript file,
+and non-default views are not certified. Full Windows comparisons use
+`RVIN_POSTSCRIPT_NATIVE_DIR` and `RVIN_POSTSCRIPT_NATIVE_FOLLOWUP_DIR` and the
+capture documented under `_work/test/RVIN/native-postscript/`.
+
+### PGF output
+
+The browser emits editable PGF paths for each contour and slice mode, with
+rounded joins, native-style caps and line opacities, and an eight-cubic
+polar clip. Image modes download only the sampled RGBA image as the
+`*-img0.png` companion, not a screenshot of the whole figure. Keep the two
+downloads together. The browser may prompt before allowing multiple
+downloads. Companion references with spaces are quoted. Characters that
+cannot safely be written into a TeX filename are replaced in the companion
+name and reference, leaving the requested PGF filename unchanged.
+
+Run `BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/pgf-browser.mjs`
+with the local preview, `pdflatex`, its `standalone` and `pgf` packages,
+MuPDF's `mutool`, and Poppler utilities. The actual Chromium downloads in
+all seven modes compile without running external commands from TeX and
+match the [paired Windows renders](../../../../_work/test/RVIN/native-pgf/README.md)
+at 100 and 300 DPI. Both image PDFs contain a 953×714 image and soft mask
+with byte-identical Windows companions. The other five PDFs contain
+editable paths, and the replay checks stroke counts and opacity.
+With the PNG filter selected, typing a `.pgf` filename produces PNG bytes,
+as it does in the original.
+
+The Windows app used portable TeX Live 2026 and its default XeLaTeX
+Verdana metrics. The browser uses measured metrics for the hidden labels
+and reuses the archived Matplotlib path cleanup for PGF contour clipping
+and simplification. TeX grouping and some subpixel image coordinates
+differ in the source files. Other font configurations and transformed
+views need separate comparisons.
+
+### Raster formats and Save Figure filters
+
+Run `BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/raster-browser.mjs`
+with the local preview. The actual Chromium downloads match the archived
+Windows native JPEG and raw bytes for both image modes and the x slices.
+Both TIFF aliases match the native modes 1 and 5, including the original
+194-byte header. The nine format groups match the original picker. Bare
+names append `.jpeg`, `.tif`, and `.raw` for their corresponding filters.
+Typing any of the six raster aliases under the PNG filter writes PNG bytes
+under that filename, as the original does. The extension overrides are
+limited to the native lowercase `png`, `svg`, `pdf`, `ps`, and `eps` set.
+
+JPEG parity requires the archived IJG 7 codec's scaled-DCT route for
+4:2:0 chroma. Comparing native and ordinary 4:2:0 encodes of the same
+mode 1 RGBA buffer gave identical luminance coefficients but different
+chroma coefficients. The browser shares the baseline JFIF writer and adds
+the 16×16 chroma transform adapted from IJG 8d's `jfdctint.c`, in
+`ported/_runtime/ijg/JpegScaled.mjs`. Its outputs also match the official
+IJG 8d encoder at six tested dimensions from 1×1 to 128×129, including
+partial MCUs. This verifies the encoder separately from plot rendering.
+See `_work/test/RVIN/native-raster/` for capture hashes and reproduction.
+
+The [Save keyboard replay](../../../../_work/test/RVIN/native-save-keyboard/README.md)
+matches the selected bare stem, Enter and Escape, blank submission and
+format changes across seventeen Windows dialog workflows. Fifteen named
+downloads match the original bytes, including typed and uppercase
+extensions, known text and image suffixes, and custom suffixes.
+The native filesystem and per-machine file associations retain their
+platform behavior.
+
+### Figure numbering
+
+The original assigned Figure 1, Figure 2, Figure 2 again after closing only
+the second figure, and Figure 1 after closing both. The browser now matches
+all four states and the associated default Save filename stems. The PNG filter supplies the suffix on submission. The native
+trace is in `_work/test/RVIN/native-lifecycle/`. Run
+`BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/figure-lifecycle-browser.mjs`
+to replay the visible controls and compare the title and filename at each step.
+
+### Toolbar gestures
+
+The [navigation modifier replay](../../../../_work/test/RVIN/native-navigation-modifiers/README.md)
+matches sixteen Windows PNGs byte for byte. Zoom and Pan follow the
+most recent key press and clear their constraint on key release. A
+second mouse button cancels rectangle Zoom. The browser also matches
+the native XOR rubberband change mask, including its update on the next
+pointer move after a key press.
+
+The [native toolbar captures](../../../../_work/test/RVIN/native-toolbar/README.md)
+record a mode 1 window with a 1280×773 canvas. Short rectangle zoom, a Pan
+started outside the axes, and a balanced right Pan with physical Ctrl leave
+the same PNG as the original. Back after X-locked Pan and Home after right
+rectangle Zoom-out restore the exact native baseline. Forward restores the
+browser's panned view. The keyboard replay verifies that q does not close
+figures and Ctrl+W closes only the focused figure.
+
+X-locked Pan, right-rectangle Zoom-out, and a separate left-rectangle
+Zoom-in now match the original PNGs byte for byte. A portrait sign image
+also matches the initial view, right Pan, Home, and a Y-locked Zoom-in.
+The raster image layout
+measures hidden tick labels against the current data limits, including
+the inverted image y axis. AGG rectangle vertices are quantized to 1/256
+pixel before computing edge coverage. The original matplotlib module
+confirms why even the hidden labels matter: Zoom-out changes which y
+tick is closest to the top, shifting the whole image. This pairing does
+not cover arbitrary sequences of view changes or navigation in the
+non-image plot modes. A [separate Cartesian replay](../../../../_work/test/RVIN/native-slice-navigation/README.md)
+matches ten ordinary X- and Y-slice downloads, including both Pan
+buttons, both rectangle Zoom directions, and Back, Forward and Home.
+Four scientific Y-slice PNGs match the Windows 11 run byte for byte.
+The earlier Wine captures differ by at most five levels at the stroke
+edges with the same gestures. The [polar replay](../../../../_work/test/RVIN/native-polar-navigation/README.md)
+checks circular hit testing, radial-only Pan, status coordinates and history.
+Six native PNGs are exact. Initial and repeat-print differences remain at
+no more than two channel levels in the other five captures. The
+[contour replay](../../../../_work/test/RVIN/native-contour-navigation/README.md)
+checks both contour modes. All ten PNGs match byte for byte. Vector saves from
+adjusted plots are not covered by these comparisons. Run the browser and arithmetic replays with the
+preview serving:
+
+```sh
+BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/navigation-browser.mjs
+BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/subplot-pan-browser.mjs
+BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/slice-navigation-browser.mjs
+BASE_URL=http://127.0.0.1:8765/ node _work/test/RVIN/polar-navigation-browser.mjs
+node --test _work/test/RVIN/navigation.test.mjs
+```
+
+The [RVIN log-axis replay](../../../../_work/test/RVIN/native-axis-keys/README.md) compares eight Windows PNG downloads. It covers the X/Y shortcuts and both directions of the toggle, pointer gating, decade limits, and masking nonpositive samples. Both linear roundtrip saves are byte-identical. The other images differ by at most three channel levels in the tested cases. Log-scaled navigation and vector layout are not claimed exact.
+
+The [slice scale history replay](../../../../_work/test/RVIN/native-slice-scale-history/README.md) checks two rectangle Zoom workflows across scale changes. Back and Home restore the saved data range, including the minimum-positive clamp when a linear endpoint is restored under a log scale. Forward returns to the zoomed bounds. Two of 12 PNGs match the Windows bytes, and the remaining PNG differences stay within five channel levels. The twelve cursor samples remain within 0.24 data units. The paired coverage is limited to left-button Zoom and a single changed scale.
+
+The [axis-locked slice replay](../../../../_work/test/RVIN/native-locked-slice-scale/README.md) checks left and right rectangle Zoom when the other axis later changes scale. The untouched axis keeps its autoscale state until toolbar history restores both limits. Returning to linear reflows the current zoomed layout before the next cursor readout or Save. Ten of 17 PNGs match the Windows bytes. Remaining stroke differences reach 15 channel levels, and the 17 cursor samples differ by at most 0.014 data units.
+
+The [nonpositive slice log-scale replay](../../../../_work/test/RVIN/native-nonpositive-log/README.md) covers negative and zero Y data. The invalid Y-scale key logs the original diagnostic while the current canvas and PNG Save remain available. A second press restores the linear scale. Applying logarithmic X in between makes the figure blank until linear Y returns. Thirteen Windows PNGs match byte for byte. The X-log-only save differs by at most two channel levels. Pan, Zoom and other formats with a rejected scale remain outside the paired coverage.
+
+The [contour log-axis replay](../../../../_work/test/RVIN/native-contour-axis/README.md) matches eight Windows PNG downloads byte for byte. It reproduces both the original blank result when default contour limits collapse and the transformed contours after zooming into positive bounds. The blank SVG has the same visible result without the original empty collection markup.
+
+The [image keyboard replay](../../../../_work/test/RVIN/native-image-axis/README.md) shows that the original absolute and sign images go blank when an image extent is masked by log scale, even after zooming into positive bounds. Four Windows PNGs match byte for byte, and the zoomed SVG's transparent image layer matches in size and RGBA. Ctrl+S and \`s\` open the same Save dialog. The linear return matches the default magnitude image and the vertically flipped sign image byte for byte. Returning from a mixed-scale toggle on an already zoomed image still differs by up to one channel level. The [asymmetric image replay](../../../../_work/test/RVIN/native-image-axis-flip/README.md) verifies that an automatic Y-log round trip flips both image modes, the X-log control does not, and Zoom, Back and Forward preserve the restored orientation. It matches 12 Windows PNGs and the embedded SVG image layer exactly. [Logarithmic image rectangle zoom](../../../../_work/test/RVIN/native-image-log-navigation/README.md) now uses log-space limits while keeping the masked image blank. Four paired workflows verify both rectangle buttons, Back and Forward, and the visible image after restoring linear axes. The rectangle replay matches 20 Windows 11 PNGs byte for byte and 20 cursor readouts exactly as displayed, including X-only Back and Forward. The [logarithmic image Pan replay](../../../../_work/test/RVIN/native-image-log-pan/README.md) matches another 20 PNGs and 20 displayed cursor readouts exactly. It covers both buttons, multiple pointer moves, Back, Forward and the return to linear. Complete WX layout state and log navigation across invalid ranges remain unmatched.
+
+The [discrete-expression replay](../../../../_work/test/RVIN/native-discrete/README.md)
+matches 17 Windows PNGs, one free-symbol error, and five errors that
+retain the prior preview. It covers exact factorial, double factorial
+and binomial reductions, complex floor and ceiling, nested integral
+rounding, and the archive's failures for unresolved combinatorial calls
+and for the probed frac and sinc expressions.
+
+The [gamma and factorial replay](../../../../_work/test/RVIN/native-gamma-factorials/README.md)
+matches 11 PNG saves and five silent backend failures. It covers exact
+integer and half-integer gamma, beta and rational binomial reductions,
+signed factorial products, and the original NumPy error at factorial and gamma poles.
+
+The [zeta, eta and Bernoulli replay](../../../../_work/test/RVIN/native-zeta-eta/README.md)
+matches 15 native PNGs, a missing-axis validation dialog, and nine
+silent failures. Exact reductions cover the tested integer zeta values,
+signed Hurwitz offsets, eta identities and Bernoulli polynomials.
+
+The [orthogonal-polynomial replay](../../../../_work/test/RVIN/native-orthogonal-polynomials/README.md)
+matches 19 PNGs, a missing-axis validation dialog, and seven silent
+failures. The paired Chebyshev, Legendre, Hermite, Laguerre, Gegenbauer
+and Jacobi expressions include associated forms, symbolic coefficients,
+compound arguments and the original index errors.
+
+### Scalar matrix expressions
+
+The [matrix expression replay](../../../../_work/test/RVIN/native-matrix-expressions/README.md)
+checks dense matrix construction, determinants, traces, indexing, addition,
+products, transpose, powers, and substitutions that reduce to a scalar.
+Returning a mutable matrix directly leaves the prior preview in place, as
+the archived runtime raises an attribute error during free-symbol validation.
+The fixture notes record the supported sizes and the tested inverse behavior.
+
+### Symbolic derivative replay
+
+The [derivative replay](../../../../_work/test/RVIN/native-derivatives/README.md)
+matches 20 native PNG saves, two free-symbol validation dialogs, and three
+silent backend failures. It covers polynomial and mixed derivatives, the
+chain rule, variable powers and the original failure to sample unresolved
+Derivative and DiracDelta expressions. The port does not implement the
+entire SymPy derivative API.
+
+The [step and delta replay](../../../../_work/test/RVIN/native-step-delta/README.md)
+matches fourteen Windows PNGs and nine silent evaluation failures.
+DiracDelta simplifies to zero for the tested provably nonzero real
+arguments, including after substitution into a higher Heaviside
+derivative. The archived numerical backend fails on the tested unresolved
+distributions. General distribution integration and expansion remain
+outside the paired cases.
+
+The [symbolic integral replay](../../../../_work/test/RVIN/native-integrals/README.md)
+matches 17 Windows PNGs byte for byte across Sign and Magnitude plots. It
+covers inferred variables, polynomial and affine antiderivatives, symbolic
+bounds, nested limits, and substitution after integration. A zero-width
+interval is reduced before free-symbol validation and triggers the same dialog.
+General integration and the behavior at singularities and branch cuts remain
+incomplete.
+
+The [polynomial exponential integral replay](../../../../_work/test/RVIN/native-gaussian-integrals/README.md)
+checks exact PNG exports for elementary Gaussian and quartic integrals,
+symbolic coefficients, finite bounds and `Integral(...).doit()`. The bundled
+SymPy's missing-module error for the tested improper and non-elementary
+integrals leaves the preview in place and opens no figure. Symbolic scale
+cases also preserve NumPy's unresolved error function and array condition
+failures.
+
+The [symbolic sum and product replay](../../../../_work/test/RVIN/native-summation/README.md)
+matches 18 Windows PNGs, two free-symbol dialogs, and ten silent failures.
+It covers finite sums and products, nested and reversed limits, polynomial
+and geometric sums with symbolic endpoints, and explicit `doit()` calls.
+The tested additive symbolic sums and shallow products reproduce the
+archive's missing assumptions module error and preserve the previous preview.
+General symbolic products, infinite sums, and bound-variable substitution
+remain incomplete.
+
+The [symbolic limit replay](../../../../_work/test/RVIN/native-limits/README.md)
+matches 14 Windows PNG saves, two free-symbol validation dialogs, and 20
+silent failures. Function and unevaluated object forms support the tested
+one-sided limits, bound symbols, shifted points, and infinite approaches.
+The installed archive's missing `order` module prevents many ordinary
+limits from plotting. The browser reproduces that behavior for the
+paired expressions. Other Gruntz or heuristic paths remain unverified.
+
+The [symbolic expansion replay](../../../../_work/test/RVIN/native-expansion/README.md)
+matches 19 native PNG saves and two missing-axis validation dialogs. It
+covers polynomial distribution and cancellation, exponentials and
+logarithms, trigonometric identities, complex forms, and expansion options.
+Very large expansions and the full SymPy expansion API remain outside
+the port's evaluator.
+
+The [logarithm expansion replay](../../../../_work/test/RVIN/native-expand-log/README.md)
+matches eight fresh Windows PNGs and one free-symbol validation dialog.
+It covers `expand_log`, its shallow and forced options, the general expansion
+method, and exact positive coefficients. The [power expansion replay](../../../../_work/test/RVIN/native-expand-log-powers/README.md)
+matches 11 original failures and ten byte-identical PNGs. The bundled
+`unpolarify` call reports a missing assumptions module before sampling.
+The browser preserves the previous preview on that error. Equivalent
+expressions entered directly still plot and save.
+
+The [logarithm combination replay](../../../../_work/test/RVIN/native-logcombine/README.md)
+matches 14 original PNGs byte for byte and all four missing-axis dialogs
+through Preview, Plot and Save. `logcombine` handles the tested positive
+or forced products and quotients, rational and sampled exponents, and
+grouping under shared complex coefficients. The evaluator preserves exact
+cancellation before checking for both axes.
+
+The [rational-expression replay](../../../../_work/test/RVIN/native-rational/README.md)
+matches 18 Windows PNG saves and two missing-axis validation dialogs.
+`cancel` removes common factors in the supported exact rational
+polynomials, including at a sampled removable singularity. `together`
+combines fractions without erasing that polynomial singularity. The
+full SymPy domain and generator options remain unsupported.
+
+The [polynomial factorization replay](../../../../_work/test/RVIN/native-factor/README.md)
+matches 19 Windows PNG saves and two missing-axis validation dialogs.
+`factor` now extracts rational and polynomial content and splits the
+tested repeated, quadratic, homogeneous and rational-root forms before
+sampling. This is bounded exact factorization, not a full implementation
+of SymPy’s factorization algorithms and coefficient domains.
+
+The [symbolic substitution replay](../../../../_work/test/RVIN/native-substitutions/README.md)
+matches 20 native PNG saves, two missing-axis dialogs and two silent
+Piecewise array-condition failures. Typed `.subs()` supports direct,
+ordered, dictionary and simultaneous rules, including the paired
+compound sums, rational factors and integer-multiple powers. It is
+restricted to symbolic expressions and does not expose Python evaluation
+or arbitrary member access. General noncommutative, assumption-sensitive
+and binder-aware substitution is not certified.
+
+The [exact-node replacement replay](../../../../_work/test/RVIN/native-xreplace/README.md)
+matches 16 Windows PNG saves, a missing-axis validation dialog, and the
+archived matrix attribute error. Typed `.xreplace({old: new})` applies
+whole-node replacements in a single pass, including the tested Sum and
+Integral binders, Poly expressions, and Piecewise conditions. Non-dictionary
+replacement rules remain outside this comparison.
+
+The [symbolic method replay](../../../../_work/test/RVIN/native-methods/README.md)
+matches 16 original PNG saves, two Preview redraws, and two missing-axis
+validation dialogs. Typed `.diff()`, `.expand()`, `.factor()` and `.cancel()`
+reuse the symbolic functions above and can be chained with `.subs()`.
+The method forms share the existing symbolic limits. Positional expansion
+flags, differentiation keyword options and factorization or cancellation
+options remain unsupported.
+
+The [coefficient and series replay](../../../../_work/test/RVIN/native-coefficient-queries/README.md)
+matches 19 Windows PNGs across commutative `.coeff()` queries and recovery.
+It also matches two missing-axis dialogs and ten silent failures. The
+bundled SymPy reports a missing `order` module on the tested series
+expansions. Preview retains its previous content when that happens.
+
+The [error-function replay](../../../../_work/test/RVIN/native-error-functions/README.md)
+matches 21 Windows PNGs, a missing-axis validation dialog, and seven
+silent evaluator failures. The port reduces the tested exact inverse,
+endpoint and reflection identities before validating the axes. Gaussian
+derivatives produce the same sampled contours. The NumPy evaluator
+retains the explicit divisions for rational coefficients and
+`sqrt(pi)`, which can change contour coverage at pixel boundaries.
+
+The [Lambert W replay](../../../../_work/test/RVIN/native-lambert-w/README.md)
+checks exact principal values, symbolic differentiation, real and complex
+inexact scalar inputs, and the archived constructor and NumPy diagnostics.
+Arbitrary-precision SymPy inputs remain outside the binary64 implementation.
+
+The [harmonic expression replay](../../../../_work/test/RVIN/native-harmonic/README.md)
+matches 18 Windows PNGs, one missing-axis dialog and 20 rejected Plot
+attempts. It covers finite generalized harmonic numbers, integer shifts
+during function expansion, the infinite upper limit through zeta, and
+two redraws and two retained previews. Nonnegative integer polygamma
+orders reach the archive's missing assumptions module, including through
+digamma and trigamma. Very large finite sums remain incomplete.
+
+The [floating harmonic replay](../../../../_work/test/RVIN/native-floating-harmonic/README.md)
+matches 19 Windows PNGs, eight rejected Plot attempts, one missing-axis
+dialog and four preview outcomes. The scalar evaluator also matches 612
+frozen binary64 values, including the archived intermediate rounding near
+zero and complex poles. Sampled Float constants use the original lambda
+printer's 15-digit decimal literals. Arbitrary-precision numeric
+evaluation and generalized noninteger orders remain outside this coverage.
+
+The [typed replacement replay](../../../../_work/test/RVIN/native-replace/README.md)
+matches 18 archived SymPy expressions and errors, 15 byte-identical Windows
+PNGs, one missing-axis dialog and two evaluator errors. It covers function
+and arithmetic constructor changes, concrete queries, simultaneous
+masking, immediate parent rebuilds, mapping lookups and matrix cells.
+The [wildcard replacement replay](../../../../_work/test/RVIN/native-wildcard/README.md)
+matches 17 archived outcomes and 15 byte-identical Windows PNGs. Its
+additional 266 expressions cover wildcard binding and exclusion, zero
+matches, extraction of coefficients and powers, and repeated bindings.
+Complete SymPy matching, Python callbacks and the separate Poly generator
+replacement method remain outside the comparison.

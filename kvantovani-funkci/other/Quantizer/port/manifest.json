@@ -1,0 +1,17 @@
+[
+  "examples/advanced/InverseMandelbrot.cfg",
+  "examples/advanced/JuliaSet.cfg",
+  "examples/advanced/JuliaSetAnimated.cfg",
+  "examples/advanced/JuliaSetAnimatedAlt.cfg",
+  "examples/advanced/Mandelbrot.cfg",
+  "examples/orbit/4Voronoi.cfg",
+  "examples/orbit/Butterflies.cfg",
+  "examples/orbit/LoadingThingAnim.cfg",
+  "examples/simple/BeatingHeartAnim.cfg",
+  "examples/simple/CheckerBoard.cfg",
+  "examples/simple/HypnosisAnim.cfg",
+  "examples/simple/InvertedRose.cfg",
+  "examples/simple/OrderInChaos.cfg",
+  "examples/simple/Organism.cfg",
+  "examples/simple/Spiral.cfg"
+]

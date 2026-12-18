@@ -1,0 +1,359 @@
+# RandomMosaic — NáhodněMozaikovátor
+
+Static translation of the Java 5 Swing application in
+`_work/extracted/geometricka-grafika/other/RandomMosaic/src/src/vin/`.
+The window title and labels are Czech, as spelled in the source. The program places
+randomly chosen, rotated and mirrored images in a grid. Earlier mosaics become tiles
+for later mosaics. The first selected tile determines cell dimensions; smaller tiles
+repeat and larger ones are cropped.
+
+## Source map
+
+| Original source | Translation |
+| --- | --- |
+| `Main.java` | `port/Main.js`: startup, tab state machine, project open/save |
+| `ChangeableMozaic.java` | `port/ChangeableMozaic.js`: data collection and the original interface contract |
+| `FirstPane.java` | `port/FirstPane.js`, including inner `fileOpener` |
+| `Mozaic.java` | `port/Mozaic.js`; inner `Vscroll` uses the `.vscroll` CSS layout |
+| `ImageChooser.java` | `port/ImageChooser.js`: eight orientations and their selection |
+| `Img.java` | `port/Img.js`: unscaled/scaled thumbnails, including the `gw-5` quirk |
+| `ZoomableImage.java` | `port/ZoomableImage.js`, including inner `ZImage` |
+
+`port/javaRandom.js` translates the platform RNG. `port/pixels.js`,
+`port/ImageIO.js` and `port/swing.js` supply the Java image, numeric, file, widget,
+and exception primitives that the seven classes use. `port/style.css` supplies the
+Swing-like arrangement. `index.html` loads `Main.js` directly, without a build step.
+`manifest.json` lists the original `app/img/` directory, including its
+Unicode and literal-percent filenames, byte sizes, and modification
+times. Bundled data is fetched from `app/img/`. The paired comparisons
+use the original JAR through CheerpJ and on private Java 8 desktops.
+
+## Feature checklist
+
+| Control / behavior | Status and notes |
+| --- | --- |
+| Window `NáhodněMozaikovátor`, 1000 × 700 | ✔ Initial browser surface follows the requested dimensions; browser viewport limits it |
+| `Soubory` | ✔ Blue tab, always first |
+| `Načíst projekt` | ✔ Plain text project, sibling image resolution, clears old files/tabs, leaves files tab selected |
+| `Uložit projekt` | ✔ Saves the **last** mosaic's chain, regardless of selected tab; no automatic extension or invented default filename |
+| `Další obrázek` / `Otevřít soubor` | ✔ Starts with a 3 × 3 black placeholder; successful loading appends another opener |
+| Image title / `Změnit soubor` | ✔ Replaces that input, retains its position, and marks the source changed |
+| Image chooser `Images` | ✔ BMP, PNG, JPG/JPEG, TIF/TIFF, GIF filter plus `All Files`; native filesystem dialog replaced as described below |
+| Image decoding | ✔ Direct BMP/PNG/GIF/WBMP and WebAssembly JPEG decoding. TIFF remains unrecognized, consistent with the original Java 5 ImageIO registry despite its filter |
+| `Nová mozaika` | ✔ Creates the first mosaic; does not require an input file |
+| `Mozaika n` | ✔ Displays and updates that stage, including propagation from previous stages |
+| `Odstranit Mozaiku n` | ✔ Removes the last mosaic; deleting the final one restores `Nová mozaika` |
+| `Další mozaika` | ✔ Chains another mosaic from the previous one |
+| `Mřížka` width and height | ✔ Default 2, minimum 1, maximum 2147483647, step 1; loaded model values are not clamped |
+| `Náhoda` | ✔ Time-randomized integer 0–99999 initially; full signed 32-bit range, step 1 thereafter |
+| `Uložit obraz` / `PNG files (*.png)` | ✔ Regenerates, exports an opaque PNG at original pixel dimensions; independent of preview zoom |
+| Eight thumbnails / checkboxes for each source | ✔ Original, three clockwise rotations, horizontal mirror, three rotations of the mirror; exact order and mask strings |
+| Default selection | ✔ `11110000` for the first available source, all remaining sources `00000000` |
+| Source ordering | ✔ Previous mosaics in reverse order, then image files in opening order |
+| Files-panel keyboard | ✔ Tab wraps between the selected tab and the command buttons. Enter leaves the focused command idle, and Space opens its chooser. Dismissing a chooser returns focus to the originating button. [Paired files-panel replay](../../../../_work/test/RandomMosaic/native-source-keys/README.md) |
+| Wheel zoom | ✔ Applies the reported line units or a Swing block increment on the available axis before one ×0.9 or ×1.1 zoom per event. Conventional pixel-mode events scroll three pixels. Scale survives regeneration. [Paired wheel-scroll replay](../../../../_work/test/RandomMosaic/WHEEL-SCROLL-PARITY.md) |
+| Preview scrollbars / horizontal split | ✔ Initial split at 400 pixels with a 100-pixel right column. F8 focuses the divider, arrows resize by three pixels, and Home/End collapse one pane. Dragging shows a clamped preview line until release. [Paired divider replay](../../../../_work/test/RandomMosaic/native-divider/README.md). In-page rails follow the Metal arrows, held track paging, thumb dragging, and clamping after zoom. Source and tile lists retain their separate increments. |
+| Project chooser `Text files (*.txt)` / `All Files` | ✔ Plain-text format and original blank-line handling |
+| Dialog cancellation / keyboard controls | ✔ Cancel/Escape, Enter, spinner arrows, tab traversal and modal focus containment. Spinner arrows commit a valid draft before stepping and reject an invalid draft. [Paired spinner replay](../../../../_work/test/RandomMosaic/SPINNER-DRAFT-PARITY.md) |
+| Stage tab header shortcuts | ✔ Up/Down in a single tab row leave the stage selected, and Home/End do not activate tabs. Ctrl+Up focuses the header without stepping a spinner, Ctrl+Down returns from the header to the first field or button, and Ctrl+Page Up/Down changes stages when the browser delivers the shortcut. With wrapped tabs, Left/Right wrap within the current run and Up/Down cycle through runs using the current tab’s midpoint. [Paired wrapped-tab replay](../../../../_work/test/RandomMosaic/native-wrapped-tabs/README.md), [single-row workflow](../../../../_work/test/RandomMosaic/TAB-SHORTCUTS-PARITY.md) and [focus replay](../../../../_work/test/RandomMosaic/native-tab-focus/README.md) |
+| Stage keyboard traversal | ✔ The selected tab is the header stop. Tab and Shift+Tab wrap between that tab and the active stage controls. Space toggles a focused tile or opens Save Image. [Paired workspace replay](../../../../_work/test/RandomMosaic/native-workspace-keys/README.md) |
+| Errors and original bugs | ✔ Uncaught Java exceptions appear as equivalent exception messages; original caught image I/O errors still retain the previous image; unsupported files still cause `NullPointerException` |
+| Help / About / menus | Not present in the original source; none added |
+
+## Primitive semantics and preserved quirks
+
+- **RNG:** exact 48-bit Java LCG with BigInt, signed `next(32)`, signed `nextLong`,
+  power-of-two bounded sampling and signed-overflow rejection sampling. Each
+  mosaic discards three longs before choosing tiles. Tile traversal is width first,
+  then height. Java `Math.random()` is represented by a separate time-seeded Java
+  generator producing the same 26+27-bit double construction. New default seeds
+  remain nondeterministic; specified project seeds reproduce exactly.
+- **Integer arithmetic:** image-size multiplication uses `Math.imul`; thumbnail
+  multiplication wraps before integer division. Floating-point-to-int casts truncate
+  and saturate as in Java. Spinner integer increment wraps before its directional
+  bounds check. Model `setValue` deliberately accepts values outside editor bounds.
+- **Pixels:** packed ARGB is stored in an independent `Uint32Array`; `getRGB` returns
+  a signed int, and BGR `setRGB` discards alpha without compositing. Bounds violations
+  throw. No pixel operation reads back a Canvas bitmap.
+- **Transforms:** literal per-pixel clockwise rotation and horizontal flip, preserving
+  non-square dimensions. Recreating a Java indexed/binary image by its type uses
+  Java's default palette, rather than retaining the input palette. This sometimes
+  changes the rotated colours and is intentional. Unknown/custom image type 0 still
+  throws when the original calls its typed `BufferedImage` constructor.
+- **Decoders:** BMP row padding, signed heights, palette pixels, packed samples,
+  bitfields and RLE. Full 8-bit identity palettes use Java's BYTE_GRAY path
+  rather than indexed sRGB, including in RLE8. The Java RLE reader retains row
+  samples between EOLs and does not commit a pending row on EOB. Four source
+  and rotated projects have byte-identical native PNG exports.
+  See [compressed BMP replay](../../../../_work/test/RandomMosaic/BMP-RLE-PARITY.md). The [baseline BMP replay](../../../../_work/test/RandomMosaic/native-bmp-baseline/README.md) matches 25 original mosaic PNGs and seven replacement states, including stored palettes, final-row padding, three unsupported headers, and retained pixels with updated filenames after a failed open. RGB555 and RGB565 thumbnails now use Java2D bit replication while mosaic tiles use normalized samples. Two other BITFIELDS layouts retain the original type error during project restoration. See [packed BMP replay](../../../../_work/test/RandomMosaic/PACKED-PREVIEW-PARITY.md). The [V4/V5 packed-alpha replay](../../../../_work/test/RandomMosaic/native-bmp-alpha/README.md) matches nine previews and ten mosaic PNGs, including explicit 32-bit alpha and four custom-mask project-load failures. The [BMP profile replay](../../../../_work/test/RandomMosaic/native-bmp-profile/README.md) matches seven raw previews and fourteen mosaic PNGs, including Java’s separate numeric-profile conversion for BGR24 and BGRA32 pixel reads. The [packed ICC replay](../../../../_work/test/RandomMosaic/native-packed-bmp-profiles/README.md) matches 28 previews, 26 mosaic PNGs and 15 original custom-type errors. It covers converted custom previews and full-precision RGB555/RGB565 pixel reads for mosaic assembly and rotation. PNG filters, packed/16-bit samples,
+  palette transparency, straight alpha and Adam7; GIF first-frame palette,
+  transparency, interlace and LZW, with Java packed binary for 2–16-entry palettes;
+  WBMP monochrome data. The [WBMP replay](../../../../_work/test/RandomMosaic/native-wbmp/README.md) matches 17 previews and PNGs plus seven saved projects, including rotation, rejected replacements, and retry. A rejected replacement clears its source thumbnail while the filename and already generated mosaic persist. The [PNG recovery replay](../../../../_work/test/RandomMosaic/native-png-recovery/README.md) matches 27 mosaic PNGs and eight replacement states, including completion without a trailer, duplicate headers, short palettes, failed opens and retry. PNG transparent RGB is retained, even at alpha zero. The [embedded BMP region replay](../../../../_work/test/RandomMosaic/native-embedded-bmp-regions/README.md) matches 30 mosaic PNGs and 13 replacement previews and projects, including crop, padding, rotation, and the original filename behavior on checked and unchecked failures.
+  PNG grayscale/RGB color keys do not introduce alpha or change the image type
+  on the original Java 8 path. Indexed `tRNS` remains supported.
+  Gray/sRGB transfer helpers use Java float precision and rounded lookup semantics. Typed grayscale
+  keeps raw samples for thumbnail drawing and sRGB values for mosaic RGB reads.
+  [Paired grayscale thumbnail comparison](../../../../_work/test/RandomMosaic/GRAY-PREVIEW-PARITY.md)
+  JPEG decodes through the repository’s pinned libjpeg-turbo WebAssembly module,
+  preserves the original sample orientation, and applies the Java grayscale transfer
+  function when packing one-channel JPEG samples as RGB. Embedded ICC APP2
+  profiles are assembled and converted with Little CMS to the stock Java sRGB
+  profile for RGB JPEGs. Grayscale JPEGs retain Java's usual gray path. The shared
+  Java EOF adapter recovers shortened scans after a complete SOS header.
+- **Rendering:** Java2D-style tiled, fixed-point pixel-centre sampling replaces Canvas
+  scaling of opaque BGR images. The live comparison caught the difference at
+  exact ties on wheel zoom, such as destination x=16 at 90→99 pixels. The
+  [OpenJDK 8 ScaledBlit algorithm](https://github.com/openjdk/jdk8u/blob/master/jdk/src/share/native/sun/java2d/loops/ScaledBlit.c)
+  explains those boundaries. Other source types use pixel-centre sampling. There are no antialiased drawing primitives in this application's
+  output. Thumbnail width is `gw-5` while height uses `ih*gw/iw`, exactly as written.
+  Zoom dimensions truncate rather than round.
+- **Text projects:** names and decimal integers are written in original order,
+  with `\n`, no added extension, and no added trailing newline after a mosaic.
+  The original single-space delimiter and signed 32-bit parsing are retained.
+  Scanner line boundaries include CR/LF, CRLF and Java Unicode line separators.
+  UTF-8, Windows-1250 through 1258, Windows-874, Windows-31J, GBK, MS949, MS950,
+  Johab, MS950-HKSCS, MS950-HKSCS-XP and GB18030 imports use sibling filenames
+  to distinguish ambiguous encodings. Saves retain the selected encoding, using Java’s canonical
+  mappings when multiple byte pairs encode the same character.
+  A new document starts in UTF-8. The original Scanner's UTF-8 BOM behavior
+  is retained. [Paired project encoding replay](../../../../_work/test/RandomMosaic/native-project-encoding/README.md)
+  The spinner editors use Java 8 number formats selected by the browser
+  locale. The [localized replay](../../../../_work/test/RandomMosaic/native-spinner-locale/README.md)
+  matches Czech and Arabic decimal prefixes, sign placement, draft editing,
+  and plain integer serialization. The project Scanner also accepts
+  default-locale integer grouping and Unicode decimal digits.
+- **Change tracking:** the original shared `unchanged` flags and update-on-tab-selection
+  behavior are retained, including their multi-consumer quirks. Selection masks stay
+  indexed as in the source when files are appended. Project loading does not validate
+  or repair masks, missing images, extra fields, or out-of-range saved model values.
+- **Failure state:** unrecognized images return null and fail in `Img.setImg`;
+  a missing image throws caught I/O and retains the opener's preceding bitmap.
+  A project parse exception may leave partial tabs and the tab listener detached,
+  as in the source. Save Project first opens and truncates its destination before
+  asking the last tab to serialize. A missing or removed parent folder, or a file
+  used as a parent folder, closes the chooser and leaves the workspace ready to
+  retry. [Paired save failure replay](../../../../_work/test/RandomMosaic/native-save-errors/README.md)
+  Browser async file work blocks the main controls so it
+  cannot be interleaved with edits, matching Swing's modal/event-thread behavior.
+
+## Browser differences and limits
+
+1. The chooser exposes `.` and the bundled `img` folder plus an `uploads` folder.
+   Use its upload control to select an external project **and its sibling images**
+   together. **Upload folder** preserves nested source and project paths in
+   the virtual chooser. The [paired folder replay](../../../../_work/test/RandomMosaic/native-project-folders/README.md)
+   verifies separate same-named projects and images, a cross-folder source,
+   three exact project saves and PNG exports through reopening. Uploaded files
+   and virtual saves persist in an origin-local IndexedDB. In browsers with a
+   directory picker, **Open local folder** grants read access to a project
+   folder and shows it under `local`. Its files and subfolders are refreshed
+   when a chooser opens. After reloading the page, select the folder again.
+   **Choose save folder** requests write access separately and maps the current
+   chooser folder to the selected destination. The Save chooser then lists
+   the destination's files and subfolders, with the original filename filters
+   and folder navigation. **New Folder** supports an inline name edit in virtual
+   and writable folders. Canceling the name edit or entering a duplicate keeps
+   the default folder. The browser creates the folder when editing ends.
+   Rename existing folders in the operating system. **Use downloads** returns
+   to the virtual chooser. [Paired New Folder replay](../../../../_work/test/RandomMosaic/native-new-folders/README.md)
+   When browsing a local folder, the system Save picker starts there.
+   Project files and PNG exports use the
+   typed filename, including names without an extension. To keep a project
+   beside its source, choose the local folder containing that source. Downloads
+   remain available and use the selected filename subject to browser filename
+   sanitization. The original
+   filesystem chooser's operating-system navigation and file-management chrome are
+   replaced with a modal listing, filename and filter controls. UTF-16 projects
+   with a byte-order mark open in either byte order and save in Java's big-endian
+   UTF-16 form. With no sibling filename evidence, the browser prefers a UTF-16
+   marker in well-formed text, then valid UTF-8, then Windows-1250. The [paired encoding replay](../../../../_work/test/RandomMosaic/native-project-encoding/README.md)
+   includes two byte-identical UTF-16 project saves and four byte-identical PNGs
+   through editing and reopening. The UTF-16 capture covers well-formed files
+   with a byte-order mark.
+   The [paired typed chooser replay](../../../../_work/test/RandomMosaic/native-typed-chooser/README.md)
+   verifies Java 8 draft trimming, dotless PNG names, persisted reopen,
+   missing-project retention, missing-image filename and pixel behavior,
+   and byte-identical project and image saves.
+   The [paired file-list replay](../../../../_work/test/RandomMosaic/native-file-list/README.md)
+   matches keyboard navigation into and out of folders, type-ahead and
+   filter selection. It matches five native project and PNG saves byte
+   for byte through project opening, cancellation and source replacement.
+   The same chooser wraps rows into columns and matches nine native
+   keyboard states and two exact downloads in a 40-project folder.
+   The [paired Details replay](../../../../_work/test/RandomMosaic/native-file-list/README.md#details-view-and-column-sorting)
+   verifies 24 chooser states, 38 bundled and uploaded metadata rows,
+   and two exact downloads after selecting a project from the sorted
+   table. Each new chooser starts in List.
+   The same replay suite verifies typed wildcard filters, blank-draft reset,
+   mixed-case file order, and literal wildcard filenames. Four more project
+   and image downloads match exactly on Linux. A separate Windows Java 8
+   replay verifies backslash paths, `*.*`, literal brackets, mixed-case
+   filename lookup and five more exact downloads. The browser uses the
+   Swing rules for the platform it reports.
+2. Swing chrome, fonts, focus painting and layout metrics are approximated with CSS
+   and available browser fonts. There is no desktop JFrame decoration. Subpixel
+   layout, native scrollbar styling, wheel/trackpad event grouping, and browser vs
+   JVM memory/surface limits cannot be identical across operating systems.
+   Thumbnail panels, the horizontal divider and spinner alignment follow the
+   original arrangement. The [paired scrollbar replay](../../../../_work/test/RandomMosaic/native-scrollbars/README.md)
+   verifies arrow increments, track clicks and held paging, thumb dragging, and
+   zoom at each scroll limit. List chrome and event scheduling can still differ.
+   The [paired scrollbar focus replay](../../../../_work/test/RandomMosaic/native-scroll-focus/README.md)
+   verifies 13 states and a byte-identical PNG. Clicking the artwork or scrollbar
+   controls retains the focused grid editor in an overflowing layout.
+   The [grouped wheel replay](../../../../_work/test/RandomMosaic/WHEEL-SCROLL-PARITY.md)
+   verifies 18 preview states, eight thumbnail list states, three exact view
+   crops and three exact full-image saves after line- and page-mode input.
+   The [large-zoom replay](../../../../_work/test/RandomMosaic/native-large-zoom/README.md)
+   verifies six pixel-exact preview crops and scrollbar states at scales up to
+   57,188 × 37,769. The [extreme-zoom replay](../../../../_work/test/RandomMosaic/native-extreme-zoom/README.md)
+   verifies nine more crops and scroll states through Java's maximum integer
+   dimensions and back to the unscaled scroll range. The scrollbar uses
+   document coordinates and the preview raster covers only the visible area.
+   Zoom leaves the exported mosaic unchanged.
+   The [paired alpha thumbnail replay](../../../../_work/test/RandomMosaic/native-png-alpha-preview/README.md)
+   matches 46 original Java 8 RGB previews across scaling ties, indexed and truecolor
+   transparency, and two backgrounds. Mosaic generation is separate and all nine
+   paired PNG exports match byte for byte. Other Java2D display pipelines and
+   untested source models can still differ.
+   The [component PNG replay](../../../../_work/test/RandomMosaic/native-png-component-preview/README.md)
+   matches 56 additional Java 8 thumbnails, eight project errors and one exact PNG
+   download. Custom RGB16 and opaque alpha models use the original affine
+   nearest-neighbor sampling in the retained source thumbnails.
+3. The [JPEG comparison](../../../../_work/test/RandomMosaic/JPEG-PARITY.md)
+   covers ordinary baseline/progressive RGB, Exif orientation 6, grayscale,
+   and three byte-identical embedded-profile desktop PNG exports. The two
+   profile-bearing RGB cases cannot be paired through CheerpJ because that
+   tab crashed. Java 8's four-channel CMYK rejection is preserved. Unusual
+   JPEG color models, unsampled ICC transforms, and malformed-stream recovery
+   still have limits. The [paired shortened-JPEG replay](../../../../_work/test/RandomMosaic/native-jpeg-recovery/README.md)
+   matches eleven thumbnail rasters and PNG exports, including two rejected
+   replacements that keep the old pixels but record the new name. The
+   [JPEG color-marker replay](../../../../_work/test/RandomMosaic/native-jpeg-colors/README.md)
+   verifies 18 exact thumbnails and PNGs, including five cold-open placeholders,
+   five failed replacements that retain pixels under the attempted filename,
+   and a successful retry. For vertical 4:4:0 JPEGs the port uses the tested
+  Java 8 box upsampling path ([paired baseline and progressive mosaics](../../../../_work/test/RandomMosaic/JPEG-440-PARITY.md)).
+  Bundled BMP and PNG pixels do not take the JPEG path.
+4. PNG export uses the default ImageIO profile for a 24-bit BGR mosaic: RGB samples,
+   unfiltered scanlines, level-9 zlib, and 32 KiB IDAT chunks. The unchanged CheerpJ
+   original matches byte-for-byte on the tested exports. Arbitrary JVM compressor
+   builds and browser/JVM memory limits are not guaranteed identical.
+   Resource-exhaustion exceptions are presented as Java out-of-memory messages
+   where the browser exposes a catchable allocation error.
+5. Uncaught Java failures originally reach Swing's event-thread exception handler;
+   the port shows an in-page exception dialog, as required by the porting task.
+   The app has no custom error-dialog strings to translate.
+
+The [BMP row-ending replay](../../../../_work/test/RandomMosaic/native-bmp-row-ends/README.md)
+matches 23 native mosaic PNGs, nine source previews and eight projects. It
+distinguishes optional final padding from missing samples, preserves
+indexed, BYTE_GRAY and packed RGB behavior through rotation, and matches
+the RGB444 partial load. Checked BMP errors update the filename while
+keeping the previous pixels. Unchecked RLE failures retain both.
+
+The [BMP layout replay](../../../../_work/test/Collage/native-bmp-layout/README.md)
+matches 23 mosaic PNGs, six replacement previews, and six saved projects.
+It covers the original short BITFIELDS rows through rotation, raw rows
+with unusual compression tags, and the original file-size check.
+
+The [indexed BMP palette replay](../../../../_work/test/Collage/native-bmp-palette/README.md)
+matches 26 previews, 26 mosaic PNGs, and 11 saved projects. It covers
+packed palette gaps, rotation, and filename and pixel retention on
+checked and unchecked palette failures.
+
+## Verification
+
+Run from the repository root:
+
+```
+node _work/test/RandomMosaic/core.test.mjs
+node _work/test/RandomMosaic/browser.mjs
+node _work/test/RandomMosaic/original-browser.mjs
+```
+
+The browser test uses an already-running server at `process.env.BASE_URL ||
+'http://localhost:8765/'`; it never starts a server. Fixtures and output paths are
+resolved relative to the test script, so its working directory does not affect them.
+
+The Node suite covers Java RNG reference vectors (including negative seed, signed long
+and rejection), Java numeric casts/overflow, BGR alpha removal, coordinate errors,
+rotations/mirroring, indexed palette replacement, deterministic placement, periodic
+cropping/repetition, empty selection, nearest-neighbour sampling, PNG filters/Adam7/
+alpha/grayscale/16-bit data, BMP row handling, GIF/WBMP, Scanner boundaries, modal locks,
+thumbnail resize scheduling and original scaled thumbnail dimensions,
+and the actual controller/class chain using a small DOM stub. It exercises tab creation,
+removal, project load/save serialization, downstream updates and preserved failure state.
+The DOM stub does **not** validate browser layout or native events.
+
+Saved raster comparisons cover all seven bundled projects. Six match their accompanying
+PNG pixels exactly. `BludiçtØ.txt` also matches its saved PNG exactly after replacing the
+PNG's manually painted red (`#ed1c24`) with black: the supplied PDF explicitly labels
+that example “ruční vybarvení”. This is an original edited sample, not a port deviation.
+The investigation is recorded in `_work/test/RandomMosaic/sample-investigation.txt`.
+The original manual's UI page was rendered to `manual-02.png` for a source-layout check.
+
+The Chromium port test passed without unexpected browser errors. It covers opening a
+bundled tile, generating and editing mosaics, recursive tabs, deletion, wheel zoom,
+splitter dragging, save cancellation, project and PNG downloads, multi-file upload,
+persistence across reloads, and the
+unsupported-image exception. The four-to-seven-tab project load waits until the whole
+asynchronous read finishes, not just until the chooser closes.
+
+Two grayscale PNG projects with color keys now load through the original and
+browser choosers without a custom-type rotation error. Both exports are
+byte-identical to the desktop Swing app, including the independent packed 4-bit
+case with a 90° rotated tile. [PNG color-key comparison](../../../../_work/test/RandomMosaic/PNG-KEY-PARITY.md)
+
+Both transformed small-palette GIF project exports now agree byte-for-byte with
+unchanged Java 8 Swing, including a transparent, interlaced local-palette holdout.
+A 32-color first-frame palette retains the existing indexed transform.
+[GIF binary comparison](../../../../_work/test/RandomMosaic/GIF-BINARY-PARITY.md)
+
+The shared Java GIF reader also retains complete scanlines from shortened
+streams. Six rejected replacements preserve the existing image, but only
+the two image I/O failures record the attempted filename in the project.
+The [paired GIF recovery replay](../../../../_work/test/RandomMosaic/native-gif-recovery/README.md)
+matches 16 PNG downloads, 16 thumbnail rasters, and seven saved projects
+after line-ending normalization.
+
+The live Chromium comparator uses the unmodified Swing application through CheerpJ.
+It checks each Truchet stage’s visible image region, decoded PNG and encoded PNG
+separately, so a matching PNG does not hide a preview mismatch. It also checks the project save
+against both the Java download and the original file byte-for-byte. The four saved
+stages match exactly at 150 × 150, 150 × 150, 450 × 450 and 2250 × 2250. Grid edits,
+negative seeds, mirror selection, stage addition and deletion, image replacement,
+and upload of a project with two differently sized non-square tiles all match in
+subsequent exports. Zoom produces the same 99 × 132 preview pixels in both versions
+and does not change the 90 × 120 exported image. A separate uploaded, high-entropy
+173 × 89 truecolor BMP exercises the opaque RGB profile and multiple IDAT chunks.
+See the [PNG comparison](../../../../_work/test/RandomMosaic/PNG-PARITY.md).
+Tests and captures are in
+`_work/test/RandomMosaic/`, with results in `node-results.txt`,
+`browser-results.txt`, and `original-browser-results.txt`.
+The CheerpJ launcher needs network access. The desktop replays use a
+local Java 8 runtime on a private X display.
+
+
+Two standalone grayscale BMP projects now match the original desktop Java 8
+PNG downloads byte-for-byte, including a rotated RLE8 holdout. The
+[BMP grayscale comparison](../../../../_work/test/RandomMosaic/BMP-GRAY-PARITY.md)
+covers the project-open and PNG-save workflow and distinguishes full identity
+ramps from indexed palettes. It does not cover exotic BMP color models or
+malformed inputs.
+
+
+Copied numeric drafts in the spinner editors now use Swing's numeric-prefix
+behavior, including rejecting leading spaces in US-English notation. The
+paired grid-width and seed edits match both the original project files and
+PNG exports. See
+`_work/test/RandomMosaic/SPINNER-PREFIX-PARITY.md`.
+
+### PNG header and raster dimensions
+
+The paired PNG header and dimensions replay matches 21 Swing mosaic PNGs byte for byte, plus 19 source previews and saved projects after newline normalization. [Paired PNG replay](../../../../_work/test/Collage/native-png-dimensions/README.md)
+
+### GIF block timing and LZW
+
+The [paired GIF replay](../../../../_work/test/JCollage/native-gif-lzw/README.md)
+matches 20 native thumbnails and PNGs plus five saved projects after newline normalization.

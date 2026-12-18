@@ -1,0 +1,58 @@
+*{box-sizing:border-box}body{margin:0;background:#ece9d8;color:#000;font:11px "Microsoft Sans Serif",Tahoma,Arial,sans-serif}button,input,select{font:11px "Microsoft Sans Serif",Tahoma,Arial,sans-serif;color:inherit}button{background:linear-gradient(#fff,#ece9d8);border:1px solid #7f9db9;border-radius:2px;padding:2px 7px}button:active{background:#dedbcc}button:disabled,input:disabled,select:disabled{color:#808080}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:1px dotted #000;outline-offset:1px}#mainWindow{position:relative;min-width:792px;min-height:566px;width:100vw;height:100vh}#menuPanel{height:24px;display:flex;position:absolute;top:0;width:100%;background:#f5f4ed;z-index:3;font:12px Tahoma,Arial,sans-serif}details{position:relative}summary{height:24px;min-width:35px;padding:5px 8px;cursor:default;list-style:none}summary::-webkit-details-marker{display:none}details[open]>summary,summary:hover{background:#c5dcf6}.menu{position:absolute;left:0;top:24px;min-width:200px;border:1px solid #888;background:#fff;box-shadow:2px 2px 3px #999;padding:2px}.menu button{display:block;width:100%;border:0;border-radius:0;background:none;text-align:left;white-space:nowrap;padding:5px 8px}.menu button:hover{background:#c5dcf6}.menu span{float:right;margin-left:20px}.caption{position:absolute;left:12px;font-weight:bold;height:13px;white-space:nowrap}#mainWindow>select,#functionTB{position:absolute;left:10px;width:120px;height:21px}
+#zoomCombo{position:absolute;left:10px;top:45px;width:120px;height:21px;display:flex;border:1px solid #7f9db9;background:#fff}
+#zoomTB{min-width:0;flex:1;border:0;padding:1px 3px;background:#fff}
+#zoomArrow{width:17px;padding:0;border:0;border-left:1px solid #7f9db9;border-radius:0}
+#zooms{position:absolute;z-index:4;left:-1px;top:100%;width:120px;max-height:106px;overflow:auto;background:#fff;border:1px solid #7f9db9}
+#zooms .combo-option{height:13px;padding:0 3px;white-space:nowrap;cursor:default}
+#zooms .combo-option[aria-selected=true],#zooms .combo-option:hover{background:#0078d7;color:#fff}
+.number{position:absolute;left:10px;width:120px;height:20px;display:flex;border:1px solid #7f9db9;background:#fff}.number:has(input:disabled){background:#ece9d8}.number input{width:103px;min-width:0;border:0;background:transparent;padding:1px 3px;outline-offset:-1px}.number>div{width:15px;display:flex;flex-direction:column}.number button{border-radius:0;padding:0;height:9px;font-size:8px;line-height:6px;width:15px}#multiLabel{position:absolute;top:360px;left:12px;height:17px;display:flex;align-items:center;gap:3px}#functionCB{margin:0 3px 0 0;width:13px;height:13px}#functionTB{height:26px;margin:0}#displayPanel{position:absolute;left:152px;top:38px;right:12px;bottom:42px;border:2px inset #ddd;overflow:auto;background:#f0f0f0}canvas{display:block;background:white;flex:none}#bitmapSurface.scaled canvas{position:sticky;left:0;top:0}.renderButton{position:absolute;bottom:12px;width:60px;height:23px}#previewBtn{left:152px}#renberBTN{left:218px}#stopBtn{left:284px}#progressBar{position:absolute;left:350px;bottom:12px;width:calc(100% - 362px);height:23px;appearance:none;border:1px inset #bdb9ab;background:#f7f6ef}progress::-webkit-progress-bar{background:#f7f6ef}progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#54b839 0px,#54b839 8px,transparent 8px,transparent 10px)}dialog{padding:0;border:2px outset #ece9d8;background:#ece9d8;color:#000;max-width:none;font:11px "Microsoft Sans Serif",Tahoma,Arial,sans-serif;box-shadow:3px 3px 10px #0005}dialog::backdrop{background:#0002}.title{height:25px;background:linear-gradient(90deg,#0755ce,#5d9bf3);color:#fff;padding:5px 7px;font-weight:bold;font-size:12px;position:relative}.close{position:absolute;right:3px;top:2px;padding:0;width:20px;height:20px;font-size:16px;line-height:16px}#messageBox{min-width:300px;max-width:600px}#messageText{white-space:pre-wrap;margin:24px}#messageBox form{text-align:center;padding:0 20px 15px}#messageBox form button{min-width:75px}#fileDialog{width:430px}#fileForm{padding:12px}#fileList{width:100%;height:150px;display:block;margin-bottom:10px}#openFileDialog{width:100%;margin-bottom:12px}#nameLabel{display:flex;align-items:center;gap:8px}#fileName{flex:1;min-width:0}.dialogButtons{display:flex;justify-content:flex-end;gap:8px}.dialogButtons button{min-width:75px}#filterText{color:#333}#aboutWindow{width:309px}#aboutContent{position:relative;width:305px;height:175px}#aboutContent span{position:absolute;white-space:nowrap}
+[hidden]{display:none!important}
+#menuPanel details[data-menu-current] > summary,
+#menuPanel button[data-menu-current] {
+  background: #c5dcf6;
+}
+#numericMenu {
+  position: fixed;
+  z-index: 4;
+  min-width: 105px;
+}
+#numericMenu button:not(:disabled):hover,
+#numericMenu button[data-current] {
+  background: #c5dcf6;
+}
+#numericMenu button:disabled:hover {
+  background: none;
+}
+#numericMenu hr {
+  border: 0;
+  border-top: 1px solid #ccc;
+  margin: 2px 3px;
+}
+#mainWindow { --image-scrollbar-size: 17px; }
+#displayPanel { scrollbar-width: none; }
+#displayPanel::-webkit-scrollbar { display: none; }
+#displayPanel.has-horizontal-scrollbar { border-bottom-width: calc(2px + var(--image-scrollbar-size)); }
+#displayPanel.has-vertical-scrollbar { border-right-width: calc(2px + var(--image-scrollbar-size)); }
+.image-scrollbar, #imageScrollCorner {
+  position: absolute;
+  z-index: 1;
+  background: #f0f0f0;
+}
+.image-scrollbar {
+  height: var(--image-scrollbar-size);
+  display: flex;
+  touch-action: none;
+  user-select: none;
+}
+.image-scrollbar.vertical { width: var(--image-scrollbar-size); height: auto; flex-direction: column; }
+.image-scrollbar .scroll-arrow {
+  flex: 0 0 var(--image-scrollbar-size);
+  display: grid;
+  place-items: center;
+  color: #444;
+}
+.image-scrollbar .scroll-track { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.image-scrollbar .scroll-thumb { position: absolute; top: 0; height: 100%; background: #cdcdcd; }
+.image-scrollbar.vertical .scroll-thumb { left: 0; width: 100%; }
+.image-scrollbar .scroll-arrow:hover, .image-scrollbar .scroll-thumb:hover { background: #b0b0b0; }
+#imageScrollCorner { width: var(--image-scrollbar-size); height: var(--image-scrollbar-size); }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>PPKSMNVATSN</title><link rel="stylesheet" href="port/style.css"></head>
+<body>
+<nav aria-label="Hlavní nabídka"><div class="menu"><button id="fileMenu" aria-expanded="false">Soubor</button><div id="fileItems" hidden role="menu"><button role="menuitem" id="openConfig">Otevřít konfiguraci</button><button role="menuitem" id="saveConfig">Uložit konfiguraci</button></div></div><button id="about">O Programu</button></nav>
+<main>
+<div class="left-column">
+<section class="panel function-panel">
+<label for="expression">Funkce:</label><input id="expression" spellcheck="false" autocomplete="off" title="Formát funkce:
+- Proměnné: x, y
+- Operátory: +, -, *, /, ^
+- Číselné konstanty s desetinnou tečkou
+- Konstanty: pi, e
+- Unární funkce: abs, acos, asin, atan, cos, exp, fract, log (též ln), sign, sin, sqrt, tan
+- Binární funkce: atan2, max, min
+
+Za názvem funkce musí následovat parametr(y) v závorkách.
+Pokud je parametrů více, oddělují se čárkou.
+
+Na velikosti písmen a mezerách nezáleží.">
+<div class="interval">Definiční obor X: &lt; <input aria-label="Definiční obor X od" data-key="DomainXStart"> ; <input aria-label="Definiční obor X do" data-key="DomainXEnd"> &gt;</div>
+<div class="slider-pair"><label>Min: <input aria-label="Minimum X" type="range" min="-40" max="0" step="any" data-slider="DomainXStart"></label><label>Max: <input aria-label="Maximum X" type="range" min="0" max="40" step="any" data-slider="DomainXEnd"></label></div>
+<div class="interval">Definiční obor Y: &lt; <input aria-label="Definiční obor Y od" data-key="DomainYStart"> ; <input aria-label="Definiční obor Y do" data-key="DomainYEnd"> &gt;</div>
+<div class="slider-pair"><label>Min: <input aria-label="Minimum Y" type="range" min="-40" max="0" step="any" data-slider="DomainYStart"></label><label>Max: <input aria-label="Maximum Y" type="range" min="0" max="40" step="any" data-slider="DomainYEnd"></label></div>
+</section>
+<section class="panel preview-panel"><div>Náhled: <span id="busy">⚠ Překreslování...</span></div><div class="preview-space"><canvas id="preview" width="120" height="90" aria-label="Náhled funkce"></canvas></div></section>
+</div>
+<div class="right-column">
+<section class="panel settings-panel">
+<div class="caption">Souřadnicový systém:</div>
+<label class="radio"><input type="radio" name="coordinates" value="Cartesian">Kartézský</label>
+<label class="radio"><input type="radio" name="coordinates" value="Polar">Polární</label>
+<label class="radio"><input type="radio" name="coordinates" value="CircularInversion">Kartézský s kruhovou inverzí</label>
+<div class="radius"><label for="radius">Poloměr:</label><input id="radius" data-key="CircleRadius"><input aria-label="Poloměr" type="range" min="0.1" max="1.5" step="any" data-slider="CircleRadius"></div>
+<div class="interval">Obor hodnot: &lt; <input aria-label="Obor hodnot od" data-key="RangeStart"> ; <input aria-label="Obor hodnot do" data-key="RangeEnd"> &gt;</div>
+<label class="slider-row">Min: <input aria-label="Minimum hodnot" type="range" min="-10" max="0" step="any" data-slider="RangeStart"></label>
+<label class="slider-row">Max: <input aria-label="Maximum hodnot" type="range" min="0" max="10" step="any" data-slider="RangeEnd"></label>
+<div class="caption colors-caption">Barvy:</div><button id="gradient" aria-label="Barvy: Výběr barev"></button>
+</section>
+<section class="panel export-panel"><div class="caption">Export:</div>
+<label class="sizes">Velikost: <select id="sizes"><option>640 x 480 (4:3)</option><option selected>800 x 600 (4:3)</option><option>1280 x 960 (4:3)</option><option>1600 x 1200 (4:3)</option><option>2048 x 1536 (4:3)</option><option>854 x 480 (16:9)</option><option>1280 x 720 (16:9)</option><option>1366 x 768 (16:9)</option><option>1920 x 1080 (16:9)</option><option>Vlastní...</option></select></label>
+<div class="dimensions"><label>Šířka: <input id="width" data-size="Width"></label><label>Výška: <input id="height" data-size="Height"></label></div>
+<div class="caption aa-caption">Nastavení anti-aliasingu:</div><label class="supersampling">Supersampling: <output id="samples">4</output><input id="quality" type="range" min="1" max="16" step="1" value="2" list="aaTicks"></label><datalist id="aaTicks"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"><option value="8"><option value="9"><option value="10"><option value="11"><option value="12"><option value="13"><option value="14"><option value="15"><option value="16"></datalist>
+<button id="export">Uložit obrázek</button>
+</section>
+</div>
+</main>
+<dialog id="gradientDialog" class="gradient-dialog"><div class="titlebar"><span>Výběr barev</span><button data-close="gradientDialog" aria-label="Zavřít">×</button></div><div class="gradient-body"><div id="editGradient"></div><div id="stopTrack" aria-label="Barevné značky"></div><div id="thumbs"></div><label class="position">Pozice:<input id="position" value="???"></label><div class="color-canvas"><div class="shade-row"><div id="shade" aria-label="Sytost a jas" role="slider" tabindex="0"><span id="shadeSelector"></span></div><input id="hue" aria-label="Odstín" type="range" min="1" max="360" step="any" value="1"></div><div id="colorSample"></div><div id="rgbControls"></div></div><button id="gradientOK">OK</button></div></dialog>
+<dialog id="aboutDialog" class="about-dialog"><div class="titlebar"><span>O programu</span><button data-close="aboutDialog" aria-label="Zavřít">×</button></div><div class="about-body"><strong>PPKSMNVATSN</strong><small>(Program pro který se mi nepodařilo vymyslet ani trochu smysluplný název)</small><p>Jakub Zika</p><div>Vytvořeno na FI MU v rámci předmětu PV097</div><div>Podzim 2011</div></div></dialog>
+<dialog id="fileDialog" class="file-dialog"><div class="titlebar"><span id="fileTitle"></span><button data-close="fileDialog" aria-label="Zavřít">×</button></div><div class="file-body"><div id="openFiles"><button id="browse">Procházet…</button><input type="file" id="configFile" accept=".txt,text/plain" hidden><div class="folder-label">img</div><div id="bundledFiles" role="listbox" aria-label="Soubory"></div></div><label>Název souboru: <input id="filename" autocomplete="off"></label><label>Typ souboru: <select id="fileType"></select></label><div class="file-actions"><button id="fileOK">Uložit</button><button data-close="fileDialog">Storno</button></div></div></dialog>
+<dialog id="progressDialog" class="progress-dialog"><div class="titlebar"><span>Probíhá vykreslování...</span><button id="cancelRender" aria-label="Zavřít">×</button></div><div class="progress-body"><progress id="progress" min="0" max="100" value="0"></progress></div></dialog>
+<dialog id="messageDialog" class="message-dialog"><div class="titlebar"><span id="messageTitle"></span><button data-close="messageDialog" aria-label="Zavřít">×</button></div><pre id="messageText"></pre><button data-close="messageDialog" class="message-ok">OK</button></dialog>
+<dialog id="replaceDialog" class="message-dialog" role="alertdialog" aria-labelledby="replaceTitle" aria-describedby="replaceText"><div class="titlebar"><span id="replaceTitle">Uložit jako</span></div><form class="file-body" method="dialog"><p id="replaceText"></p><div class="file-actions"><button value="yes" autofocus>Ano</button><button value="no">Ne</button></div></form></dialog>
+<script type="module" src="port/MainWindow.js"></script>
+</body></html>

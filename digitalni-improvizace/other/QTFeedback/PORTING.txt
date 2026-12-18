@@ -1,0 +1,134 @@
+# QTFeedback v1.3 / r28
+
+Static translation of Matthias Werner's Qt 4 / C++ / fixed-function OpenGL feedback art tool. The standard version is ported; `OPENGL1_4` is not enabled. The authoritative application sources are `_work/source/QTFeedback/QTfeedback/`. The supplied C++ sources take precedence over the generic decompilation instructions. The unchanged original was run only on the authorized Windows runner for the paired verification below.
+
+## Source mapping
+
+| Original | Port |
+| --- | --- |
+| `main.cpp`, `qtfeedback.cpp`, `qtfeedback.h` | `index.html`, `port/qtfeedback.js` |
+| `qtfeedback.ui` | `port/ui.json`, widget/menu construction in `qtfeedback.js`, `port/style.css` |
+| `RenderWidget.cpp`, `RenderWidget.h` | `port/RenderWidget.js` |
+| `Heightfield.cpp`, `Heightfield.h` | `port/Heightfield.js` |
+| `helper.h` | `port/helper.js` |
+| libnoise Perlin/gradient kernels and vector table | `port/helper.js`, `port/vectors.js` |
+| OpenGL matrices, immediate mode, display lists, GLU disk, framebuffer copies | `port/FixedGL.js` |
+| QImage PNG loading / screenshot writing | `port/image.js`, `port/screenshot.js`, `qtfeedback.js` |
+| QDir listings of bundled files | `port/manifest.json`; all assets are fetched from relative `app/` URLs |
+| Original copyright notice | `port/COPYING.txt` (verbatim) |
+
+WebGL 2 implements the fixed-function subset actually exercised by this tool: float matrices and perspective, textured quad strips and objects, smooth vertex UV interpolation, GL_MODULATE, source-alpha blending, wire rendering, optional multisample renderbuffer resolve, and `copyTexImage2D` feedback. Lighting, depth testing and face culling stay disabled, as in the source; no lighting calculation is needed. Display lists are retained mesh data. Debug text is composited into the framebuffer **after** feedback copies, as in `paintGL`.
+
+## Feature checklist
+
+The widget hierarchy, all explicit UI properties, geometries, action order, labels, ranges, defaults, page steps and shortcuts were checked against `qtfeedback.ui`. Qt's constructor overrides the designer window size to 905 × 625; the browser starts at that size. Native chrome and fonts are approximated with HTML/CSS.
+
+| Menu / control | Status and behavior |
+| --- | --- |
+| File → Save Screenshot, F2 | ✔ Save Image ... dialog, Images (*.png *.xpm *.jpg), pause/resume behavior; PNG, XPM and JPEG downloads (quality 85). Bare names and unknown unquoted suffixes acquire `.png` on the reference Windows host. Quotes preserve the typed suffix. Qt also writes BMP, PPM, PGM, PBM, XBM and TIFF, emits an empty GIF, and creates no file for an unsupported quoted suffix. |
+| File → Quick Screenshot, F9 | ✔ Sequential `screenshots/N.jpg`, JPEG quality 80; bundled `0.jpg` is counted, so a fresh browser profile starts at `1.jpg`. IndexedDB retains saved names and blobs across reloads. Downloads replace direct filesystem writes. |
+| Main menu mouse navigation | ✔ Press opens, hover switches menus, and releasing on a command activates it, including a held drag into Feedback Modes. An outside click dismisses the menu and reaches the underlying control. The [paired mouse replay](../../../../_work/test/QTFeedback/native-reference/menu-pointer/README.md) includes About and a byte-identical Windows PNG. |
+| File → Exit, Esc | ✔ Closes the in-page application. Esc first dismisses an open menu or dialog. |
+| Options → Reset View, F3 | ✔ Same resets, including the projection-reset omission described below. |
+| Options → Debug Text, F4 | ✔ Same strings, locations and number precision; screenshot notification is visible only with debug text, as originally. |
+| Options → Animation, F5 | ✔ 20 ms timer; one complete original paint operation per callback. |
+| Options → Quadratic Size, F6 | ✔ Shrinks the drawing widget to the smaller dimension; unchecking does not explicitly enlarge it, as in the original. |
+| Resize the window | ✔ The drawing area can shrink to 118 × 36, matching the measured Windows minimum. The settings panels clip vertically at small sizes. |
+| Options → Clear Buffer | ✔ Clears per original paint pass when checked; retains framebuffer contents when unchecked. See native swap-buffer limitation below. |
+| Options → AlphaChannel | Partially: selects RGBA clearing/blending instead of an opaque RGB target; the native context-format mechanism is driver-specific. |
+| Options → Multisampling | Partially: selects a multisampled target and resolves it for copying/presentation. Native sample-count and coverage cannot be guaranteed. |
+| Options → Feedback Modes → Simple, Mode 1, Mode 2 | ✔ Original pass order, temporary object flags, Mode 2's 0.9 scale / 90° transform, and differing feedback-copy positions. These actions are not exclusive/checkable in the source and remain that way. |
+| Help → About | ✔ Original title and complete text, including its license/version wording. |
+| Unused `action_Screenshots` | ✔ Retained in the UI data; not inserted in a menu, matching the original. |
+| Feedback → Scale | ✔ 0–200, initial 130; integer `s/2+40`. |
+| Feedback → quadratic | ✔ Initially unchecked; changes plane aspect scaling independently of Quadratic Size. |
+| Feedback → Samples | ✔ 2–96, initial 16. The source's 96 takes precedence over README's older 64 claim. |
+| Feedback → Darken depth | ✔ 0–200, initial 0; original translucent black plane. |
+| Feedback → Wireframe and brightness | ✔ Initially off; brightness 0–255, initial 255; heightfield quad edges. |
+| Feedback → opaque | ✔ Original inverted-looking behavior preserved: checking it suppresses the filled feedback surface. |
+| Feedback → Heightmap group | ✔ Checkable, initially off, disables its descendants while unchecked. |
+| Heightmap → Noise, size | ✔ Noise initially selected; size 50–1000, initial 150; three-octave libnoise terrain. |
+| Heightmap → Heightmap, image list | ✔ Bundled name-sorted GIF/PNG list; enabled only for this radio choice; loading a map directly selects HEIGHTMAP relief in the renderer, matching the source. |
+| Heightmap → Relief Height | ✔ −100–100, initial 25. |
+| Feedback → UV Mode group | ✔ Checkable, initially off. |
+| UV Mode → Random | ✔ Initially selected; unseeded Windows CRT rand sequence, including exact call order. |
+| UV Mode → Noise, size | ✔ 50–1000, initial 150. |
+| UV Mode → Determ. | ✔ Original parity-based UV values. |
+| UV Mode → Strength | ✔ 0–99, initial 0, `0.0006f * value`. |
+| Object Source → Quad / Disk | ✔ Original quad and 40-slice, 20-loop GLU-style disk geometry and circumference wireframe. |
+| Object Source → Scale | ✔ 3–90, initial 20. |
+| Object Source → opaque | ✔ Same source quirk: checking it suppresses filled objects. |
+| Object Source → rotate | ✔ Initially on, adds `0.1f` per paint. |
+| Object Source → Feedback | ✔ Initially off; uses the copied framebuffer as object texture when enabled. |
+| Object Source → Amount | ✔ 1–10, initial 1; page step 1 and tick marks. |
+| Object Source → Aligned | ✔ Initially on; original rotation composition and integer angular spacing. |
+| Object Source → Color Gradient | ✔ All 18 name-sorted bundled gradients; only the first image row is used, even for `clouds0.png` which has five rows. |
+| Object Source → alpha | ✔ 0–100, initial 100; zero means use the gradient's alpha, not fully transparent. |
+| Object Source → Wireframe group | ✔ Checkable, initially off. |
+| Wireframe → Grayscale / brightness | ✔ Grayscale initially selected; brightness 0–255, initial 0; this mode always uses alpha 1, ignoring the wire-alpha slider, as in the original. |
+| Wireframe → Color Gradient / image list | ✔ Enabled only for that radio choice; independent gradient and alpha. |
+| Wireframe → alpha | ✔ 0–100, initial 100; placed outside the checkable wire group in the UI, matching the source. |
+| Wireframe → Width | ✔ 1–100, initial 1, multiplied by 0.1; wider lines are expanded in screen space because WebGL native line widths are limited. |
+| Shift, M, mouse buttons | Partially: Shift toggles object mode and the exact status strings; M+left implements middle-button movement; left/right/middle drags follow the original formulas. Browser cursor confinement differs; see below. |
+| Mouse wheel | Vertical and horizontal wheel angles change FoV and rebuild projection without advancing animation or clearing a same-size framebuffer. Standard Chromium detents match the native Windows sequence. Browsers exposing only scroll distance use a proportional estimate. |
+| Gradients/maps missing or unreadable | ✔ Original `An Error occurred.` title and original file-specific message text; stops the tool. Uncaught port exceptions likewise show a message and stop, instead of silently ignoring the action. |
+
+There is no Open Image command or user file picker in the original. None was added. Bundled maps and gradients are its image-loading interface. Menu mnemonics, outside-click dismissal, group disabling, radio-click signals, slider keyboard page steps and groove-click repeats are reproduced with browser controls. Wheel input on a slider is separate from view zoom. The [paired slider replay](../../../../_work/test/QTFeedback/native-reference/slider-wheel/README.md) verifies vertical and horizontal steps, Ctrl/Shift page steps, and the Amount slider's one-unit cap.
+
+The [paired slider pointer replay](../../../../_work/test/QTFeedback/native-reference/slider-pointer/README.md) matches twelve native Object Scale states. A held groove click repeats toward its original target, a middle-click sets the value and starts dragging, and a left thumb drag preserves the press offset. Four F2 downloads verify the corresponding rendered object size and center. Browser slider appearance and GPU rasterization can differ.
+
+The dropdowns open on press, highlight rows while held, and commit on release over an option. An outside release closes the list and preserves the current choice. The Windows comparison covers the shape and gradient selectors and measures the resulting three F2 frames. [Paired dropdown pointer replay](../../../../_work/test/QTFeedback/native-reference/combo-pointer/README.md)
+
+The [paired canvas drag replay](../../../../_work/test/QTFeedback/native-reference/render-drag/README.md) matches six Windows cursor states and three F2 export geometries. Releasing the right button restores the arrow while the middle button stays held and continues to move the object. M + left moves the object in the same mode.
+
+## Primitive-level fidelity and original quirks
+
+- Windows CRT `rand()` is the unsigned 32-bit recurrence `state = state*214013 + 2531011`; returns bits 16–30. No `srand()` occurs, so the initial seed stays 1. UV randomness retains calls even when multiplied by zero, and the Windows build's second-argument-first `glTexCoord2f` call order. No Math.random is used.
+- The exact 256 × four-double libnoise gradient table was checked against the bundled `libnoise.dll` at file offset 75480. Its hash uses 1619/31337/6971/1013, 32-bit wrapping and the byte XOR shift. DLL inspection at 0x100041fd–0x10004231 confirms x/z/y dot-product accumulation. QUALITY_FAST is linear interpolation, not a smoothstep; negative integers and zero intentionally use the preceding noise cell. Perlin uses seed 0, frequency 1, lacunarity 2, persistence 0.5 and three octaves. The helper halves the result and returns float32. No value-noise module is called by this application.
+- Float32 storage, mixed float/double literals, LUT construction and float intermediates use `Math.fround`; integer divisions truncate. Timer arithmetic and `4*timer` use signed 32-bit wrapping. Negative gradient indices after overflow produce an access-violation message, standing in for the native invalid memory read.
+- The integer-degree sin/cos LUT is not replaced by continuously evaluated trigonometry. Its float constant and 360-entry resolution are retained.
+- Qt grayscale is `(11*r+16*g+5*b)>>5`. Heightmap coordinates intentionally use `tw*k/samples, th*(k%samples)`, rather than a conventional row-major lookup. Heights use the source's `0.00392157` constant. Gradients separately use **0.003921f**, not 1/255, so maximum intensity is slightly below one.
+- PNG RGB and RGBA samples are decoded using browser deflate plus exact PNG unfiltering; no premultiplied Canvas round-trip, gamma conversion or alpha-zero RGB loss occurs. All bundled PNGs are 8-bit, noninterlaced truecolor or truecolor-alpha. GIF maps use the browser decoder; their palette colors are opaque at all used pixels.
+- `grabFrameBuffer(false)` reads GL RGB without multiplying by alpha, flips bottom-up rows and forces opaque alpha. PNG/XPM/JPEG exports all use those same pixels. XPM retains the RGB palette without quantization, preserving Qt 4.7.1’s color ordering and pixel symbols.
+- `generateNoiseMesh` deliberately uses time factor **0.001** for ordinary UVs and **0.01** for distorted UVs. The upper strip vertex's U coordinate deliberately uses the lower row index. Flat/heightmap wireframes use the cached undistorted mesh, while noisy wireframes regenerate the mesh and consume additional random values.
+- Source initialization omits UV strength and object-alpha setters, initializes UV noise size from the **height** noise-size slider, and invokes duplicate object-rotate connections. The resulting state is retained; duplicate identical setters have no observable extra effect.
+- Reset View resets FoV to 45 but does not rebuild projection. The projection changes on the next wheel/resize/quadratic operation. It does not reset object rotation or offset.
+- Polygon line mode clips each heightfield quad in homogeneous coordinates before tracing its boundary. This preserves the new border edges drawn by desktop OpenGL at the clip planes. Object outlines are explicit line loops, so their segments are clipped without creating new boundary edges.
+- Mode 1 stores its first pass as feedback; Mode 2 stores the final second pass. Debug text is excluded from both copies. All flags are restored after the temporary second-pass changes.
+- Own application error messages and About/status strings are preserved. A null heightmap/gradient or invalid native-memory access cannot crash the browser process; the equivalent fatal exception is shown and the application closes on dismissal.
+
+## Remaining platform differences
+
+1. **GPU pixels:** desktop OpenGL and browser WebGL can differ in matrix/triangle interpolation precision, quad triangulation, sample placement, line endpoints, and multisample count. The port calculates how much of each pixel a wireframe strip covers. The feedback surface uses a 1.25-pixel width based on the Windows coverage of the original 1.2-pixel request. All five [Windows surface format captures](../../../../_work/test/QTFeedback/native-reference/wire-surfaces/README.md) match the Chromium foreground masks, including Multisampling. GLU disk tessellation is represented by the same concentric geometry with degenerate center quads in place of its triangle fan. Lighting is disabled in both versions.
+2. **Native surface format and retained buffers:** AlphaChannel and Multisampling discard the previous feedback texture and drawing targets, reinitialize the heightfield list and switch the rendered shape to Quad without changing the displayed object type. Verified on Windows with the Disk-to-Quad F2 workflow. Choosing the already displayed Disk restores that shape, as shown by the [paired dropdown replay](../../../../_work/test/QTFeedback/native-reference/combo-reselect/README.md). WebGL explicitly switches alpha masks and multisample targets, so supported sample counts, resolved edge intensities and actual background alpha depend on the driver. A single retained drawing target represents the native backbuffer. Native contents after a double-buffer swap with Clear Buffer off are implementation-dependent.
+3. **Arithmetic library:** application float32 boundaries and libnoise algorithms are reproduced, but JS transcendental functions and binary64 intermediates do not guarantee bitwise agreement with the DLL's x87 extended intermediates or native OpenGL matrix math. Last-bit differences may amplify through repeated feedback. The native pairing below measures static wireframe geometry, not frame-synchronized dynamic feedback.
+4. **Input and time:** a web page cannot warp the OS cursor back to its anchor after every move. Relative drags are equivalent until the pointer reaches a screen edge. The [wheel replay](../../../../_work/test/QTFeedback/native-reference/wheel/README.md) matches the Windows FoV readouts for both axes and compares the resulting F2 geometry, including the original stale projection after F3. Pixel-only wheel events, timer coalescing/throttling and event-driven repaints remain browser/device-dependent. The requested interval remains 20 ms and steps are never multiplied to compensate for lateness.
+5. **Files and dialogs:** browser downloads and IndexedDB replace arbitrary disk writes and directory existence queries. Persisted quick screenshots are origin/profile-local and do not inspect the user's Downloads directory. Exit hides the application instead of terminating a process. Async asset decoding/encoding can admit intervening browser events while native I/O blocks the Qt thread; asset loads are ordered and animation is paused during them. The original has no image-import picker.
+6. **Encoded bytes:** PNG and XPM preserve captured RGB pixels and reproduce Qt’s containers on verified inputs. This does not make different GPU framebuffers byte-identical. JPEG now uses native-style 96-dpi JFIF and the scaled chroma transform instead of the browser encoder. Six [original JPEG comparisons](../../../../_work/test/QTFeedback/NATIVE-PAIR.md#qt-jpeg-screenshot-format) match when the RGB inputs are identical, including both actual browser JPEG downloads for black frames. Renderer-dependent RGB differences can still change any encoded screenshot. The additional F2 writers match the frozen Windows inputs including the TIFF directory and resolution bytes. Windows filename extension associations can vary by host. Browser downloads still use the browser’s own destination and overwrite handling.
+7. **Toolkit appearance:** native window chrome, font/text metrics, menus, controls, slider thumb/groove geometry, dropdown popup appearance and save/message dialogs use browser/CSS equivalents. Labels, coordinates, numeric ranges and source strings are retained; exact Qt style metrics are unavailable. The [paired menu-key replay](../../../../_work/test/QTFeedback/native-reference/menu-keys/README.md) matches ten native active-menu states, keyboard activation of About, and a byte-identical PNG saved from the File menu.
+8. **Undefined native state:** C++ uninitialized height arrays in NOISE mode are represented by zero-filled typed arrays. Those arrays are not read by the noise mesh and are overwritten before other relief modes use them. Native invalid-pointer reads have no stable message or pixel result; the port uses explicit fatal access-violation messages instead.
+
+## Verification
+
+Run from the repository root with a server **already running** at `BASE_URL` (default `http://localhost:8765/`). The browser test does not start a server:
+
+```sh
+node _work/test/QTFeedback/core.mjs
+node _work/test/QTFeedback/browser.mjs
+```
+
+- **Passed: 18 Node tests.** Includes CRT sequences and BigInt wraparound reference; all 1024 DLL table doubles; independent rational libnoise fixtures; LUT, grayscale and gradient constants; heightmap samples; quad-strip and RNG evaluation order; matrices, clipped polygon wireframes and disk geometry; all feedback pass sequences; format-replacement paint and state ordering; zero-alpha sentinel/reset quirk; lossless XPM and all 15 native PNG containers; UI names and asset manifests; every bundled PNG's complete straight-RGBA SHA-256 against independent Pillow fixtures; all five PNG filters and corrupt-data errors; framebuffer row/alpha handling; source fallback color, gradient overflow, and same-size projection changes preserving framebuffer storage.
+- **Passed: UI property audit.** Python's standard XML parser compared every explicit property, widget/action hierarchy and action ordering in `qtfeedback.ui` with `ui.json`; no mismatches. JavaScript syntax checks passed. Pillow was used only to read assets and derive independent pixel fixtures, never to execute application code.
+- **Passed: Chromium integration against the loopback preview.** The current browser test fails on assertions, console errors and page errors. It covers relief/maps/samples/UV modes, object geometry/amount/gradient/wire controls, drag input, rendering modes, alpha/multisampling/debug output, the GL error state, quick JPEG and PNG/XPM/JPEG saves, About, square sizing, menu mnemonics, cancellation and Exit. It captures `default.png` and `noise-feedback.png`. Set `QTFEEDBACK_OUTPUT_DIR` to choose another artifact directory.
+- **Async image-load regression.** Image loads inhibit paint until all queued images are processed. Completion now respects the current Animation menu choice and Save dialog state, so a delayed image cannot override a more recent F5 pause or restart paints behind the modal. The Chromium test reproduces this case with an intentionally delayed gradient response. The Quick Screenshot action also captures immediately at activation; asynchronous name reservation and encoding use that saved frame.
+- **Passed: paired Windows original and Chromium F2 exports.** All four captures were 572 × 585. Startup output was nonuniform in both applications, and disabling both sources produced byte-identical decoded black RGB pixels. The corrected polygon clipping adds the native viewport-border strokes. Both wireframe cases have 100% bidirectional foreground coverage within two pixels. The flat mask matches exactly at 37,080 foreground pixels, with grayscale values of 160 native and 159 browser along the middle of the top border. Per-pixel coverage reduced the heightmap mask difference from 691 to 91 pixels. Startup colors, animation timing, noise, and dynamic feedback still depend on the driver and frame timing. The recipe and native exports are in `_work/test/QTFeedback/NATIVE-PAIR.md` and `_work/test/QTFeedback/native-reference/`.
+- **Passed: three additional paired F2 exports after surface-format changes.** Both renderers changed from Disk to Quad on selecting either AlphaChannel or Multisampling while the combo still displayed Disk. The three orientation-independent covered areas matched within 0.1%, the largest center delta was half a pixel, and browser/native AA intensities were not asserted equal.
+- **Passed: Mode 1 and Mode 2 second-pass texture sampling.** With the background source off and a stationary Quad as the source, Windows and Chromium both exported a centered 376-pixel color stamp at 512 × 512. The runner's 572 × 585 context produced a full white Quad instead. The port retains supported non-power-of-two WebGL rendering. Captures, replay commands and the driver-specific interpretation are in the native pairing recipe.
+
+- **Passed: exact Qt XPM export.** Real F2 black-frame downloads from Windows and Chromium match all 337,024 bytes. Independent frozen wireframe/debug exports test two-character pixels. The Qt XPM is reproduced byte-for-byte from its 102-color PNG, while the browser XPM preserves its own framebuffer despite driver and font differences. See the [native pairing recipe](../../../../_work/test/QTFeedback/NATIVE-PAIR.md#qt-xpm-screenshot-format).
+- **Passed: exact Qt PNG export.** Chromium F2 downloads match two fresh unchanged Wine outputs byte for byte, including a square AlphaChannel view. Independent paused wireframe PNG/XPM exports verify each renderer's own multicolor raster and exact PNG packaging. See the [native pairing recipe](../../../../_work/test/QTFeedback/NATIVE-PAIR.md#qt-png-screenshot-format).
+- **Passed: window resizing and Quadratic Size.** Fourteen Windows and Chromium F2 PNG exports matched byte for byte with both sources disabled. The sequence covers shrinking and restoring the window, wide and tall layouts, retaining the square viewport after turning F6 off, and the 118 × 36 minimum viewport. See the [Windows capture and Chromium replay](../../../../_work/test/QTFeedback/NATIVE-PAIR.md#window-resize-and-quadratic-size).
+
+- **Passed: Windows F2 naming and alternate formats.** An unchanged Windows executable and Chromium agree on all 17 black-frame dialog cases, including the empty-name state and Cancel. All 13 downloads are byte-identical. Eight more native color artifacts verify the writers with the same RGB pixels. See the [fixtures and capture instructions](../../../../_work/test/QTFeedback/native-reference/f2-dialog/README.md).
+
+- **Passed: Windows F2 filename validation.** The [paired replay](../../../../_work/test/QTFeedback/native-reference/f2-validation/README.md) verifies 20 workflows and 16 byte-identical downloads. It checks invalid-name alerts, corrections, wildcard drafts, Unicode, and leading-dot names. Chromium strips the leading dot from its suggested download filename.
