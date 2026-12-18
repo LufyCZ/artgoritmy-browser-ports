@@ -144,8 +144,13 @@ export class FixedGL {
     gl.blitFramebuffer(0,0,this.canvas.width,this.canvas.height,0,0,this.canvas.width,this.canvas.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);
   }
   copyFeedback() {
+    // The Windows reference rejects non-power-of-two framebuffer copies.
+    // A failed copy leaves the existing texture in place, including the
+    // neutral white sample when no frame has been copied yet.
+    const {width,height}=this.canvas;
+    if((width&(width-1))||(height&(height-1)))return;
     const gl=this.gl;this.resolve();gl.bindFramebuffer(gl.READ_FRAMEBUFFER,this.framebuffer);gl.bindTexture(gl.TEXTURE_2D,this.texture);
-    gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGBA,0,0,this.canvas.width,this.canvas.height,0);this.bindTarget();
+    gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGBA,0,0,width,height,0);this.bindTarget();
   }
   present() {
     const gl=this.gl;this.resolve();gl.bindFramebuffer(gl.READ_FRAMEBUFFER,this.framebuffer);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
