@@ -74,7 +74,7 @@ async function saveRange(cache, source, range) {
 async function prepare() {
     await navigator.serviceWorker.register(new URL('assets-worker.js', root));
     await navigator.serviceWorker.ready;
-    const response = await fetch(new URL('bundle.json', app));
+    const response = await fetch(new URL('bundle.json', app), {cache: 'no-cache'});
     if (!response.ok) throw new Error('Could not read the resource list.');
     const bundle = await response.json();
     const cache = await caches.open(cacheName);
