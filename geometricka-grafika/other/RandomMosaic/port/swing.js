@@ -319,9 +319,15 @@ export const VFS = {
   if (local) return await local.files.get(name).handle.getFile();
   const key = file.dir + '/' + name;
   if (this.uploads.has(key)) return this.uploads.get(key);
-  const r = await fetch('app/img/' + encodeURIComponent(name));
-  if (!r.ok) throw new Error("java.io.IOException: Can't read input file!");
-  return await r.blob();
+  const app = new URL('./', document.baseURI);
+  const url = new URL('app/img/' + encodeURIComponent(name), app);
+  // An older Pages worker can leave Firefox's app page uncontrolled after an update.
+  const cached = !navigator.serviceWorker?.controller
+   ? await globalThis.caches?.match(url, {cacheName: 'artgoritmy-assets:' + app.pathname})
+   : undefined;
+  const response = cached ?? await fetch(url);
+  if (!response.ok) throw new Error("java.io.IOException: Can't read input file!");
+  return await response.blob();
  },
  async write(file, blob) {
   if (this.localDirs.has(file.dir)) return;
