@@ -114,8 +114,26 @@ export class Main {
  }
 }
 
+async function start() {
+ const app = new URL('./', location.href);
+ if (location.pathname === new URL('tool.html', app).pathname) {
+  // The public tool URL can be opened in a new profile or after its site data is cleared.
+  const ready = await globalThis.caches?.match(new URL('.assets-ready', app), {
+   cacheName: 'artgoritmy-assets:' + app.pathname
+  }).catch(() => undefined);
+  if (!ready) {
+   location.replace(new URL('index.html', app));
+   return;
+  }
+ }
+ await VFS.init();
+ const main = new Main();
+ main.run();
+ window.randomMosaic = main;
+}
+
 if (typeof window !== 'undefined') {
  window.addEventListener('error', event => { event.preventDefault(); showException(event.error || event.message); });
  window.addEventListener('unhandledrejection', event => { event.preventDefault(); showException(event.reason); });
- VFS.init().then(() => { const main = new Main(); main.run(); window.randomMosaic = main; }).catch(showException);
+ start().catch(showException);
 }
