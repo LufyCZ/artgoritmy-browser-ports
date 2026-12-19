@@ -248,7 +248,9 @@ if(typeof document!=='undefined') {
     saveKind=kind;$('filename').value=kind==='pattern'?lastPatternName:lastImageName;
     $('filetype').replaceChildren(...(kind==='pattern'?['Data files (*.dat)']:['JPEG Image File (*.jpg)','Bitmaps (*.bmp)']).map((name,index)=>new Option(name,index)));
     if(kind==='image') $('filetype').selectedIndex=activeImageType=lastImageType;
-    showLocation(saveDialog);
+    const folders=saveDialog.querySelector('.folder-controls');
+    folders.hidden=kind!=='pattern'||typeof window.showDirectoryPicker!=='function';
+    if(!folders.hidden)showLocation(saveDialog);
     saveDialog.showModal();$('filename').focus();$('filename').select();
   }
   $('Button7').onclick=()=>showSave('pattern');$('Button2').onclick=()=>showSave('image');
@@ -269,18 +271,10 @@ if(typeof document!=='undefined') {
     const target=circuitSaveTarget(draft,kind);
     if(!target)return;
     const {picker,output:name}=target;
-    const local=localFolder&&await localFile(localFolder,draft,name);
+    const local=kind==='pattern'&&localFolder&&await localFile(localFolder,draft,name);
     if(local) {
-      const {tileSize,atlasBacking}=form;
-      const blob=kind==='pattern'?new Blob([form.WritePattern()]):form.Button2Click(kind);
-      try {
-        const handle=local.handle??await local.parent.directory.getFileHandle(name,{create:true});
-        await blob.stream().pipeTo(await handle.createWritable({mode:'exclusive'}));
-      } catch(error) {
-        // A failed disk write must not consume the high-resolution export step.
-        Object.assign(form,{tileSize,atlasBacking});
-        throw error;
-      }
+      const handle=local.handle??await local.parent.directory.getFileHandle(name,{create:true});
+      await new Blob([form.WritePattern()]).stream().pipeTo(await handle.createWritable({mode:'exclusive'}));
       localFolder=local.parent;
     }
     saveDialog.close();
@@ -294,7 +288,7 @@ if(typeof document!=='undefined') {
     } else {
       lastImageType=$('filetype').selectedIndex;
       lastImageName=picker;
-      if(!local)download(form.Button2Click(kind),name);
+      download(form.Button2Click(kind),name);
     }
   });
   $('filename').onkeydown=event=>{

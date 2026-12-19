@@ -98,6 +98,7 @@ dialog p{margin:12px}
 #openFilename{width:359px}
 .file-label{display:block;margin:12px 12px 0}
 .folder-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 12px}
+.folder-controls[hidden]{display:none}
 .folder-controls output{flex-basis:100%;overflow-wrap:anywhere}
 #MessageDialog{min-width:300px;max-width:600px}
 #MessageDialog>button{display:block;min-width:75px;margin:16px auto}

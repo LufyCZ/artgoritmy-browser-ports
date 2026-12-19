@@ -38,7 +38,7 @@ Recovered TForm1 handlers: `Button1Click=004efd18`, `Button2Click=004efd38`, `Fo
 | Náhled | Partially | Original atlas construction, tile placement, clipping and 3×3 averaging. Verified the default artwork and wide geometry exports with calculated GDI contours |
 | Normální rozlišení / Vysoké rozlišení | ✔ | Exact order; normal selected initially; export multiplier 1/2 |
 | Export size label | ✔ | Initial `675 x 675`; original update timing, including stale labels, retained |
-| JPG / BMP export | ✔ | Direct folder saves and downloads use the original dimensions and suffix handling. BMP headers match Windows at both resolutions. The JPEG encoder uses the native quality-100 4:2:0 format and floating DCT. |
+| JPG / BMP export | ✔ | Browser downloads use the original dimensions and suffix handling. BMP headers match Windows at both resolutions. The JPEG encoder uses the native quality-100 4:2:0 format and floating DCT. |
 | Vzor editor window | ✔ | Original 600×459 client arrangement with in-page title bar |
 | Editor Počet sloupců / Počet řádků | ✔ | Ranges 1–50, initialized from current pattern; pending hidden cells retained until OK. Spinner arrows clamp a clipped selection, while typing over the whole value transiently selects the first cell on the edited axis. |
 | DrawGrid1 | ✔ | 36 px cells plus 1 px grid lines, pointer, keyboard and wheel selection, whole-cell scrollbars, and an inverted dotted focus rectangle |
@@ -156,9 +156,9 @@ The [paired Save dialog replay](../../../../_work/test/CircuitMozaic/native/save
 matches 18 filenames and payloads, plus a DAT replacement and reopen.
 The port preserves the separate picker draft and final writer suffix for
 DAT, JPEG and BMP, including image filter changes and draft retention on
-Cancel. The folder replay matches the same DAT, JPEG and BMP bytes through
-local writes. A failed high-resolution disk write preserves the draft and
-the first-export dimensions for the retry. Absolute paths and full OS
+Cancel. The folder replay verifies DAT saves and reopening in a chosen folder,
+including retry after a denied write. JPEG and BMP exports use browser
+downloads even while a DAT folder is selected. Absolute paths and full OS
 filename validation remain native shell behavior outside the browser.
 
 The [paired Open dialog replay](../../../../_work/test/CircuitMozaic/native/open-dialog/README.md)
