@@ -1,4 +1,5 @@
-import {EfxImage,decodeBMP,encodeBMP,BitmapStreamError} from './image.mjs';
+import {EfxImage,BitmapStreamError} from './image.mjs';
+import {decodePicture,encodePicture,pictureAccept,pictureFormats,pictureType} from './picture-file.mjs';
 import {ImageClipboard} from './clipboard.mjs';
 import {createFilterGrid} from './filter-grid.mjs';
 import {decodeFilterPreset,encodeFilterPreset,parseFilterInteger} from './filter-preset.mjs';
@@ -829,10 +830,10 @@ function rememberPictureFile(name,bytes){
   // Reload reads the current file while each open child keeps its own visible image.
   for(const doc of docs)if(!pictureHandles.has(doc)&&doc.original&&doc.name.toLowerCase()===key)doc.original=bytes;
 }
-const bitmapPicker={id:'efx-picture',types:[{description:'Bitmap pictures',accept:{'image/bmp':['.bmp']}}]};
+const picturePicker={id:'efx-picture',types:pictureFormats};
 async function openEditablePicture(){
   try{
-    const [handle]=await window.showOpenFilePicker(bitmapPicker);
+    const [handle]=await window.showOpenFilePicker(picturePicker);
     if(handle)await openFile(await handle.getFile(),{fileHandle:handle});
   }catch(error){
     if(error.name!=='AbortError')await message(error.message,'EFX');
@@ -841,7 +842,7 @@ async function openEditablePicture(){
 async function pickPictureFile(draft,extension,fileHandle){
   const suggestedName=resolveWindowsSaveFilename(draft,extension);
   try{
-    return await window.showSaveFilePicker({...bitmapPicker,
+    return await window.showSaveFilePicker({...picturePicker,
       ...(suggestedName?{suggestedName}:{}),...(fileHandle?{startIn:fileHandle}:{})});
   }catch(error){
     if(error.name==='AbortError')return null;
@@ -855,7 +856,7 @@ async function reloadPicture(doc){
   try{
     const handle=pictureHandles.get(doc);
     const bytes=handle?await (await handle.getFile()).arrayBuffer():doc.original;
-    const image=decodeBMP(bytes);
+    const image=await decodePicture(bytes,pictureType(doc.name));
     if(!docs.includes(doc)||doc.saving||doc.editVersion!==version)return;
     doc.image=image;doc.original=bytes;doc.modified=false;doc.editVersion++;draw(doc);refresh();
   }catch{
@@ -873,16 +874,18 @@ async function save(doc,as=false){
 async function savePicture(doc,as){
   if(!doc.image)return false;
   let name=doc.name,fileHandle=pictureHandles.get(doc);
-  if(as||!name.toLowerCase().endsWith('.bmp')){
+  if(as||!pictureType(name)){
     const {Title,DefaultExt}=getNode(forms.TDM,'SavePictureDialog').props;
     const extension='.'+DefaultExt;
     const suffix=windowsFileExtension(pictureSaveName);
     const initial=hasWindowsSaveSuffix(suffix)?pictureSaveName.slice(0,-suffix.length):pictureSaveName;
     const destination=await filename(Title,initial,{
       fileKeys:true,
-      pickFile:typeof window.showSaveFilePicker==='function'?draft=>pickPictureFile(draft,extension,fileHandle):null,
-      chooseName:async(draft,input)=>{
-        const target=resolveWindowsSaveFilename(draft,extension);
+      formats:[{value:extension,label:'BMP'},{value:'.png',label:'PNG'},{value:'.jpg',label:'JPEG'}],
+      defaultFormat:pictureType(name)==='image/png'?'.png':pictureType(name)==='image/jpeg'?'.jpg':extension,
+      pickFile:typeof window.showSaveFilePicker==='function'?(draft,input,format)=>pickPictureFile(draft,format,fileHandle):null,
+      chooseName:async(draft,input,format)=>{
+        const target=resolveWindowsSaveFilename(draft,format);
         if(!target)return null;
         const existing=knownPictures.get(target.toLowerCase());
         if(existing&&await message(existing+' already exists.\nDo you want to replace it?',
@@ -900,49 +903,62 @@ async function savePicture(doc,as){
     name=fileHandle?fileHandle.name:destination;
     pictureSaveName=name;
   }
-  if(!name.toLowerCase().endsWith('.bmp')){
+  const type=pictureType(name);
+  if(!type){
     await message(`Can not write picture in "${windowsFileExtension(name).toUpperCase()}" format.`,'EFX');
     return false;
   }
-  const version=doc.editVersion,bytes=encodeBMP(doc.image);
-  if(fileHandle){
-    try{
-      await new Blob([bytes],{type:'image/bmp'}).stream().pipeTo(await fileHandle.createWritable({mode:'exclusive'}));
-    }catch(error){
-      await message(`Can not save file: ${name}\n${error.message}`,'EFX');
-      return false;
+  const version=doc.editVersion;
+  let bytes;
+  try{
+    bytes=await encodePicture(doc.image,type);
+    if(fileHandle){
+      await new Blob([bytes],{type}).stream().pipeTo(await fileHandle.createWritable({mode:'exclusive'}));
+    }else{
+      download(bytes,name,type);
+      rememberPictureFile(name,bytes);
     }
-  }else{
-    download(bytes,name,'image/bmp');
-    rememberPictureFile(name,bytes.buffer);
+  }catch(error){
+    await message(`Can not save file: ${name}\n${error.message}`,'EFX');
+    return false;
   }
   if(name!==doc.name)doc.commandOrder=++commandImageOrder;
-  doc.name=name;doc.title.textContent=name;doc.original=bytes.buffer;
+  doc.name=name;doc.title.textContent=name;doc.original=bytes;
   if(fileHandle)pictureHandles.set(doc,fileHandle);
   else pictureHandles.delete(doc);
   if(doc.editVersion===version)doc.modified=false;
   refresh();return true;
 }
-async function filename(title,initial,{fileKeys=false,chooseName,pickFile}={}){
+async function filename(title,initial,{fileKeys=false,chooseName,pickFile,formats,defaultFormat}={}){
   return new Promise((resolve,reject)=>{
-    const d=dialog(title,330,85),input=el('input',{type:'text','aria-label':'File name',style:{position:'absolute',left:'12px',top:'14px',width:'305px',height:'22px'}});input.value=initial;
-    const ok=el('button',{style:{position:'absolute',left:'155px',top:'50px',width:'75px'}},'Save'),cancel=el('button',{style:{position:'absolute',left:'242px',top:'50px',width:'75px'}},'Cancel');
+    const d=dialog(title,330,formats?115:85),input=el('input',{type:'text','aria-label':'File name',style:{position:'absolute',left:'12px',top:'14px',width:'305px',height:'22px'}});input.value=initial;
+    d.body.append(input);
+    let format;
+    if(formats){
+      const label=el('label',{style:{position:'absolute',left:'12px',top:'43px'}},'Default format ');
+      format=el('select');
+      for(const {value,label:text} of formats)format.add(new Option(text,value));
+      format.value=defaultFormat;
+      label.append(format);d.body.append(label);
+    }
+    const top=formats?'80px':'50px';
+    const ok=el('button',{style:{position:'absolute',left:'155px',top,width:'75px'}},'Save'),cancel=el('button',{style:{position:'absolute',left:'242px',top,width:'75px'}},'Cancel');
     let active=false,finished=false;
     const finish=v=>{if(finished)return;finished=true;d.close();resolve(v);};
     const submit=async choose=>{
       if(active)return;
       active=true;
       try{
-        const name=choose?await choose(input.value,input):input.value;
+        const name=choose?await choose(input.value,input,format?.value):input.value;
         if(name!==null)finish(name);
         else input.focus();
       }catch(error){
         if(!finished){finished=true;d.close();reject(error);}
       }finally{active=false;}
     };
-    ok.onclick=()=>submit(chooseName);cancel.onclick=()=>finish(null);d.box.querySelector('.titlebar button').onclick=()=>finish(null);d.body.append(input);
+    ok.onclick=()=>submit(chooseName);cancel.onclick=()=>finish(null);d.box.querySelector('.titlebar button').onclick=()=>finish(null);
     if(pickFile){
-      const local=el('button',{style:{position:'absolute',left:'12px',top:'50px',width:'120px'}},'Save to file…');
+      const local=el('button',{style:{position:'absolute',left:'12px',top,width:'120px'}},'Save to file…');
       local.onclick=()=>submit(pickFile);
       d.body.append(local);
     }
@@ -965,13 +981,14 @@ async function newImage(){
   return addDocument(picture,'Untitled-'+(++serial));
 }
 async function openFile(file,{dropped=false,fileHandle=null}={}){
-  if(!file.name.toLowerCase().endsWith('.bmp')){
+  const type=pictureType(file.name);
+  if(!type){
     if(dropped){addDocument(null,file.name);return;}
     throw Error('Can not read this picture format');
   }
   const bytes=await file.arrayBuffer();
   let image;
-  try{image=decodeBMP(bytes);}
+  try{image=await decodePicture(bytes,type);}
   catch(error){
     if(!(error instanceof BitmapStreamError))throw error;
     // Both entry points keep the blank MDI child. Only Open reports the error.
@@ -1447,7 +1464,7 @@ desktop.ondrop=e=>{
   const files=[...e.dataTransfer.files];
   const items=[...e.dataTransfer.items].filter(item=>item.kind==='file');
   const handles=items.length===files.length?items.map((item,index)=>
-    /\.bmp$/i.test(files[index].name)?item.getAsFileSystemHandle?.().catch(()=>null):null):[];
+    pictureType(files[index].name)?item.getAsFileSystemHandle?.().catch(()=>null):null):[];
   pendingPictureDrop=pendingPictureDrop.then(()=>openDroppedPictures(files,handles));
   return pendingPictureDrop;
 };
@@ -1560,8 +1577,8 @@ async function dropMenu(target,source,point,screenX,screenY){
     }
     if(node.name==='PasteMenuItem')target.image=source.clone();
     else if(node.name==='Masc1'){
-      const file=await chooseSettings('.bmp');if(!file)return;
-      try{const mask=decodeBMP(await file.arrayBuffer());combineMasked(target.image,source,mask,point.x,point.y);}catch{throw Error('Operaci nelze provést.');}
+      const file=await chooseSettings(pictureAccept);if(!file)return;
+      try{const mask=await decodePicture(await file.arrayBuffer(),pictureType(file.name));combineMasked(target.image,source,mask,point.x,point.y);}catch{throw Error('Operaci nelze provést.');}
     }else{
       let p=0;
       if(id!==300){

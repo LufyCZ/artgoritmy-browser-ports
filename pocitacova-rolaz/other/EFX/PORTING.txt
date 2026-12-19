@@ -55,10 +55,10 @@ separators are reproduced from DFM; the Transform and image context menus use th
 | Menu command | Status |
 | --- | --- |
 | File / New | ✔ — implemented. |
-| File / Open | ✔ Opens a BMP. Open editable picture… attaches a local writable file on browsers with a file picker. |
+| File / Open | ✔ Opens BMP, PNG and JPEG, including drag-and-drop. Open editable picture… attaches a local writable file on browsers with a file picker. |
 | File / Reload | ✔ — implemented. |
-| File / Save | ✔ Native dirty-only shortcut. Saves to the attached local file or downloads a BMP from a regular Open. |
-| File / Save As... | ✔ Native filename keys and implicit .BMP in the download dialog. Save to file… uses the browser picker and attaches the destination for later saves. |
+| File / Save | ✔ Native dirty-only shortcut. Saves in the picture’s current format to the attached file or as a download. |
+| File / Save As... | ✔ Saves BMP, PNG or JPEG with native filename keys. The typed extension selects the encoder. Names without an extension use the dialog’s default format. Save to file… attaches the destination for later saves. |
 | File / Close | ✔ — menu, image close button and Ctrl+F4 when delivered to the page. |
 | File / Close All | ✔ — implemented. |
 | File / Exit | Native dirty-document approvals and cancellation. Closes all documents after approval, but cannot terminate a browser tab/process. |
@@ -187,7 +187,7 @@ shows the Command Tool. The web command does the same.
 | Paste | ✔ — original clipped BGR block copy. |
 | Combine / Constant | ✔ — original target/source weighting and Trunc, including byte factor wrapping. |
 | X incremental / Y incremental / X decremental / Y decremental | ✔ — one-based coordinates, clipping, bounds and floating-point errors retained. |
-| Chess Board / Eye / Hor. Lines / Vert. Lines / Masc | ✔ — integer division/parity, squared radius, line remainder, per-BGR-byte BMP mask. |
+| Chess Board / Eye / Hor. Lines / Vert. Lines / Masc | ✔ — integer division/parity, squared radius, line remainder, per-BGR-byte mask from BMP, PNG or JPEG. |
 | At ... | ✔ — X/Y dialog with original bounds/defaults; reopens the drop menu, including after Cancel. |
 
 ### Forms and controls
@@ -257,6 +257,7 @@ Command parameter sampling and histogram painting consume the same global Delphi
   is zero in the browser model, and its uninitialized output pixels are also zero. The 5x5 LIC field
   retains its extra writes in a bounded two-row tail; image reads beyond the image allocation raise
   Access violation. No claim of exact corrupted/garbage output is made. Exception addresses cannot be the same in JS.
+- **PNG and JPEG:** the browser port uses the browser’s codecs and converts source pixels to the opaque BGR image buffer. Transparent PNG input is composited onto white. JPEG output is lossy.
 - **BMP:** direct parsing avoids browser codec/Canvas colour changes. 24-bit input/output is implemented;
   1/4/8-bit palette conversion retains original DWORD-at-three-byte writes and the monochrome
   palette-ignoring quirk, with bounds-error reporting instead of native heap corruption. 16-bit BI_BITFIELDS
