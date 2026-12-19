@@ -367,7 +367,8 @@ export class Form1 {
     const choose=(label,data,image)=>{
       const button=document.createElement('button'); button.setAttribute('aria-selected','false');
       if(image) {const img=document.createElement('img'); img.src=image; img.alt=''; button.append(img);}
-      button.append(document.createTextNode(label)); button.onclick=()=>{for(const b of $('fileChoices').children) b.setAttribute('aria-selected','false'); button.setAttribute('aria-selected','true'); selected=data;};
+      const filename=document.createElement('span'); filename.textContent=label; button.append(filename);
+      button.onclick=()=>{for(const b of $('fileChoices').children) b.setAttribute('aria-selected','false'); button.setAttribute('aria-selected','true'); selected=data;};
       button.ondblclick=()=>finish(data); $('fileChoices').append(button);
     };
     if(mode==='tile') for(const name of this.manifest.tiles) choose(name,{name},'app/Tiles/'+name);
