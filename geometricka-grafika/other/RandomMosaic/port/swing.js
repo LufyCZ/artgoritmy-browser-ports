@@ -369,13 +369,13 @@ export const VFS = {
  },
  async scanLocal(root, path) {
   const folders = new Map();
-  const pending = [[root,path,root.name]];
+  const pending = [[root,path]];
   while (pending.length) {
-   const [handle,dir,location] = pending.pop();
+   const [handle,dir] = pending.pop();
    const files = new Map();
    for await (const [name, entry] of handle.entries()) {
     if (entry.kind === 'directory') {
-     pending.push([entry, childDirectory(dir,name), location + '/' + name]);
+     pending.push([entry, childDirectory(dir,name)]);
     }
     else {
      try {
@@ -386,7 +386,7 @@ export const VFS = {
      }
     }
    }
-   folders.set(dir,{handle,files,location});
+   folders.set(dir,{handle,files});
   }
   return folders;
  },
@@ -443,38 +443,19 @@ export class FileChooser {
 	constructor(path) { this.dir = VFS.dirs().includes(path) ? path : '.'; this.filters = []; this.selected = null; }
 	addChoosableFileFilter(f) { this.filters.push(f); }
 	async showOpenDialog() { await VFS.refreshLocal(); return this._show(false); }
-	async showSaveDialog() { this.outputFolder = null; await VFS.refreshLocal(); return this._show(true); }
+	async showSaveDialog() { await VFS.refreshLocal(); return this._show(true); }
 	getSelectedFile() { return this.selected; }
 	async writeOutput(file, blob, finished = true) {
 		const name = file.getName();
 		if (!name || name.includes('\0')) return false;
-		if (this.outputFolder) {
-			const destination = this.outputFolder.get(file.dir)?.handle;
-			if (!destination) return false;
-			let handle;
-			try {
-				handle = await destination.getFileHandle(name, {create:true});
-			} catch (error) {
-				if (error instanceof DOMException || error instanceof TypeError) return false;
-				throw error;
-			}
-			try {
-				await blob.stream().pipeTo(await handle.createWritable());
-			} catch (error) {
-				if (error instanceof DOMException) return false;
-				throw error;
-			}
-		} else if (!VFS.dirs().includes(file.dir)) {
-			return false;
-		}
+		if (!VFS.dirs().includes(file.dir)) return false;
 		try {
 			await VFS.write(file, blob);
 		} catch (error) {
 			if (!(error instanceof DOMException)) throw error;
-			// A completed disk write does not depend on retaining a browser copy.
-			return Boolean(this.outputFolder);
+			return false;
 		}
-		if (finished && !this.outputFolder) download(blob, name);
+		if (finished) download(blob, name);
 		return true;
 	}
 	_show(save) {
@@ -489,10 +470,10 @@ export class FileChooser {
 			const lookIn = el('label', '', r1); lookIn.textContent = 'Look In:'; lookIn.htmlFor = 'mosaic-chooser-directory';
 			const dirSel = el('select', '', r1);
 			dirSel.id = lookIn.htmlFor;
-			const directories = () => this.outputFolder ? [...this.outputFolder.keys()].sort(fileNameOrder) : VFS.dirs();
+			const directories = () => VFS.dirs();
 			const updateDirectories = directory => {
 				const paths = directories();
-				dirSel.replaceChildren(...paths.map(dir => new Option(this.outputFolder?.get(dir)?.location ?? dir, dir)));
+				dirSel.replaceChildren(...paths.map(dir => new Option(dir, dir)));
 				dirSel.value = paths.includes(directory) ? directory : '.';
 			};
 			updateDirectories(this.dir);
@@ -558,54 +539,6 @@ export class FileChooser {
 				openFolder = el('button', '', el('div', 'drow', dlg));
 				openFolder.textContent = 'Open local folder...';
 			}
-			if (save && typeof window.showDirectoryPicker === 'function') {
-				const row = el('div', 'drow', dlg);
-				const status = el('output', '', row);
-				status.setAttribute('aria-label', 'Save destination');
-				status.textContent = 'Downloads';
-				const choose = el('button', '', row);
-				choose.textContent = 'Choose save folder...';
-				const reset = el('button', '', row);
-				reset.textContent = 'Use downloads';
-				reset.hidden = true;
-				choose.onclick = async () => {
-					const base = dirSel.value;
-					choose.disabled = ok.disabled = reset.disabled = true;
-					up.disabled = uploadFolder.disabled = true;
-					try {
-						const startIn = (this.outputFolder ?? VFS.localDirs).get(base)?.handle;
-						const directory = await window.showDirectoryPicker({
-							id:'randommosaic-output', mode:'readwrite', ...(startIn ? {startIn} : {})
-						});
-						if (!ov.isConnected) return;
-						const folders = await VFS.scanLocal(directory, base);
-						if (!ov.isConnected) return;
-						resetGlob();
-						this.outputFolder = folders;
-						status.textContent = directory.name;
-						reset.hidden = false;
-						updateDirectories(base);
-						refresh();
-						nameIn.focus();
-					} catch (error) {
-						if (ov.isConnected && error.name !== 'AbortError') showException(error);
-					} finally {
-						choose.disabled = ok.disabled = reset.disabled = false;
-						up.disabled = uploadFolder.disabled = Boolean(this.outputFolder);
-					}
-				};
-				reset.onclick = () => {
-					const current = dirSel.value;
-					resetGlob();
-					this.outputFolder = null;
-					status.textContent = 'Downloads';
-					reset.hidden = true;
-					up.disabled = uploadFolder.disabled = false;
-					updateDirectories(VFS.dirs().includes(current) ? current : this.dir);
-					refresh();
-					nameIn.focus();
-				};
-			}
 			const r5 = el('div', 'dbtns', dlg);
 			const ok = el('button', '', r5); ok.textContent = save ? 'Save' : 'Open';
 			const cancel = el('button', '', r5); cancel.textContent = 'Cancel';
@@ -633,20 +566,17 @@ export class FileChooser {
 				editingFolder?.commit?.();
 				const filter = filters[typeSel.value];
 				const accepts = filter ? name => filter.accept({ isDirectory: () => false, getName: () => name }) : glob;
-				newFolder.disabled = Boolean(editingFolder || !this.outputFolder &&
-					(VFS.localDirs.has(dirSel.value) || dirSel.value === 'local'));
+				newFolder.disabled = Boolean(editingFolder || VFS.localDirs.has(dirSel.value) || dirSel.value === 'local');
 				const items = directories().filter(dir => dir !== dirSel.value && parentDirectory(dir) === dirSel.value).map(folder => {
-					const name = this.outputFolder?.get(folder)?.handle.name ?? VFS.folders.get(folder) ?? folder.slice(folder.lastIndexOf('/') + 1);
+					const name = VFS.folders.get(folder) ?? folder.slice(folder.lastIndexOf('/') + 1);
 					return {folder,name,text:name+'/',directory:true,className:'ditem'};
 				});
 				if (editingFolder?.parent === dirSel.value) {
 					items.push(editingFolder.entry);
 					items.sort((a,b) => fileNameOrder(a.name,b.name));
 				}
-				const local = this.outputFolder?.get(dirSel.value)?.files;
-				const names = local ? [...local.keys()].sort(fileNameOrder) : VFS.list(dirSel.value);
-				for (const name of names)
-					if (accepts(name)) items.push({name,text:name,className:'ditem',...(local ? local.get(name) : VFS.details(dirSel.value,name))});
+				for (const name of VFS.list(dirSel.value))
+					if (accepts(name)) items.push({name,text:name,className:'ditem',...VFS.details(dirSel.value,name)});
 				if (sortKeys.length) items.sort((a,b) => compareFileDetails(a,b,sortKeys));
 				const selected = keepSelection && selection ? items.findIndex(entry => entry.text === selection.text) : -1;
 				selection = items[selected] ?? null;
@@ -673,12 +603,9 @@ export class FileChooser {
 				}
 			};
 			newFolder.onclick = () => {
-				const parent = dirSel.value, workspace = this.outputFolder;
-				const local = workspace?.get(parent);
+				const parent = dirSel.value;
 				const pathFor = name => childDirectory(parent,name);
-				const exists = name => directories().includes(pathFor(name)) ||
-					(local ? [...local.files.keys()].some(file => pathFor(file) === pathFor(name)) :
-						VFS.exists(new File(parent,name)));
+				const exists = name => directories().includes(pathFor(name)) || VFS.exists(new File(parent,name));
 				const nextName = occupied => {
 					const base = windowsFileNames ? 'New Folder' : 'NewFolder';
 					let name = base;
@@ -708,24 +635,15 @@ export class FileChooser {
 						!name.includes('/') && !(windowsFileNames && /[\\<>:"|?*]/.test(name));
 					ok.disabled = true;
 					try {
-						let occupied = exists;
-						if (local) {
-							const paths = new Set();
-							for await (const name of local.handle.keys()) paths.add(pathFor(name));
-							occupied = name => paths.has(pathFor(name));
-						}
-						const conflict = valid && occupied(name);
+						const conflict = valid && exists(name);
 						let finalName = initial;
 						if (valid && !conflict) finalName = name;
-						else if (occupied(initial)) finalName = nextName(occupied);
-						if (local) {
-							const handle = await local.handle.getDirectoryHandle(finalName,{create:true});
-							workspace.set(pathFor(finalName),{handle,files:new Map(),location:local.location + '/' + handle.name});
-						} else await VFS.createFolder(parent,finalName);
+						else if (exists(initial)) finalName = nextName(exists);
+						await VFS.createFolder(parent,finalName);
 						editingFolder = null;
 						if (!ov.isConnected) return;
 						const current = dirSel.value;
-						const sameFolder = workspace === this.outputFolder && current === parent;
+						const sameFolder = current === parent;
 						if (sameFolder) selection = {text:finalName+'/'};
 						updateDirectories(current);
 						refresh(true);
@@ -821,13 +739,7 @@ export class FileChooser {
 				if (selection?.folder) { navigate(selection.folder); return; }
 				if (!n) { resetGlob(); nameIn.focus(); return; }
 				const file = new File(dirSel.value, n);
-				const outputFiles = this.outputFolder?.get(file.dir)?.files;
-				let stored = this.outputFolder ? undefined : VFS.storedName(file);
-				if (outputFiles?.has(file.name)) stored = file.name;
-				else if (windowsFileNames && outputFiles) {
-					const folded = file.name.toLowerCase();
-					stored = [...outputFiles.keys()].find(name => name.toLowerCase() === folded);
-				}
+				const stored = VFS.storedName(file);
 				if (isFileGlob(n, windowsFileNames) && stored === undefined) {
 					const match = compileFileGlob(file.getName(), windowsFileNames);
 					if (directories().includes(file.getParent())) dirSel.value = file.getParent();

@@ -148,20 +148,15 @@ use the original JAR through CheerpJ and on private Java 8 desktops.
    directory picker, **Open local folder** grants read access to a project
    folder and shows it under `local`. Its files and subfolders are refreshed
    when a chooser opens. After reloading the page, select the folder again.
-   **Choose save folder** requests write access separately and maps the current
-   chooser folder to the selected destination. The Save chooser then lists
-   the destination's files and subfolders, with the original filename filters
-   and folder navigation. **New Folder** supports an inline name edit in virtual
-   and writable folders. Canceling the name edit or entering a duplicate keeps
-   the default folder. The browser creates the folder when editing ends.
-   Rename existing folders in the operating system. **Use downloads** returns
-   to the virtual chooser. [Paired New Folder replay](../../../../_work/test/RandomMosaic/native-new-folders/README.md)
-   When browsing a local folder, the system Save picker starts there.
-   Project files and PNG exports use the
-   typed filename, including names without an extension. To keep a project
-   beside its source, choose the local folder containing that source. Downloads
-   remain available and use the selected filename subject to browser filename
-   sanitization. The original
+   **New Folder** supports an inline name edit in virtual folders. Canceling
+   the name edit or entering a duplicate keeps the default folder. The browser
+   creates the virtual folder when editing ends.
+   [Paired New Folder replay](../../../../_work/test/RandomMosaic/native-new-folders/README.md)
+   Project files and PNG exports use browser downloads and the typed filename,
+   including names without an extension, subject to browser filename
+   sanitization. The saved project uses relative image paths. Place the
+   downloaded project in the corresponding source folder when reopening it
+   outside the browser's virtual workspace. The original
    filesystem chooser's operating-system navigation and file-management chrome are
    replaced with a modal listing, filename and filter controls. UTF-16 projects
    with a byte-order mark open in either byte order and save in Java's big-endian
