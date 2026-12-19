@@ -1,5 +1,8 @@
 import { Renderer } from './Renderer.js';
 
+export const finalPreviewWidth = 960;
+export const finalPreviewHeight = 720;
+
 export class PreviewUpdater {
   constructor(imageAvailable, busyChanged, failed) {
     this.r = new Renderer(); this.IsBusy = false; this.waiting = null;
@@ -19,7 +22,7 @@ export class PreviewUpdater {
       if (this.waiting) {
         const next = this.waiting; this.waiting = null; this.RenderPreview(next);
       } else {
-        const sizes = { 120: [240, 180], 240: [360, 270], 360: [480, 360], 480: [960, 720] };
+        const sizes = { 120: [240, 180], 240: [360, 270], 360: [480, 360], 480: [finalPreviewWidth, finalPreviewHeight] };
         if (sizes[current.Width]) {
           [current.Width, current.Height] = sizes[current.Width]; this.RenderPreview(current);
         } else { this.IsBusy = false; this.busyChanged(false); }

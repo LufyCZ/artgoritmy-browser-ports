@@ -1,5 +1,5 @@
 import { AppModel } from './AppModel.js';
-import { PreviewUpdater } from './PreviewUpdater.js';
+import { PreviewUpdater, finalPreviewWidth, finalPreviewHeight } from './PreviewUpdater.js';
 import { Renderer } from './Renderer.js';
 import { GradientEditor } from './GradientEditor.js';
 import { gradientSwatch } from './GradientSwatch.js';
@@ -21,12 +21,14 @@ function message(text, title = 'PPKSMNVATSN') {
 }
 function crash(error) { message(`${error.name}\n\n${error.message}`); }
 function applicationError(text, caption, error) { message(`${text}\n\nChyba:\n\n${error.message}`, caption); }
-const updater = new PreviewUpdater(bitmap => { drawBitmap($('preview'), bitmap); fitPreview(); }, busy => { $('busy').style.visibility = busy ? 'visible' : 'hidden'; }, crash);
+const updater = new PreviewUpdater(bitmap => drawBitmap($('preview'), bitmap), busy => { $('busy').style.visibility = busy ? 'visible' : 'hidden'; }, crash);
 function renderRequested() { try { updater.UpdateRequested(model.CreateCurrentImageInfo()); } catch (error) { crash(error); } }
 function fitPreview() {
   const canvas = $('preview'), container = canvas.parentElement;
-  const scale = Math.min(1, (container.clientWidth - 2) / canvas.width, (container.clientHeight - 6) / canvas.height);
-  canvas.style.width = `${canvas.width * scale}px`; canvas.style.height = `${canvas.height * scale}px`;
+  // Fit the completed image size once so the intermediate bitmaps sharpen in place.
+  const scale = Math.max(0, Math.min(1, (container.clientWidth - 2) / finalPreviewWidth,
+    (container.clientHeight - 6) / finalPreviewHeight));
+  canvas.style.width = `${finalPreviewWidth * scale}px`; canvas.style.height = `${finalPreviewHeight * scale}px`;
 }
 new ResizeObserver(fitPreview).observe($('preview').parentElement);
 function invalid(input, error) {

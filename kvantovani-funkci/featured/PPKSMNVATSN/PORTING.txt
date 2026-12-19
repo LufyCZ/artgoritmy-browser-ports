@@ -115,8 +115,10 @@ application-local configuration persistence needs replacing.
 
 1. Native WPF layout/rasterization and installed Windows fonts are represented by
    CSS/SVG/native browser controls. Segoe UI and Tahoma fall back to sans-serif.
-   Widget chrome, font metrics, tooltip styling, preview scaling and
-   antialiasing can differ because the browser does not contain WPF's renderer.
+   Widget chrome, font metrics, tooltip styling and antialiasing can differ
+   because the browser does not contain WPF's renderer. The preview keeps the
+   final fitted display size throughout the original progressive rendering
+   passes, so an edit sharpens the preview in place.
    This does not replace the image algorithm with antialiased Canvas primitives.
    The main and editor swatches build and sample a WPF-style gradient texture.
    The [paired swatch replay](../../../../_work/test/PPKSMNVATSN/native-gradient-texture/README.md)
