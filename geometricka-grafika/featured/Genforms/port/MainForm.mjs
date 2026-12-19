@@ -128,6 +128,11 @@ export class MainForm {
     for(const button of document.querySelectorAll('[data-action]')) button.onclick=guard(async()=>{
       document.querySelectorAll('nav details').forEach(d=>d.open=false); await this.action(button.dataset.action);
     });
+    document.addEventListener('pointerdown',event=>{
+      for(const menu of document.querySelectorAll('nav details[open]')) {
+        if(!menu.contains(event.target)) menu.open=false;
+      }
+    },true);
     document.addEventListener('keydown',guard(async e=>{
       if(!e.ctrlKey || document.querySelector('dialog[open]')) return;
       const action={n:'new',o:'open',s:'save',e:'export',p:'print',q:'exit'}[e.key.toLowerCase()];
