@@ -30,6 +30,7 @@ input[type=text], textarea { background: white; border: 1px solid #b5b5b5; borde
 .slider { display: flex; flex-direction: column; width: 100%; }
 .slider input { appearance: none; width: 100%; margin: 0; height: 14px; background: transparent; }
 .slider input::-webkit-slider-runnable-track { height: 5px; border: 1px solid #bdbdbd; border-radius: 3px; background: #ddd; }
+.slider input::-moz-range-track { height: 5px; border: 1px solid #bdbdbd; border-radius: 3px; background: #ddd; }
 .slider input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 1px solid #aaa; border-radius: 50%; background: linear-gradient(white, #ccc); }
 .ticks { position: relative; margin: 0 7px; height: 12px; font-size: 9px; color: #555; }
 .ticks span { position: absolute; transform: translateX(-50%); }
