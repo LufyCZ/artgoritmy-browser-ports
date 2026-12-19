@@ -245,9 +245,24 @@ async function storedSource(path) {
   // The CGP retains its Windows path, but uploaded files are stored by name.
   return bytes ?? (filename !== path ? storedImage(filename) : undefined);
 }
+const rasterTypes = new Map([['png', 'image/png'], ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg']]);
 async function decodePicture(name, bytes, bitmapOnly = false) {
   const extension = name.split('.').at(-1).toLowerCase();
   if (extension === 'bmp') return decodeBMP(bytes);
+  const type = rasterTypes.get(extension);
+  if (type) {
+    const bitmap = await createImageBitmap(new Blob([bytes], {type}));
+    try {
+      const {width, height} = bitmap;
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, width, height);
+      context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, width, height);
+    } finally { bitmap.close(); }
+  }
   if (!['ico', 'wmf', 'emf'].includes(extension)) throw new Error(`Unknown picture file extension (.${extension})`);
   if (bitmapOnly) throw new Error('Can only modify an image if it contains a bitmap');
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
@@ -499,6 +514,7 @@ const projectLoadList = projectLoadDialog.querySelector('[name=projects]');
 let previousProjectName = '';
 const outputSaveDialog = document.querySelector('#saveDialog');
 const outputSaveField = outputSaveDialog.querySelector('[name=filename]');
+const outputSaveType = outputSaveDialog.querySelector('select');
 let previousOutputName = '';
 const handlers = {
   NewProject1Click: () => {
@@ -521,8 +537,8 @@ const handlers = {
   },
   SaveOutput1Click: () => {
     // The reference Windows chooser hides the tested registered suffixes.
-    outputSaveField.value = previousOutputName.replace(/^(.+)\.(?:bmp|png)$/i, '$1');
-    outputSaveDialog.querySelector('select').selectedIndex = 0;
+    outputSaveField.value = previousOutputName.replace(/^(.+)\.(?:bmp|png|jpe?g)$/i, '$1');
+    outputSaveType.selectedIndex = 0;
     outputSaveDialog.returnValue = '';
     outputSaveDialog.showModal();
   },
@@ -654,17 +670,28 @@ outputSaveDialog.querySelector('form').addEventListener('submit', event => {
   event.preventDefault();
   outputSaveField.focus();
 });
-outputSaveDialog.addEventListener('close', guarded(() => {
+outputSaveDialog.addEventListener('close', guarded(async () => {
   if (outputSaveDialog.returnValue !== 'ok') return;
-  const filename = outputName(); if (!filename) return;
+  let filename = outputName(); if (!filename) return;
+  const extension = filename.match(/\.([^.]+)$/)?.[1].toLowerCase();
+  const format = outputSaveType.value || extension;
+  const type = rasterTypes.get(format);
+  if (type && rasterTypes.get(extension) !== type)
+    filename = filename.replace(/\.(?:bmp|dib|ico|wmf|emf|png|jpe?g)$/i, '') + '.' + format;
   previousOutputName = filename;
   if (main.CheckBox2.checked) return;
+  if (type) {
+    const blob = await new Promise(resolve => outputCanvas.toBlob(resolve, type, 0.95));
+    if (blob?.type !== type) throw new Error('Unable to encode ' + filename);
+    download(blob, filename, type);
+    return;
+  }
   const ctx = outputCanvas.getContext('2d');
   const {width, height} = outputCanvas;
   const {data} = ctx.getImageData(0, 0, width, height);
   if (outputTextCells?.width === width && outputTextCells.height === height)
     for (let i = 0; i < outputTextCells.flags.length; i++) data[i * 4 + 3] = outputTextCells.flags[i];
-  // The chosen filter does not transcode the bitmap or supply an extension.
+  // The legacy filters retain the native bitmap bytes and filename behavior.
   download(encodeBMP({width, height, data}, 32), filename, 'application/octet-stream');
 }));
 document.addEventListener('keydown', guarded(event => {

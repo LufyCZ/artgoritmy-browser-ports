@@ -19,9 +19,9 @@
     <fieldset><legend>Effects</legend><label><input name="strikeout" type="checkbox">Strikeout</label><label><input name="underline" type="checkbox">Underline</label></fieldset>
     <button value="ok">OK</button><button value="cancel">Cancel</button>
   </form></dialog>
-  <dialog id="saveDialog"><div class="title">Save Picture</div><form method="dialog"><label>File name:<input name="filename"></label><label>Save as type:<select><option>All (*.bmp;*.ico;*.emf;*.wmf)</option><option>Bitmaps (*.bmp)</option><option>Icons (*.ico)</option><option>Enhanced Metafiles (*.emf)</option><option>Metafiles (*.wmf)</option></select></label><button value="ok">Save</button><button value="cancel">Cancel</button></form></dialog>
+  <dialog id="saveDialog"><div class="title">Save Picture</div><form method="dialog"><label>File name:<input name="filename"></label><label>Save as type:<select><option value="">All pictures</option><option value="bmp">Bitmaps (*.bmp)</option><option value="ico">Icons (*.ico)</option><option value="emf">Enhanced Metafiles (*.emf)</option><option value="wmf">Metafiles (*.wmf)</option><option value="png">PNG images (*.png)</option><option value="jpg">JPEG images (*.jpg;*.jpeg)</option></select></label><button value="ok">Save</button><button value="cancel">Cancel</button></form></dialog>
   <dialog id="loadDialog"><div class="title">Open</div><form method="dialog"><label>Look in: CaliGRAPH<select name="projects" size="7" aria-label="Projects"></select></label><label>File name:<input name="filename"></label><label>Files of type:<select><option>CaliGRAPH projects (*.cgp)</option></select></label><button value="ok">Open</button><button value="cancel">Cancel</button><button type="button" id="browseProject">Browse...</button></form></dialog>
-  <input id="pictureFile" type="file" accept=".bmp,.dib,.ico,.wmf,.emf" hidden>
+  <input id="pictureFile" type="file" accept=".bmp,.dib,.ico,.wmf,.emf,.png,.jpg,.jpeg" hidden>
   <input id="projectFile" type="file" accept=".cgp" hidden>
   <input id="fontColor" type="color" value="#000000" hidden>
   <script type="module" src="port/wndMain.mjs"></script>
